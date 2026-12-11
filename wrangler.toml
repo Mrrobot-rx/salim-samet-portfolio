@@ -1,10 +1,9 @@
 # Cloudflare Pages configuration for SALIM SAMET — THE DIGITAL WORLD.
 #
-# Deployment model (decided in the Phase 4 audit): the repository has no
-# git remote, so deploys run directly with Wrangler after a one-time
-# `npx wrangler login` (owner OAuth in browser — never share credentials
-# in chat). Build output is the Vite `dist/` directory; functions/api/*
-# Pages Functions are bundled automatically from this project.
+# Deployment model: Git-connected Cloudflare Pages — pushes to the
+# production branch trigger `npm run build` and deploy `dist/` plus the
+# functions/api/* Pages Functions automatically. (Wrangler CLI remains a
+# desktop-only alternative; it cannot run on Android Termux.)
 #
 # Secrets (GEMINI_API_KEY etc.) are set in the Cloudflare dashboard under
 # Pages → Settings → Environment variables — NEVER in this file.
