@@ -187,6 +187,26 @@ export type TranslationKeys = {
   world: {
     title: string;
     subtitle: string;
+    explore3d: string;
+    explore3dNote: string;
+    exit3d: string;
+    quality: string;
+    qualityAuto: string;
+    qualityHigh: string;
+    qualityBalanced: string;
+    qualityBattery: string;
+    hub: string;
+    discovered: string;
+    controlsHint: string;
+    controlsMove: string;
+    controlsInteract: string;
+    controlsMap: string;
+    controlsClose: string;
+    joystickLabel: string;
+    interactPrompt: string;
+    interactAction: string;
+    webglUnavailable: string;
+    batterySaverNote: string;
     destinations: {
       signalCore: string;
       origin: string;
@@ -438,6 +458,26 @@ export const en: TranslationKeys = {
   world: {
     title: 'THE DIGITAL WORLD MAP',
     subtitle: 'Eight destinations. One continuous signal.',
+    explore3d: 'EXPLORE THE STATION',
+    explore3dNote: 'Walk the orbital station with the robot explorer, or continue with the accessible portfolio below.',
+    exit3d: 'Exit 3D',
+    quality: '3D quality',
+    qualityAuto: 'Auto',
+    qualityHigh: 'High',
+    qualityBalanced: 'Balanced',
+    qualityBattery: 'Battery saver',
+    hub: 'CENTRAL HUB',
+    discovered: 'discovered',
+    controlsHint: 'Walk the station and interact with each terminal.',
+    controlsMove: 'Move',
+    controlsInteract: 'Interact',
+    controlsMap: 'Map',
+    controlsClose: 'Close',
+    joystickLabel: 'Movement joystick',
+    interactPrompt: 'Press E or tap Interact',
+    interactAction: 'INTERACT',
+    webglUnavailable: '3D is unavailable on this device/browser, so the full accessible portfolio is shown instead.',
+    batterySaverNote: 'Battery saver is on: reduced resolution and motion.',
     destinations: {
       signalCore: 'SIGNAL CORE',
       origin: 'ORIGIN',
@@ -685,6 +725,26 @@ export const fr: TranslationKeys = {
   world: {
     title: 'CARTE DU MONDE NUMÉRIQUE',
     subtitle: 'Huit destinations. Un signal continu.',
+    explore3d: 'EXPLORER LA STATION',
+    explore3dNote: 'Parcourez la station orbitale avec le robot explorateur, ou continuez avec le portfolio accessible ci-dessous.',
+    exit3d: 'Quitter la 3D',
+    quality: 'Qualité 3D',
+    qualityAuto: 'Auto',
+    qualityHigh: 'Haute',
+    qualityBalanced: 'Équilibrée',
+    qualityBattery: 'Économie de batterie',
+    hub: 'HUB CENTRAL',
+    discovered: 'découvertes',
+    controlsHint: 'Marchez dans la station et interagissez avec chaque terminal.',
+    controlsMove: 'Se déplacer',
+    controlsInteract: 'Interagir',
+    controlsMap: 'Carte',
+    controlsClose: 'Fermer',
+    joystickLabel: 'Joystick de déplacement',
+    interactPrompt: 'Appuyez sur E ou touchez Interagir',
+    interactAction: 'INTERAGIR',
+    webglUnavailable: 'La 3D est indisponible sur cet appareil/navigateur ; le portfolio accessible complet est donc affiché.',
+    batterySaverNote: 'Économie de batterie activée : résolution et mouvement réduits.',
     destinations: {
       signalCore: 'SIGNAL CENTRAL',
       origin: 'ORIGINE',
@@ -932,6 +992,26 @@ export const ar: TranslationKeys = {
   world: {
     title: 'خريطة العالم الرقمي',
     subtitle: 'ثماني وجهات. إشارة واحدة مستمرة.',
+    explore3d: 'استكشف المحطة',
+    explore3dNote: 'تجول في المحطة المدارية مع الروبوت المستكشف، أو تابع عبر المحفظة الكاملة المتاحة أدناه.',
+    exit3d: 'خروج من ثلاثي الأبعاد',
+    quality: 'جودة ثلاثي الأبعاد',
+    qualityAuto: 'تلقائي',
+    qualityHigh: 'عالية',
+    qualityBalanced: 'متوازنة',
+    qualityBattery: 'توفير البطارية',
+    hub: 'المركز الرئيسي',
+    discovered: 'تم اكتشافها',
+    controlsHint: 'تجول في المحطة وتفاعل مع كل محطة طرفية.',
+    controlsMove: 'التحرك',
+    controlsInteract: 'تفاعل',
+    controlsMap: 'الخريطة',
+    controlsClose: 'إغلاق',
+    joystickLabel: 'عصا التحكم في الحركة',
+    interactPrompt: 'اضغط E أو انقر تفاعل',
+    interactAction: 'تفاعل',
+    webglUnavailable: 'ثلاثي الأبعاد غير متاح على هذا الجهاز أو المتصفح، لذا يتم عرض المحفظة الكاملة بدلاً من ذلك.',
+    batterySaverNote: 'توفير البطارية مفعّل: دقة وحركة أقل.',
     destinations: {
       signalCore: 'قلب الإشارة',
       origin: 'الأصل',
@@ -1179,6 +1259,26 @@ export const arDZ: TranslationKeys = {
   world: {
     title: 'خريطة العالم الرقمي',
     subtitle: 'ثمانية بلايص. إشارة وحدة.',
+    explore3d: 'دور في المحطة',
+    explore3dNote: 'دور في المحطة المدارية مع الروبوت المستكشف، ولا كمل بالموقع الكامل اللي تحت.',
+    exit3d: 'خرج من ثلاثي الأبعاد',
+    quality: 'جودة ثلاثي الأبعاد',
+    qualityAuto: 'أوتوماتيك',
+    qualityHigh: 'عالية',
+    qualityBalanced: 'متوازنة',
+    qualityBattery: 'توفير الباتري',
+    hub: 'الوسط',
+    discovered: 'تكتشفو',
+    controlsHint: 'دور في المحطة وتفاعل مع كل بلاصة.',
+    controlsMove: 'تحرك',
+    controlsInteract: 'تفاعل',
+    controlsMap: 'الخريطة',
+    controlsClose: 'غلق',
+    joystickLabel: 'عصا التحرك',
+    interactPrompt: 'اضغط E ولا التفاعل',
+    interactAction: 'تفاعل',
+    webglUnavailable: 'ثلاثي الأبعاد ما يخدمش في هاذ الجهاز ولا المتصفح، دونك يتبين الموقع كامل بدلاً منو.',
+    batterySaverNote: 'توفير الباتري خدام: دقة وحركة أقل.',
     destinations: {
       signalCore: 'قلب الإشارة',
       origin: 'الأصل',

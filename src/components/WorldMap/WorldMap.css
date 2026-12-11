@@ -58,6 +58,21 @@
   }
 }
 
+.world-map__station-entry {
+  margin-top: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.world-map__station-note {
+  max-width: 560px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .world-map__portal {
   position: relative;
   display: flex;

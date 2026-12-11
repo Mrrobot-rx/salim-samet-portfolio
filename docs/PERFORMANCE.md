@@ -34,8 +34,28 @@ WorldBackground). Assistant copy remains a separate lazy chunk.
 - Canvas FPS on the Galaxy A24 is **not measured** — no browser tool here.
   Verify on device before P2 adds any 3D.
 
-## Modes (planned, not yet implemented)
+## P2 — 3D station budget (verified by build, 2026-12-11)
 
-Auto / High / Balanced / Battery Saver quality switch is a P2 item alongside
-the lazy 3D layer; until then the 2D background auto-degrades via the
-Data Saver + reduced-motion paths above.
+| Asset | Raw | gzip | Loaded |
+|---|---|---|---|
+| `DigitalWorld.js` (Three + R3F + station) | 937.31 kB | 247.95 kB | only on "Explore the station" |
+| `OrbitalStation.js` | 11.63 kB | 3.11 kB | lazy inside the world |
+| `DigitalWorld.css` | 6.04 kB | 1.33 kB | lazy |
+| `index.js` (initial) | 341.99 kB | 104.28 kB | first paint (contains **no** WebGL renderer — verified by grep) |
+
+Quality modes (persisted; HUD selector):
+
+| Mode | DPR cap | Shadows | Antialias | Stars |
+|---|---|---|---|---|
+| Auto | heuristic: Data Saver → battery; ≤4 cores or ≤3 GB RAM → balanced; else high | | | |
+| High | 1.75 | on (2048) | on | 1600 |
+| Balanced | 1.35 | on (1024) | on | 1000 |
+| Battery saver | 1.0 | off | off | 420 |
+
+Scene rules: procedural geometry only (no model/texture downloads),
+instanced starfield points, fog culling beyond 150 units, canvas pauses
+with the tab, geometry/materials disposed on unmount by R3F.
+
+**Not measured:** actual FPS on the Galaxy A24 — no browser tool in this
+environment. The chunk warning (>500 kB) is expected for Three.js and is
+acceptable *only* because the chunk is lazy; do not merge it into initial.

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { LanguageProvider, AssistantProvider } from './hooks';
 import { Header } from './components/Header';
 import { WorldBackground } from './components/WorldBackground';
@@ -19,8 +19,16 @@ const Assistant = lazy(() =>
   import('./components/Assistant/Assistant').then((module) => ({ default: module.Assistant })),
 );
 
+// The 3D station (Three.js) is heavy — load it only when the visitor asks.
+const DigitalWorld = lazy(() =>
+  import('./world/DigitalWorld').then((module) => ({ default: module.DigitalWorld })),
+);
+
 export default function App() {
   const [replaySignal, setReplaySignal] = useState(0);
+  const [worldOpen, setWorldOpen] = useState(false);
+
+  const closeWorld = useCallback(() => setWorldOpen(false), []);
 
   return (
     <LanguageProvider>
@@ -34,7 +42,7 @@ export default function App() {
         <Header />
         <main id="main-content">
           <Signal onReplayIntro={() => setReplaySignal((n) => n + 1)} />
-          <WorldMap />
+          <WorldMap onExplore3d={() => setWorldOpen(true)} />
           <Mindset />
           <Journey />
           <Capabilities />
@@ -46,6 +54,11 @@ export default function App() {
         <Suspense fallback={null}>
           <Assistant />
         </Suspense>
+        {worldOpen && (
+          <Suspense fallback={null}>
+            <DigitalWorld onExit={closeWorld} />
+          </Suspense>
+        )}
       </AssistantProvider>
     </LanguageProvider>
   );

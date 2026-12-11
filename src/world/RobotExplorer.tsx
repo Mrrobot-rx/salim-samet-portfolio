@@ -1,0 +1,313 @@
+/**
+ * Robot Explorer — the visitor's avatar in the Digital World.
+ *
+ * Original procedural Three.js geometry only: no downloaded model, no
+ * human likeness. Dark metal, teal emissives, lime accents, and a
+ * geometric face display readable at mobile resolution.
+ */
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { robotPosition, worldInput } from './gameStore';
+
+const BODY = '#18242B';
+const DARK = '#0A1116';
+const MID = '#2B3B45';
+const TEAL = '#00D9C5';
+const LIME = '#C7FF4A';
+const ORANGE = '#FF713F';
+
+export function RobotExplorer() {
+  const root = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const head = useRef<THREE.Group>(null);
+  const armLeft = useRef<THREE.Group>(null);
+  const armRight = useRef<THREE.Group>(null);
+  const legLeft = useRef<THREE.Group>(null);
+  const legRight = useRef<THREE.Group>(null);
+  const eyeLeft = useRef<THREE.Mesh>(null);
+  const eyeRight = useRef<THREE.Mesh>(null);
+  const antennaTip = useRef<THREE.Mesh>(null);
+  const state = useRef({
+    heading: Math.PI,
+    speed: 0,
+    phase: 0,
+    interactPulse: 0,
+    lookYaw: 0,
+    lookPitch: 0,
+  });
+
+  const materials = useMemo(
+    () => ({
+      shell: new THREE.MeshStandardMaterial({ color: BODY, metalness: 0.72, roughness: 0.34 }),
+      dark: new THREE.MeshStandardMaterial({ color: DARK, metalness: 0.62, roughness: 0.48 }),
+      mid: new THREE.MeshStandardMaterial({ color: MID, metalness: 0.58, roughness: 0.4 }),
+      teal: new THREE.MeshStandardMaterial({
+        color: TEAL,
+        emissive: TEAL,
+        emissiveIntensity: 2.2,
+        metalness: 0.1,
+        roughness: 0.25,
+      }),
+      lime: new THREE.MeshStandardMaterial({
+        color: LIME,
+        emissive: LIME,
+        emissiveIntensity: 1.7,
+        metalness: 0.1,
+        roughness: 0.3,
+      }),
+      orange: new THREE.MeshStandardMaterial({
+        color: ORANGE,
+        emissive: ORANGE,
+        emissiveIntensity: 1.5,
+        metalness: 0.1,
+        roughness: 0.3,
+      }),
+      visor: new THREE.MeshStandardMaterial({
+        color: '#03191B',
+        emissive: '#00D9C5',
+        emissiveIntensity: 0.55,
+        metalness: 0.2,
+        roughness: 0.18,
+      }),
+    }),
+    [],
+  );
+
+  useFrame((threeState, rawDelta) => {
+    const group = root.current;
+    if (!group) return;
+    const delta = Math.min(rawDelta, 0.05);
+    const t = threeState.clock.elapsedTime;
+    const s = state.current;
+
+    const keyboardX =
+      (worldInput.right ? 1 : 0) - (worldInput.left ? 1 : 0);
+    const keyboardY =
+      (worldInput.forward ? 1 : 0) - (worldInput.back ? 1 : 0);
+    let moveX = keyboardX + worldInput.joystickX;
+    let moveY = keyboardY + worldInput.joystickY;
+    const magnitude = Math.hypot(moveX, moveY);
+    if (magnitude > 1) {
+      moveX /= magnitude;
+      moveY /= magnitude;
+    }
+
+    const isMoving = magnitude > 0.08;
+    const targetSpeed = isMoving ? 5.2 : 0;
+    s.speed += (targetSpeed - s.speed) * Math.min(1, delta * 8);
+
+    if (isMoving) {
+      const desiredHeading = Math.atan2(moveX, moveY);
+      let diff = desiredHeading - s.heading;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      s.heading += diff * Math.min(1, delta * 10);
+      s.phase += delta * 9;
+    }
+
+    let nextX = robotPosition.x + Math.sin(s.heading) * s.speed * delta;
+    let nextZ = robotPosition.z + Math.cos(s.heading) * s.speed * delta;
+    const distance = Math.hypot(nextX, nextZ);
+    if (distance > 28.5) {
+      const scale = 28.5 / distance;
+      nextX *= scale;
+      nextZ *= scale;
+    }
+    robotPosition.x = nextX;
+    robotPosition.z = nextZ;
+
+    if (worldInput.interactQueued) {
+      worldInput.interactQueued = false;
+      s.interactPulse = 1;
+    }
+    s.interactPulse = Math.max(0, s.interactPulse - delta * 2.2);
+    s.lookYaw += (moveX * 0.28 - s.lookYaw) * Math.min(1, delta * 5);
+    s.lookPitch += ((isMoving ? 0.08 : 0) + s.interactPulse * 0.12 - s.lookPitch) *
+      Math.min(1, delta * 5);
+
+    const bob = isMoving
+      ? Math.abs(Math.sin(s.phase)) * 0.09
+      : Math.sin(t * 1.7) * 0.025;
+    const walkSwing = Math.sin(s.phase) * Math.min(1, s.speed / 5) * 0.55;
+    const idleArm = Math.sin(t * 1.7) * 0.05;
+    const interactRaise = Math.sin(Math.min(1, s.interactPulse) * Math.PI) * 0.9;
+
+    group.position.set(robotPosition.x, 0, robotPosition.z);
+    group.rotation.y = s.heading;
+
+    if (body.current) {
+      body.current.position.y = 0.08 + bob;
+      body.current.rotation.z = isMoving ? Math.sin(s.phase) * 0.045 : Math.sin(t * 0.9) * 0.012;
+      body.current.rotation.x = isMoving ? 0.07 : Math.sin(t * 1.3) * 0.012;
+    }
+    if (head.current) {
+      head.current.rotation.y = s.lookYaw;
+      head.current.rotation.x = s.lookPitch;
+    }
+    if (armLeft.current) {
+      armLeft.current.rotation.x = -walkSwing + idleArm;
+      armLeft.current.rotation.z = 0.18;
+    }
+    if (armRight.current) {
+      armRight.current.rotation.x = walkSwing - idleArm - interactRaise;
+      armRight.current.rotation.z = -0.18 - interactRaise * 0.25;
+    }
+    if (legLeft.current) legLeft.current.rotation.x = walkSwing;
+    if (legRight.current) legRight.current.rotation.x = -walkSwing;
+
+    const blink = Math.sin(t * 0.65) > 0.985 ? 0.18 : 1;
+    const happy = 1 + s.interactPulse * 0.35;
+    if (eyeLeft.current) eyeLeft.current.scale.set(happy, blink, 1);
+    if (eyeRight.current) eyeRight.current.scale.set(happy, blink, 1);
+    if (antennaTip.current) {
+      const pulse = 1.7 + Math.sin(t * 3.2) * 0.45 + s.interactPulse * 1.4;
+      antennaTip.current.scale.setScalar(1 + Math.sin(t * 3.2) * 0.08);
+      const mat = antennaTip.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity = pulse;
+    }
+  });
+
+  return (
+    <group ref={root} position={[robotPosition.x, 0, robotPosition.z]}>
+      {/* soft ground contact shadow */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
+        <circleGeometry args={[0.72, 24]} />
+        <meshBasicMaterial color="#000000" transparent opacity={0.38} depthWrite={false} />
+      </mesh>
+
+      <group ref={body}>
+        {/* legs */}
+        <group ref={legLeft} position={[-0.22, 0.72, 0]}>
+          <mesh position={[0, -0.3, 0]} material={materials.dark}>
+            <boxGeometry args={[0.24, 0.55, 0.3]} />
+          </mesh>
+          <mesh position={[0, -0.62, 0.05]} material={materials.mid}>
+            <boxGeometry args={[0.3, 0.16, 0.46]} />
+          </mesh>
+          <mesh position={[0, -0.08, 0.17]} material={materials.teal}>
+            <boxGeometry args={[0.16, 0.04, 0.02]} />
+          </mesh>
+        </group>
+        <group ref={legRight} position={[0.22, 0.72, 0]}>
+          <mesh position={[0, -0.3, 0]} material={materials.dark}>
+            <boxGeometry args={[0.24, 0.55, 0.3]} />
+          </mesh>
+          <mesh position={[0, -0.62, 0.05]} material={materials.mid}>
+            <boxGeometry args={[0.3, 0.16, 0.46]} />
+          </mesh>
+          <mesh position={[0, -0.08, 0.17]} material={materials.lime}>
+            <boxGeometry args={[0.16, 0.04, 0.02]} />
+          </mesh>
+        </group>
+
+        {/* pelvis + torso */}
+        <mesh position={[0, 0.82, 0]} material={materials.dark}>
+          <boxGeometry args={[0.62, 0.24, 0.42]} />
+        </mesh>
+        <mesh position={[0, 1.22, 0]} material={materials.shell}>
+          <boxGeometry args={[0.78, 0.68, 0.52]} />
+        </mesh>
+        <mesh position={[0, 1.22, 0.275]} material={materials.dark}>
+          <boxGeometry args={[0.54, 0.44, 0.03]} />
+        </mesh>
+        <mesh position={[0, 1.34, 0.3]} material={materials.teal}>
+          <boxGeometry args={[0.3, 0.06, 0.02]} />
+        </mesh>
+        <mesh position={[-0.15, 1.18, 0.3]} material={materials.lime}>
+          <boxGeometry args={[0.09, 0.09, 0.02]} />
+        </mesh>
+        <mesh position={[0.15, 1.18, 0.3]} material={materials.orange}>
+          <boxGeometry args={[0.09, 0.09, 0.02]} />
+        </mesh>
+        <mesh position={[0, 1.0, 0.3]} material={materials.teal}>
+          <boxGeometry args={[0.42, 0.035, 0.02]} />
+        </mesh>
+
+        {/* backpack power unit */}
+        <mesh position={[0, 1.25, -0.36]} material={materials.dark}>
+          <boxGeometry args={[0.52, 0.58, 0.2]} />
+        </mesh>
+        <mesh position={[-0.13, 1.32, -0.475]} material={materials.teal}>
+          <boxGeometry args={[0.07, 0.3, 0.02]} />
+        </mesh>
+        <mesh position={[0.13, 1.32, -0.475]} material={materials.lime}>
+          <boxGeometry args={[0.07, 0.3, 0.02]} />
+        </mesh>
+
+        {/* shoulders + arms */}
+        <mesh position={[-0.5, 1.45, 0]} material={materials.mid}>
+          <sphereGeometry args={[0.17, 12, 10]} />
+        </mesh>
+        <mesh position={[0.5, 1.45, 0]} material={materials.mid}>
+          <sphereGeometry args={[0.17, 12, 10]} />
+        </mesh>
+        <group ref={armLeft} position={[-0.5, 1.42, 0]}>
+          <mesh position={[0, -0.3, 0]} material={materials.shell}>
+            <boxGeometry args={[0.2, 0.52, 0.24]} />
+          </mesh>
+          <mesh position={[0, -0.63, 0.02]} material={materials.dark}>
+            <boxGeometry args={[0.22, 0.18, 0.26]} />
+          </mesh>
+          <mesh position={[0, -0.56, 0.16]} material={materials.teal}>
+            <boxGeometry args={[0.12, 0.035, 0.02]} />
+          </mesh>
+        </group>
+        <group ref={armRight} position={[0.5, 1.42, 0]}>
+          <mesh position={[0, -0.3, 0]} material={materials.shell}>
+            <boxGeometry args={[0.2, 0.52, 0.24]} />
+          </mesh>
+          <mesh position={[0, -0.63, 0.02]} material={materials.dark}>
+            <boxGeometry args={[0.22, 0.18, 0.26]} />
+          </mesh>
+          <mesh position={[0, -0.56, 0.16]} material={materials.lime}>
+            <boxGeometry args={[0.12, 0.035, 0.02]} />
+          </mesh>
+          {/* handheld scanner */}
+          <mesh position={[0, -0.72, 0.14]} material={materials.mid}>
+            <boxGeometry args={[0.14, 0.2, 0.08]} />
+          </mesh>
+          <mesh position={[0, -0.68, 0.19]} material={materials.teal}>
+            <boxGeometry args={[0.08, 0.06, 0.02]} />
+          </mesh>
+        </group>
+
+        {/* neck + head */}
+        <mesh position={[0, 1.64, 0]} material={materials.dark}>
+          <cylinderGeometry args={[0.16, 0.19, 0.18, 16]} />
+        </mesh>
+        <group ref={head} position={[0, 1.98, 0]}>
+          <mesh material={materials.shell}>
+            <boxGeometry args={[0.74, 0.58, 0.62]} />
+          </mesh>
+          <mesh position={[0, 0.02, 0.325]} material={materials.visor}>
+            <boxGeometry args={[0.58, 0.36, 0.03]} />
+          </mesh>
+          <mesh ref={eyeLeft} position={[-0.15, 0.06, 0.35]} material={materials.teal}>
+            <boxGeometry args={[0.13, 0.16, 0.02]} />
+          </mesh>
+          <mesh ref={eyeRight} position={[0.15, 0.06, 0.35]} material={materials.teal}>
+            <boxGeometry args={[0.13, 0.16, 0.02]} />
+          </mesh>
+          <mesh position={[0, -0.13, 0.35]} material={materials.lime}>
+            <boxGeometry args={[0.24, 0.035, 0.02]} />
+          </mesh>
+          <mesh position={[-0.4, 0.05, 0]} material={materials.orange}>
+            <boxGeometry args={[0.05, 0.24, 0.28]} />
+          </mesh>
+          <mesh position={[0.4, 0.05, 0]} material={materials.orange}>
+            <boxGeometry args={[0.05, 0.24, 0.28]} />
+          </mesh>
+          <mesh position={[0, 0.34, -0.08]} material={materials.mid}>
+            <cylinderGeometry args={[0.035, 0.035, 0.34, 10]} />
+          </mesh>
+          <mesh ref={antennaTip} position={[0, 0.56, -0.08]} material={materials.teal.clone()}>
+            <sphereGeometry args={[0.075, 14, 12]} />
+          </mesh>
+        </group>
+      </group>
+    </group>
+  );
+}
+
+export default RobotExplorer;

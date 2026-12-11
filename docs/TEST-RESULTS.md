@@ -38,6 +38,42 @@ Not verified (no browser tool in this environment): visual rendering at
 360/390/768/1366/1920, on-device Arabic RTL appearance, canvas frame rate
 on the Galaxy A24, intro focus behaviour. These need a human look on device.
 
+## P2 changes (directive received 2026-12-11, branch `feat/digital-world-p2`)
+
+- Audited `p1-complete` (`ad1d3c4`), created branch `feat/digital-world-p2`.
+- Verified stack on npm registry before installing: three 0.187.0,
+  @react-three/fiber 9.8.2 (React 19 peer), zustand 5.1.0, @types/three
+  0.187.0 (TS ≥5.6). Drei/Rapier/GSAP/postprocessing deliberately skipped.
+- `src/world/destinations.ts`: shared model — WorldMap refactored onto it
+  (no behavior change), 3D station + HUD consume the same data.
+- `RobotExplorer`: original procedural robot (walk/idle/blink/interact
+  animation, station-radius bounds).
+- `OrbitalStation`: hub, deck, spokes, 8 destination pavilions with canvas
+  label signs, planet + atmosphere, instanced starfield (seeded PRNG),
+  fog, follow camera.
+- `DigitalWorld`: lazy shell — WebGL probe with honest fallback, WASD/
+  arrows/E/M/Esc, touch joystick + interact button, proximity prompts,
+  map overlay, quality modes (auto/high/balanced/battery, persisted),
+  visited tracking (persisted). Entry: WorldMap "EXPLORE THE STATION".
+- Localized world gameplay strings in en/fr/ar/ar-DZ.
+- No content removed; DOM portfolio remains the accessible layer beneath.
+
+### P2 checks (actually run)
+
+| Check | Command | Result |
+|---|---|---|
+| Production build | `npm run build` | **PASS** — 2279 modules; initial `index.js` 341.99 kB (gzip 104.28 kB); lazy `DigitalWorld.js` 937.31 kB (gzip 247.95 kB), `OrbitalStation.js` 11.63 kB |
+| Lint | `npm run lint` (oxlint, 41 files) | **PASS with warnings** — `Found 9 warnings and 0 errors` (back to pre-existing baseline; world files warning-free after fixing probe/PRNG/interaction patterns) |
+| Chunk isolation | `grep WebGLRenderer dist/assets/index-*.js` | 0 hits — Three.js only in the lazy world chunk |
+| Contact integrity | `grep Salimsamet00@gmail.com dist/assets/index-*.js` | Present in initial bundle |
+| Audit | `npm audit` (at install) | 0 vulnerabilities |
+
+**Requires manual verification on the Galaxy A24 (cannot be done here):**
+entering the station, WASD + joystick movement feel, camera follow,
+destination interaction prompts, frame rate in each quality mode, Arabic
+RTL HUD layout, WebGL-failure path. Do not treat P2 as visually verified
+until checked on device.
+
 ## Environment
 
 - Device/Node: Android (Termux), Node.js v24

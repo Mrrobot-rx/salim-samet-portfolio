@@ -53,10 +53,64 @@ See `docs/PERFORMANCE.md`. One canvas loop, DPR ≤ 1.5, static frame for
 reduced-motion/Data Saver, lazy Assistant chunk, lazy 3D (P2) over the
 current 2D fallback.
 
+## P2 — explorable orbital station (this section)
+
+Branch `feat/digital-world-p2`. One continuous station instead of eight
+scenes; the DOM portfolio stays mounted underneath as the always-available
+accessible layer. Entry point: "EXPLORE THE STATION" on the WorldMap grid.
+
+```
+src/world/
+├─ destinations.ts    shared model: 8 destinations, ring positions,
+│                     accent colors, canonical DOM hrefs (single source
+│                     for WorldMap 2D portals + 3D station + HUD)
+├─ gameStore.ts       zustand store: quality mode, visited set (persisted),
+│                     nearest/near destination, interaction target;
+│                     mutable worldInput + robotPosition for the loop
+├─ RobotExplorer.tsx  original procedural robot avatar (no model file):
+│                     metallic shell, emissive face, articulated limbs,
+│                     walk cycle, idle bob, blink, antenna pulse,
+│                     interact arm-raise; movement + station bounds
+├─ OrbitalStation.tsx hub core + halo, deck, spokes, 8 destination
+│                     pavilions (portal arch, holo ring, beacon, canvas
+│                     label sign), planet + atmosphere + rings, distant
+│                     structures, instanced starfield, fog, follow camera
+└─ DigitalWorld.tsx   lazy shell: WebGL probe, Canvas, keyboard
+                      (WASD/arrows/E/M/Esc), touch joystick + big interact
+                      button, proximity prompts, map overlay (M),
+                      quality selector, WebGL-failure fallback UI
+```
+
+Stack decisions (verified against npm registry 2026-12-11):
+
+| Package | Version | Why |
+|---|---|---|
+| `three` | 0.187.0 (MIT) | R3F peer `>=0.156`; exact match available |
+| `@react-three/fiber` | 9.8.2 (MIT) | peer `react >=19 <19.4` — matches React 19.3.1 |
+| `zustand` | 5.1.0 (MIT) | game/HUD state outside React render loop |
+| `@types/three` | 0.187.0 (dev) | typesVersion start `>=5.6` — fits TS 5.6.3 pin |
+
+Deliberately **not** installed: `@react-three/drei` (compatible, but pulls
+hls.js/mediapipe/troika etc. — heavy for a mid-range Android target),
+Rapier (no real physics needed), GSAP/Motion (CSS + rAF suffice), any
+postprocessing (bloom deferred until measured on device).
+
+Quality modes: Auto (Data Saver → battery; low-core/memory → balanced;
+else high), High, Balanced, Battery saver (DPR 1, no shadows, fewer stars,
+static-ish). Persisted in localStorage; visited destinations persist too.
+
+Interaction: proximity prompt (E / button / tap destination structure) →
+marks visited, sets the DOM hash, closes the world onto the real section.
+The 3D world never replaces DOM content — Contact details, email, WhatsApp
+remain one click away at all times.
+
 ## Phase status
 
 - **P0** stability/real functionality — done (tag `p0-complete`).
-- **P1** visual rebuild (this document) — done, pending on-device look.
-- **P2** interactive 3D world + real streaming Mr Robot — needs approval.
-- **P3** Creative Lab, case-study routes, self-hosted fonts — needs approval.
-- **P4** experiments (read-only MCP, visual search, n8n) — needs approval.
+- **P1** visual rebuild — done (tag `p1-complete`, commit `ad1d3c4`).
+- **P2** explorable station + robot — done on `feat/digital-world-p2`
+  (see TEST-RESULTS; on-device verification still pending).
+- **P3** Mr Robot live-AI adapter + Creative Lab + SEO routes — directive
+  received; needs a verified free provider before any live mode.
+- **P4** discovery polish, character reactions, MCP/n8n evaluation.
+- **P5** final audits + deployment config (publish only on approval).
