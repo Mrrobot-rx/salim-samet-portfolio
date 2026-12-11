@@ -59,6 +59,38 @@ export function WorldMap({ onExplore3d }: WorldMapProps) {
           <p className="section-subtitle">{t('world.subtitle')}</p>
         </header>
 
+        {/* Coordinator strip: spatial chart of the station (decorative SVG,
+            the accessible portal links below carry the real navigation) */}
+        <svg
+          className="world-map__chart"
+          viewBox="0 0 480 240"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="240" cy="120" r="44" className="world-map__chart-orbit" />
+          <circle cx="240" cy="120" r="88" className="world-map__chart-orbit world-map__chart-orbit--outer" />
+          <circle cx="240" cy="120" r="112" className="world-map__chart-orbit world-map__chart-orbit--faint" />
+          {DESTINATIONS.map((dest) => {
+            const x = 240 + (dest.position[0] / 31) * 112;
+            const y = 120 + (dest.position[2] / 31) * 112;
+            return (
+              <g key={`chart-${dest.id}`}>
+                <line
+                  x1={240}
+                  y1={120}
+                  x2={x}
+                  y2={y}
+                  stroke={dest.accentHex}
+                  className="world-map__chart-spoke"
+                />
+                <circle cx={x} cy={y} r="4.5" fill={dest.accentHex} className="world-map__chart-node" />
+              </g>
+            );
+          })}
+          <circle cx="240" cy="120" r="9" className="world-map__chart-hub" />
+          <circle cx="240" cy="120" r="3.5" className="world-map__chart-hub-core" />
+        </svg>
+
         <ul className="world-map__grid">
           {DESTINATIONS.map((dest) => {
             const Icon = ICONS[dest.id] ?? Radio;

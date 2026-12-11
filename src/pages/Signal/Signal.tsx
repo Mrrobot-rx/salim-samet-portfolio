@@ -16,9 +16,11 @@ import './Signal.css';
 
 interface SignalProps {
   onReplayIntro?: () => void;
+  /** Opens the explorable 3D station (primary journey of the redesign). */
+  onEnterWorld?: () => void;
 }
 
-export function Signal({ onReplayIntro }: SignalProps) {
+export function Signal({ onReplayIntro, onEnterWorld }: SignalProps) {
   const { t } = useLanguage();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -42,6 +44,37 @@ export function Signal({ onReplayIntro }: SignalProps) {
 
   return (
     <section id="signal" className="signal" aria-labelledby="signal-title">
+      {/* Command-tower artwork: planet + orbital rings echoing the 3D station */}
+      <div className="signal__tower-art" aria-hidden="true">
+        <svg viewBox="0 0 640 360" className="signal__tower-svg" focusable="false">
+          <defs>
+            <radialGradient id="signal-planet" cx="38%" cy="32%" r="80%">
+              <stop offset="0%" stopColor="#0E5A5E" />
+              <stop offset="55%" stopColor="#062A2B" />
+              <stop offset="100%" stopColor="#02050A" />
+            </radialGradient>
+            <radialGradient id="signal-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#00D9C5" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#00D9C5" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="470" cy="150" r="118" fill="url(#signal-glow)" />
+          <circle cx="470" cy="150" r="62" fill="url(#signal-planet)" stroke="#00D9C5" strokeOpacity="0.35" strokeWidth="1.5" />
+          <ellipse cx="470" cy="150" rx="118" ry="26" fill="none" stroke="#00D9C5" strokeOpacity="0.5" strokeWidth="1.4" transform="rotate(-14 470 150)" />
+          <ellipse cx="470" cy="150" rx="142" ry="34" fill="none" stroke="#C7FF4A" strokeOpacity="0.28" strokeWidth="1.2" transform="rotate(-14 470 150)" />
+          <circle cx="320" cy="262" r="86" fill="none" stroke="#00D9C5" strokeOpacity="0.14" strokeWidth="1.5" strokeDasharray="4 7" />
+          <g className="signal__tower-station">
+            <ellipse cx="320" cy="262" rx="104" ry="30" fill="none" stroke="#00D9C5" strokeOpacity="0.5" strokeWidth="2" />
+            <ellipse cx="320" cy="262" rx="70" ry="20" fill="none" stroke="#C7FF4A" strokeOpacity="0.4" strokeWidth="1.5" />
+            <rect x="300" y="242" width="40" height="34" rx="6" fill="#0B3D42" stroke="#00D9C5" strokeOpacity="0.85" />
+            <circle cx="320" cy="232" r="7" fill="#00D9C5" />
+            <circle cx="238" cy="262" r="4" fill="#00D9C5" />
+            <circle cx="402" cy="262" r="4" fill="#FF713F" />
+            <circle cx="320" cy="292" r="3.5" fill="#EAF4F2" />
+          </g>
+        </svg>
+      </div>
+
       {/* Glow Orbs */}
       <div className="signal__glow-orb signal__glow-orb--1" aria-hidden="true" />
       <div className="signal__glow-orb signal__glow-orb--2" aria-hidden="true" />
@@ -65,12 +98,24 @@ export function Signal({ onReplayIntro }: SignalProps) {
             {t('hero.introduction')}
           </p>
 
-          {/* CTAs */}
+          {/* CTAs — entering the explorable world is the primary journey;
+              the DOM portfolio stays one click below throughout. */}
           <div className={`signal__cta ${isVisible ? 'signal__cta--visible' : ''}`}>
-            <a href="#mindset" className="btn btn-primary btn-lg signal__cta-button">
-              {t('hero.cta')}
-              <ArrowRight size={20} aria-hidden="true" />
-            </a>
+            {onEnterWorld ? (
+              <button
+                type="button"
+                className="btn btn-primary btn-lg signal__cta-button"
+                onClick={onEnterWorld}
+              >
+                {t('intro.enter')}
+                <ArrowRight size={20} aria-hidden="true" />
+              </button>
+            ) : (
+              <a href="#mindset" className="btn btn-primary btn-lg signal__cta-button">
+                {t('hero.cta')}
+                <ArrowRight size={20} aria-hidden="true" />
+              </a>
+            )}
             <a href="#world-map" className="btn btn-secondary btn-lg signal__cta-button">
               {t('world.title')}
             </a>

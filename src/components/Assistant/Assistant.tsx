@@ -423,16 +423,64 @@ export function Assistant() {
     { id: 'next-signal', label: t('nav.nextSignal') },
   ], [t]);
 
-  if (!isOpen) return null;
+  // Station HUD "MR ROBOT" button (and any in-world caller) opens the
+  // companion via a window event — no hard coupling to DigitalWorld.
+  useEffect(() => {
+    const openSignal = () => {
+      if (!isOpen) toggle();
+    };
+    window.addEventListener('mr-robot:open', openSignal);
+    return () => window.removeEventListener('mr-robot:open', openSignal);
+  }, [isOpen, toggle]);
+
+  if (!isOpen) {
+    return (
+      <button
+        type="button"
+        className="assistant__signal"
+        onClick={toggle}
+        aria-label={t('world.robotSignalHint')}
+        aria-expanded={false}
+      >
+        <span className="assistant__signal-eye" aria-hidden="true">
+          <Bot size={13} />
+        </span>
+        <span className="assistant__signal-label">{t('world.robotSignal')}</span>
+      </button>
+    );
+  }
+
+  // Derive the holo state from React voice state (the mutable
+  // robotAnimation.listening mirror is for the 3D robot, set in an effect).
+  const robotStateClass = voiceState.isRecording
+    ? ' assistant__panel--listening'
+    : isProcessing
+      ? ' assistant__panel--thinking'
+      : voiceState.isSpeaking
+        ? ' assistant__panel--speaking'
+        : '';
 
   return (
     <div className="assistant__overlay" onClick={close} role="dialog" aria-modal="true" aria-labelledby="assistant-title">
-      <div className="assistant__panel holo-panel" onClick={(e) => e.stopPropagation()}>
+      <div className={`assistant__panel holo-panel${robotStateClass}`} onClick={(e) => e.stopPropagation()}>
+        {/* holographic scanline veil + corner brackets */}
+        <span className="assistant__scanlines" aria-hidden="true" />
+        <span className="assistant__corner assistant__corner--tl" aria-hidden="true" />
+        <span className="assistant__corner assistant__corner--tr" aria-hidden="true" />
+        <span className="assistant__corner assistant__corner--bl" aria-hidden="true" />
+        <span className="assistant__corner assistant__corner--br" aria-hidden="true" />
         {/* Header */}
         <header className="assistant__header">
           <div className="assistant__header-left">
-            <div className="assistant__avatar" aria-hidden="true">
-              <Bot size={24} />
+            <div className={`assistant__avatar${robotStateClass}`} aria-hidden="true">
+              <span className="assistant__avatar-bot">
+                <Bot size={24} />
+              </span>
+              <span className="assistant__avatar-eyes">
+                <span className="assistant__avatar-eye" />
+                <span className="assistant__avatar-eye" />
+              </span>
+              <span className="assistant__avatar-ring" />
             </div>
             <div>
               <h2 id="assistant-title" className="assistant__title">{t('assistant.title')}</h2>

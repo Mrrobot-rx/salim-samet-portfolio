@@ -141,6 +141,74 @@ model (single source, ring radius 24, interaction radius 5.2).
 robot pose (needs HTTPS/secure context for the mic), HUD overlap in practice.
 Report findings with the quality mode and language used.
 
+## Complete frontend redesign + cinematic bootloader (2026-12-11)
+
+The previous visual direction was replaced rather than adjusted. All
+functionality — Gemini provider adapter, offline fallback, voice I/O,
+profile data, contacts, localization (en/fr/ar/ar-DZ), intro/deep-links,
+reduced-motion, quality modes — is preserved; composition and presentation
+changed. No new dependencies, no deploy.
+
+- **Bootloader** (`Intro.tsx/.css`): five scenes — absolute darkness with a
+  single teal signal → staggered system diagnostics → Mr Robot holo frame
+  whose eyes illuminate, “EXPLORER DETECTED.” → world-reveal title card over
+  a living starfield → ENTER THE WORLD (opens the 3D station) / EXPLORE
+  (DOM portfolio) / SKIP. First-visit + replay + deep-link bypass +
+  reduced-motion static alternative retained. Diagnostics are explicitly a
+  cinematic typewriter, never fake network operations; no audio autoplay.
+- **3D arrival**: entering the station now triggers a ~2.4s cinematic
+  camera flight from deep space behind the planet side into the normal
+  behind-robot position (cancelled instantly by any movement/camera input;
+  skipped under reduced motion). Robot greets on arrival.
+- **Station architecture** (`OrbitalStation.tsx`): command mast with ring +
+  beacon spire through the hub core, tiered hub deck with warm service ring,
+  four diagonal docking arms, perimeter safety rail (posts + glowing
+  handrail), three far satellites with solar wings, per-destination raised
+  dais + accent light-pool ring + paired approach beacons. Planet rotation
+  now respects reduced motion.
+- **RobotExplorer**: contextual head behavior — near a destination the head
+  turns toward its portal; idle “looking around” sweep when standing still.
+  Existing idle/walk/sprint/greet/inspect/interact/celebrate/listening states
+  unchanged.
+- **Game HUD** (`DigitalWorld.tsx/.css`): spacecraft command deck — top bar
+  (brand mark, live location + distance + discovery counter, in-world
+  EN/FR/ع/DZ language switch, quality select, exit), bottom deck (map,
+  mission journal, return-to-hub, MR ROBOT signal button with pulsing
+  availability dot), `[E] EXPLORE <DESTINATION>` contextual prompt with a
+  physical keycap, large touch interact button, joystick, camera slider.
+  Language and quality controls are also in the rail on narrow screens
+  (top-bar centre hides ≤640px, controls remain reachable).
+- **Maps**: in-world map is now a spatial orbital SVG chart (orbit rings,
+  accent spokes, hub core, live robot marker) above the destination list;
+  the DOM WorldMap gained a coordinator-strip chart under its header while
+  the accessible portal links remain the real navigation.
+- **DOM hero**: Signal is now a command tower — planet/station-rings SVG
+  artwork echoing the 3D scene, ENTER THE WORLD as the primary CTA opening
+  the station; the full DOM portfolio remains one scroll away.
+- **Mr Robot** (`Assistant.tsx/.css`): holographic command-console skin —
+  scanline veil, corner brackets (orange while listening, lime while
+  speaking), animated robot-eye avatar (squint = listening, dart = thinking,
+  widen = speaking, dashed ring spins). Collapsed state is a floating
+  robot-signal pill with a blinking eye; the station’s MR ROBOT button opens
+  it via a `mr-robot:open` window event. Provider/streaming/voice/stop/
+  retry/copy and the honest live/offline badge are untouched.
+
+### Redesign checks (actually run)
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript compile | `npx tsc -b` | **PASS** — 0 errors (fixed during pass: missing `setLocale` destructure, R3F `Camera.aspect` typing) |
+| Production build | `npm run build` | **PASS** — index 362.77 kB (gzip 109.53 kB); lazy DigitalWorld 944.94 kB (gzip 249.80 kB), Assistant 31.80 kB (gzip 10.59 kB). Expected >500 kB warning on lazy Three chunk only |
+| Lint | `npm run lint` | **PASS with warnings** — 11 warnings / 0 errors (pre-existing baseline) |
+| Preview | `vite preview` + `curl` | HTTP 200 at `http://192.168.100.45:4173/` |
+
+**Still requires the physical A24:** rendered look of every new surface,
+bootloader pacing feel, 3D fly-in smoothness, camera orbit with the new top
+bar/bottom deck on a 360px screen, Arabic 3D sign legibility, orbital chart
+readability, frame rate/battery per quality mode, voice-listening robot pose
+(HTTPS/secure context), and the floating signal pill overlap with the
+joystick on small screens.
+
 ## P1 changes (approved 2026-12-11)
 
 - Owner-supplied contacts applied everywhere: `Salimsamet00@gmail.com`

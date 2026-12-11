@@ -21,6 +21,50 @@
 
 /* Particles now live in the persistent WorldBackground canvas. */
 
+/* Command-tower artwork — planet + rings echoing the 3D station */
+.signal__tower-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+.signal__tower-svg {
+  width: min(1100px, 100%);
+  height: auto;
+  margin-top: -4%;
+}
+
+.signal__tower-station {
+  animation: signal-tower-float 9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes signal-tower-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.signal__container {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal__tower-station {
+    animation: none !important;
+  }
+
+  .signal__tower-art {
+    opacity: 0.35;
+  }
+}
+
 /* Glow Orbs */
 .signal__glow-orb {
   position: absolute;

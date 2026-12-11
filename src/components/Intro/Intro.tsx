@@ -25,6 +25,8 @@ interface IntroProps {
   /** Bumped by the parent to replay the intro on demand. */
   replaySignal: number;
   onFinish: () => void;
+  /** Fired when the primary ENTER button is used (opens the 3D station). */
+  onEnterWorld?: () => void;
 }
 
 function shouldShowInitially(): boolean {
@@ -40,7 +42,7 @@ function shouldShowInitially(): boolean {
   return true;
 }
 
-export function Intro({ replaySignal, onFinish }: IntroProps) {
+export function Intro({ replaySignal, onFinish, onEnterWorld }: IntroProps) {
   const { t, locale } = useLanguage();
   const strings = getTranslations(locale).intro;
   const [visible, setVisible] = useState<boolean>(shouldShowInitially);
@@ -49,7 +51,7 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
   const doneRef = useRef(false);
   const enterRef = useRef<HTMLButtonElement | null>(null);
 
-  const finish = (persist: boolean) => {
+  const finish = (persist: boolean, enterWorld = false) => {
     if (doneRef.current) return;
     doneRef.current = true;
     if (persist) {
@@ -59,6 +61,7 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
         // storage unavailable — intro simply shows again next visit
       }
     }
+    if (enterWorld) onEnterWorld?.();
     setLeaving(true);
     window.setTimeout(() => {
       setVisible(false);
@@ -205,7 +208,7 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
                 ref={enterRef}
                 type="button"
                 className="btn btn-primary btn-lg intro__enter"
-                onClick={() => finish(true)}
+                onClick={() => finish(true, true)}
               >
                 <Rocket size={18} aria-hidden="true" />
                 {strings.enter}

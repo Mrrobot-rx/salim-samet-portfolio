@@ -38,10 +38,17 @@ export default function App() {
         </a>
         {/* Single persistent animated background behind every destination. */}
         <WorldBackground />
-        <Intro replaySignal={replaySignal} onFinish={() => {}} />
+        <Intro
+          replaySignal={replaySignal}
+          onFinish={() => {}}
+          onEnterWorld={() => setWorldOpen(true)}
+        />
         <Header />
         <main id="main-content">
-          <Signal onReplayIntro={() => setReplaySignal((n) => n + 1)} />
+          <Signal
+            onReplayIntro={() => setReplaySignal((n) => n + 1)}
+            onEnterWorld={() => setWorldOpen(true)}
+          />
           <WorldMap onExplore3d={() => setWorldOpen(true)} />
           <Mindset />
           <Journey />
