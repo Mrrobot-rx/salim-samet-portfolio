@@ -9,15 +9,20 @@
  * Required secret (one of):
  *   GEMINI_API_KEY        — Google AI Studio key (free tier exists;
  *                           free-tier requests may be used to improve
- *                           Google products — see docs/TECH-STACK-…)
+ *                           Google products — see docs/…)
  * Optional:
- *   GEMINI_CHAT_MODEL     — defaults to gemini-2.5-flash-lite (free tier)
+ *   GEMINI_CHAT_MODEL     — defaults to gemini-3.5-flash-lite (verified
+ *                           against Google's model catalogue, Dec 2026;
+ *                           gemini-2.5-flash-lite still served as legacy)
  *   CHAT_RATE_LIMIT       — requests per minute per IP (default 10)
  *
  * The handler validates input, rate-limits per IP (in-memory; resets on
  * cold start — acceptable for a portfolio), forwards to the Gemini REST
  * `streamGenerateContent` SSE endpoint, and streams OpenAI-style
  * `data:` frames back so the frontend adapter stays provider-agnostic.
+ * The system prompt identifies Mr Robot as an AI assistant (never as
+ * Salim), restricts answers to the verified facts, and honours the
+ * visitor's current-destination focus sent by the frontend adapter.
  */
 
 interface Env {
@@ -29,6 +34,8 @@ interface Env {
 const MAX_MESSAGE_CHARS = 1200;
 const MAX_HISTORY_ITEMS = 10;
 const MAX_HISTORY_CHARS = 6000;
+const MAX_FOCUS_CHARS = 240;
+const UPSTREAM_TIMEOUT_MS = 30000;
 const SUPPORTED_LOCALES = new Set(['en', 'fr', 'ar', 'ar-DZ']);
 
 const hits = new Map<string, number[]>();
@@ -55,14 +62,16 @@ interface ChatBody {
   message?: unknown;
   locale?: unknown;
   history?: unknown;
+  context?: { destinationId?: unknown; focus?: unknown };
 }
 
 function knowledgeContext(): string {
   // Keep in sync with src/assistant/knowledge.ts buildKnowledgeContext().
   // Duplicated here because Pages Functions cannot import app source.
   return [
-    'You are Mr Robot, the portfolio guide for Salim Samet (Algeria).',
+    'You are Mr Robot, an AI assistant (not Salim himself) guiding visitors through Salim Samet\'s digital portfolio (Algeria).',
     'Answer ONLY from these verified facts; never invent experience, clients, metrics, or credentials. If unsure, say so and point to the contact section.',
+    'Identify as an AI assistant when asked who you are; never present yourself as Salim.',
     'Title: IT Support & Digital Solutions | AI & Workflow Automation | Digital Creativity (7+ years hands-on troubleshooting).',
     'Email: Salimsamet00@gmail.com; WhatsApp: +213669989786; GitHub: https://github.com/Mrrobot-rx; LinkedIn: https://www.linkedin.com/in/salim-samet-ai',
     'Experience: Administrative Secretary Assistant, Military Hospital Project, Staoueli Algiers (May 2023–Jan 2024); Computer Troubleshooting & Repair Specialist, self-employed (2017–present).',
@@ -118,7 +127,13 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     }
   }
 
-  const model = env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash-lite';
+  // Visitor's current destination focus (frontend adapter resolves it);
+  // sanitized and length-capped — never trusted verbatim beyond that.
+  const rawFocus =
+    body.context && typeof body.context.focus === 'string' ? body.context.focus.trim() : '';
+  const focus = rawFocus.slice(0, MAX_FOCUS_CHARS);
+
+  const model = env.GEMINI_CHAT_MODEL || 'gemini-3.5-flash-lite';
   const contents = [
     ...history.map((h) => ({
       role: h.role === 'assistant' ? 'model' : 'user',
@@ -127,21 +142,35 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     { role: 'user', parts: [{ text: message }] },
   ];
 
-  const upstream = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': env.GEMINI_API_KEY,
+  const systemText = [
+    knowledgeContext(),
+    `Reply in locale: ${locale}.`,
+    focus ? `The visitor is currently exploring: ${focus}. Favour answers relevant to that area when the question is general.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents,
+          generationConfig: { maxOutputTokens: 600, temperature: 0.4 },
+        }),
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: `${knowledgeContext()}\nReply in locale: ${locale}.` }] },
-        contents,
-        generationConfig: { maxOutputTokens: 600, temperature: 0.4 },
-      }),
-    },
-  );
+    );
+  } catch {
+    return json({ error: 'upstream_unavailable' }, 502);
+  }
 
   if (!upstream.ok || !upstream.body) {
     return json({ error: 'upstream_unavailable' }, 502);

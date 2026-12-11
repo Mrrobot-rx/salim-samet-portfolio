@@ -1,19 +1,22 @@
 /**
- * Mr Robot provider adapter.
+ * Mr Robot provider adapter (Phase 3 — intelligent universe).
  *
- * Two modes, always disclosed in the UI:
- * - "live": streamed tokens from the same-origin `/api/chat` endpoint
- *   (Cloudflare Pages Function holding server-side credentials — see
- *   functions/api/chat.ts). Used only when the endpoint answers.
- * - "offline": deterministic localized FAQ from src/assistant/knowledge.ts.
+ * Provider-independent surface over three same-origin Cloudflare Pages
+ * Functions, always honestly disclosed in the UI:
+ * - POST /api/chat     — streaming text (Gemini) with destination context
+ * - POST /api/image    — image generation (Gemini image model, server-only)
+ * - POST /api/transcribe — recorded-audio transcription (server-only)
  *
- * The adapter probes the endpoint once at startup. Until a real backend
- * is deployed (owner-approved), the probe fails and Mr Robot runs offline.
- * No API keys ever live in frontend code; no mode is ever faked.
+ * Each capability probes `{ ok: boolean }` once; any non-2xx, timeout, or
+ * network error means "unavailable" and the UI falls back gracefully
+ * (offline FAQ for chat, browser speech for voice, disabled controls with
+ * an explanation for image/transcribe). No API keys ever live in frontend
+ * code; no mode is ever faked.
  */
 import type { ChatMessage } from '../types/profile';
 import type { SupportedLocale } from '../locales';
 import { offlineReply } from './knowledge';
+import { resolveAssistantContext } from './context';
 
 export type AssistantMode = 'live' | 'offline';
 
@@ -31,47 +34,74 @@ export interface AssistantRequest {
 }
 
 const CHAT_ENDPOINT = '/api/chat';
+const IMAGE_ENDPOINT = '/api/image';
+const TRANSCRIBE_ENDPOINT = '/api/transcribe';
 const PROBE_TIMEOUT_MS = 3500;
 const STREAM_TIMEOUT_MS = 45000;
+const IMAGE_TIMEOUT_MS = 60000;
+const TRANSCRIBE_TIMEOUT_MS = 60000;
 
-let cachedMode: AssistantMode | null = null;
-let probePromise: Promise<AssistantMode> | null = null;
+type Capability = 'chat' | 'image' | 'transcribe';
+
+const cachedModes = new Map<Capability, boolean>();
+const probePromises = new Map<Capability, Promise<boolean>>();
+
+function endpointFor(capability: Capability): string {
+  switch (capability) {
+    case 'image':
+      return IMAGE_ENDPOINT;
+    case 'transcribe':
+      return TRANSCRIBE_ENDPOINT;
+    default:
+      return CHAT_ENDPOINT;
+  }
+}
 
 /**
- * Probe once: POST a tiny ping expecting `{ ok: true }`.
- * Any non-2xx, timeout, or network error means "offline".
+ * Probe a capability once: POST a tiny ping expecting `{ ok: boolean }`.
+ * Any failure means the capability is unavailable.
  */
-export function probeAssistantMode(): Promise<AssistantMode> {
-  if (cachedMode) return Promise.resolve(cachedMode);
-  if (probePromise) return probePromise;
+export function probeCapability(capability: Capability): Promise<boolean> {
+  const cached = cachedModes.get(capability);
+  if (cached !== undefined) return Promise.resolve(cached);
+  const pending = probePromises.get(capability);
+  if (pending) return pending;
 
-  probePromise = (async (): Promise<AssistantMode> => {
+  const promise = (async (): Promise<boolean> => {
     try {
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
-      const res = await fetch(CHAT_ENDPOINT, {
+      const res = await fetch(endpointFor(capability), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ probe: true }),
         signal: controller.signal,
       });
       window.clearTimeout(timer);
-      if (!res.ok) throw new Error(`probe ${res.status}`);
+      if (!res.ok) throw new Error(`probe ${capability} ${res.status}`);
       const body = (await res.json()) as { ok?: boolean };
-      cachedMode = body.ok ? 'live' : 'offline';
+      const ok = body.ok === true;
+      cachedModes.set(capability, ok);
+      return ok;
     } catch {
-      cachedMode = 'offline';
+      cachedModes.set(capability, false);
+      return false;
     }
-    return cachedMode;
   })();
 
-  return probePromise;
+  probePromises.set(capability, promise);
+  return promise;
 }
 
-/** Reset the cached probe (e.g. after a backend becomes available). */
+/** Chat probe with the original AssistantMode shape (cached with chat). */
+export function probeAssistantMode(): Promise<AssistantMode> {
+  return probeCapability('chat').then((ok): AssistantMode => (ok ? 'live' : 'offline'));
+}
+
+/** Reset all cached probes (e.g. after a backend becomes available). */
 export function resetAssistantModeCache(): void {
-  cachedMode = null;
-  probePromise = null;
+  cachedModes.clear();
+  probePromises.clear();
 }
 
 function parseSseDelta(block: string): string | null {
@@ -93,7 +123,9 @@ function parseSseDelta(block: string): string | null {
 /**
  * Stream a reply. In live mode tokens arrive via onToken as they stream;
  * in offline mode the full FAQ reply arrives in one chunk after a short
- * beat. Returns an AbortController so the UI can stop generation.
+ * beat. The payload carries the visitor's current destination context so
+ * the live model can answer from where they stand. Returns an
+ * AbortController so the UI can stop generation.
  */
 export function streamAssistantReply(
   request: AssistantRequest,
@@ -118,9 +150,9 @@ export function streamAssistantReply(
   };
 
   (async () => {
-    const mode = await probeAssistantMode();
+    const live = await probeCapability('chat');
     if (signal.aborted) return;
-    if (mode !== 'live') {
+    if (!live) {
       runOffline();
       return;
     }
@@ -128,6 +160,7 @@ export function streamAssistantReply(
     callbacks.onMode('live');
     const timeout = window.setTimeout(() => controller.abort(), STREAM_TIMEOUT_MS);
     try {
+      const context = resolveAssistantContext();
       const res = await fetch(CHAT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -135,6 +168,10 @@ export function streamAssistantReply(
           message: request.message,
           locale: request.locale,
           history: request.history.slice(-10),
+          context: {
+            destinationId: context.destinationId,
+            focus: context.focus,
+          },
         }),
         signal,
       });
@@ -170,4 +207,88 @@ export function streamAssistantReply(
   })();
 
   return controller;
+}
+
+export interface GeneratedImage {
+  /** Data URL (png/jpeg) returned by the server; never stored server-side. */
+  dataUrl: string;
+  prompt: string;
+}
+
+/**
+ * Generate one image via /api/image. Resolves null when the provider is
+ * not configured; rejects on transport/protocol errors so callers can show
+ * an honest failure. Prompts are validated again server-side.
+ */
+export async function generateImage(
+  prompt: string,
+  style?: string,
+  signal?: AbortSignal,
+): Promise<GeneratedImage | null> {
+  const available = await probeCapability('image');
+  if (!available) return null;
+  if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), IMAGE_TIMEOUT_MS);
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort, { once: true });
+  try {
+    const res = await fetch(IMAGE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt.trim(), style }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`image ${res.status}`);
+    const body = (await res.json()) as { image?: string; prompt?: string };
+    if (!body.image || !body.image.startsWith('data:image/')) {
+      throw new Error('image payload missing');
+    }
+    return { dataUrl: body.image, prompt: body.prompt ?? prompt.trim() };
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+/**
+ * Transcribe a short recording via /api/transcribe. Sends the audio as a
+ * base64 data URL in JSON (small recordings only — enforced server-side).
+ * Resolves null when transcription is not configured; rejects on errors.
+ */
+export async function transcribeAudio(
+  blob: Blob,
+  locale: SupportedLocale,
+  signal?: AbortSignal,
+): Promise<string | null> {
+  const available = await probeCapability('transcribe');
+  if (!available) return null;
+  if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('audio read failed'));
+    reader.readAsDataURL(blob);
+  });
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), TRANSCRIBE_TIMEOUT_MS);
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort, { once: true });
+  try {
+    const res = await fetch(TRANSCRIBE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ audio: dataUrl, locale }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`transcribe ${res.status}`);
+    const body = (await res.json()) as { transcript?: string };
+    return typeof body.transcript === 'string' ? body.transcript.trim() : null;
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
 }

@@ -689,3 +689,79 @@
     animation: none !important;
   }
 }
+
+/* ---- transcription drawer (Phase 3) ---- */
+.assistant__transcribe {
+  position: relative;
+  z-index: 1;
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: rgba(5, 9, 13, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.assistant__transcribe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.assistant__transcribe-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.assistant__transcribe-hint,
+.assistant__transcribe-note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.assistant__transcribe-error {
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+  margin: 0;
+}
+
+.assistant__transcribe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.assistant__transcript-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.assistant__transcript-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.assistant__nav-toggle--active {
+  color: var(--color-accent);
+  border-color: var(--color-accent-dim);
+}

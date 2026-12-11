@@ -11,16 +11,26 @@ import {
   Mic,
   Square,
   Volume2,
+  VolumeX,
   SendHorizonal,
   Home,
   Copy,
   Check,
   RotateCcw,
   CircleStop,
+  AudioLines,
+  Upload,
 } from 'lucide-react';
 import { useLanguage } from '../../hooks';
 import { useAssistant } from '../../hooks/useAssistant';
-import { streamAssistantReply, probeAssistantMode, type AssistantMode } from '../../assistant/provider';
+import {
+  streamAssistantReply,
+  probeAssistantMode,
+  probeCapability,
+  transcribeAudio,
+  type AssistantMode,
+} from '../../assistant/provider';
+import { contextualGreetingKey } from '../../assistant/context';
 import type { SupportedLocale } from '../../locales';
 import { robotAnimation, triggerRobotAnimation } from '../../world/gameStore';
 import './Assistant.css';
@@ -89,6 +99,19 @@ export function Assistant() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const lastUserMessageRef = useRef<string>('');
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
+  const [showTranscribe, setShowTranscribe] = useState(false);
+  const [transcribeAvailable, setTranscribeAvailable] = useState<boolean | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [transcribeError, setTranscribeError] = useState<string | null>(null);
+  const [transcriptCopied, setTranscriptCopied] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const [isTranscribeRecording, setIsTranscribeRecording] = useState(false);
+  const transcribeAbortRef = useRef<AbortController | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Initialize speech recognition and synthesis.
   // Runs on locale change only — transcripts are tracked in a ref so the
@@ -178,32 +201,49 @@ export function Assistant() {
     }
   }, [isOpen]);
 
-  // Contextual greeting: last-seen destination/section decides the opener.
+  // Contextual greeting: the shared resolver (3D station state first,
+  // then URL hash) decides the opener — one source for DOM and 3D.
   const greetingShownRef = useRef(false);
   useEffect(() => {
     if (!isOpen || greetingShownRef.current || messages.length > 1) return;
     greetingShownRef.current = true;
     triggerRobotAnimation('greeting', 1.6);
-    let key = 'assistant.contextual.hub';
-    try {
-      const hash = window.location.hash.replace('#', '');
-      const byHash: Record<string, string> = {
-        signal: 'assistant.contextual.signal',
-        mindset: 'assistant.contextual.origin',
-        journey: 'assistant.contextual.origin',
-        capabilities: 'assistant.contextual.systems',
-        lab: 'assistant.contextual.creative',
-        knowledge: 'assistant.contextual.knowledge',
-        connections: 'assistant.contextual.connections',
-        'next-signal': 'assistant.contextual.contact',
-      };
-      if (byHash[hash]) key = byHash[hash];
-    } catch {
-      // Hash unavailable — hub greeting is the safe default.
-    }
+    const key = contextualGreetingKey();
     if (messages[0]?.content === t(key)) return;
     addMessage({ role: 'assistant', content: t(key), language: locale });
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  // Keep the mute flag readable from the ref-based speech callback chain.
+  useEffect(() => {
+    mutedRef.current = muted;
+    if (muted) {
+      window.speechSynthesis?.cancel();
+      setVoiceState((prev) => ({ ...prev, isSpeaking: false }));
+    }
+  }, [muted, setVoiceState]);
+
+  // Probe transcription availability when the drawer opens.
+  useEffect(() => {
+    if (!showTranscribe) return;
+    let cancelled = false;
+    probeCapability('transcribe').then((ok) => {
+      if (!cancelled) setTranscribeAvailable(ok);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showTranscribe]);
+
+  // Stop transcription recording/stream when the panel closes.
+  useEffect(() => {
+    if (!isOpen) {
+      transcribeAbortRef.current?.abort();
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      }
+      setIsTranscribeRecording(false);
+    }
   }, [isOpen]);
 
   // Sync voice state to the 3D robot (listening animation) and trigger a
@@ -297,10 +337,13 @@ export function Assistant() {
   const handleSendMessage = useCallback(async () => {
     const text = inputValue.trim();
     if (!text || isProcessing) return;
+    // Interruption: a fresh text or voice turn stops any spoken reply.
+    window.speechSynthesis?.cancel();
+    setVoiceState((prev) => ({ ...prev, isSpeaking: false }));
     setInputValue('');
     addMessage({ role: 'user', content: text, language: locale });
     runStream(text, messages);
-  }, [inputValue, isProcessing, locale, messages, addMessage, runStream]);
+  }, [inputValue, isProcessing, locale, messages, addMessage, runStream, setVoiceState]);
 
   const handleStopStream = useCallback(() => {
     abortRef.current?.abort();
@@ -323,12 +366,15 @@ export function Assistant() {
   };
 
   const handleVoiceInput = async (transcript: string) => {
+    // A new voice turn interrupts any speech still playing.
+    window.speechSynthesis?.cancel();
+    setVoiceState((prev) => ({ ...prev, isSpeaking: false }));
     addMessage({ role: 'user', content: transcript, language: locale });
-    runStream(transcript, messages, { speak: true });
+    runStream(transcript, messages, { speak: !mutedRef.current });
   };
 
   const speakResponse = (text: string) => {
-    if (!window.speechSynthesis || !selectedVoice) return;
+    if (!window.speechSynthesis || !selectedVoice || mutedRef.current) return;
 
     window.speechSynthesis.cancel();
 
@@ -393,6 +439,81 @@ export function Assistant() {
       transcript: '',
     });
   };
+
+  const runTranscription = useCallback(
+    async (blob: Blob) => {
+      setTranscribing(true);
+      setTranscribeError(null);
+      const controller = new AbortController();
+      transcribeAbortRef.current = controller;
+      try {
+        const text = await transcribeAudio(blob, locale, controller.signal);
+        if (controller.signal.aborted) return;
+        if (text === null) {
+          setTranscribeAvailable(false);
+          setTranscribeError(t('assistant.transcribe.unavailable'));
+          return;
+        }
+        setTranscript(text);
+      } catch {
+        if (!controller.signal.aborted) setTranscribeError(t('assistant.transcribe.error'));
+      } finally {
+        if (!controller.signal.aborted) setTranscribing(false);
+      }
+    },
+    [locale, t],
+  );
+
+  const handleTranscribeRecordToggle = useCallback(async () => {
+    if (isTranscribeRecording) {
+      mediaRecorderRef.current?.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        setIsTranscribeRecording(false);
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        audioChunksRef.current = [];
+        if (blob.size > 0) void runTranscription(blob);
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsTranscribeRecording(true);
+      setTranscribeError(null);
+    } catch {
+      setTranscribeError(t('assistant.voice.permissionDenied'));
+    }
+  }, [isTranscribeRecording, runTranscription, t]);
+
+  const handleTranscribeFile = useCallback(
+    (file: File | undefined) => {
+      if (!file) return;
+      if (file.size > 2_500_000) {
+        setTranscribeError(t('assistant.transcribe.error'));
+        return;
+      }
+      void runTranscription(file);
+    },
+    [runTranscription, t],
+  );
+
+  const handleCopyTranscript = useCallback(async () => {
+    if (!transcript) return;
+    try {
+      await navigator.clipboard.writeText(transcript);
+      setTranscriptCopied(true);
+      window.setTimeout(() => setTranscriptCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable — the transcript stays selectable.
+    }
+  }, [transcript]);
 
   const handleCopyMessage = async (id: string, content: string) => {
     try {
@@ -498,6 +619,14 @@ export function Assistant() {
             </div>
           </div>
           <div className="assistant__header-right">
+            <button
+              className="assistant__icon-btn"
+              onClick={() => setMuted((m) => !m)}
+              aria-label={muted ? t('assistant.voice.unmute') : t('assistant.voice.mute')}
+              aria-pressed={muted}
+            >
+              {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+            </button>
             <button
               className="assistant__icon-btn"
               onClick={handleClearChat}
@@ -650,6 +779,95 @@ export function Assistant() {
           </div>
         )}
 
+        {/* Transcription drawer: record or upload audio for a transcript.
+            Honest state: when no server transcriber is configured the
+            drawer explains and points to live browser speech instead. */}
+        {showTranscribe && (
+          <div className="assistant__transcribe">
+            <div className="assistant__transcribe-head">
+              <h3 className="assistant__transcribe-title">
+                <AudioLines size={16} aria-hidden="true" /> {t('assistant.transcribe.title')}
+              </h3>
+              <button
+                type="button"
+                className="assistant__icon-btn"
+                onClick={() => setShowTranscribe(false)}
+                aria-label={t('common.close')}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            {transcribeAvailable === false ? (
+              <p className="assistant__transcribe-note" role="status">
+                {t('assistant.transcribe.unavailable')}
+              </p>
+            ) : (
+              <>
+                <p className="assistant__transcribe-hint">{t('assistant.transcribe.hint')}</p>
+                <div className="assistant__transcribe-actions">
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${isTranscribeRecording ? 'btn-secondary' : 'btn-primary'}`}
+                    onClick={handleTranscribeRecordToggle}
+                    disabled={transcribing}
+                    aria-pressed={isTranscribeRecording}
+                  >
+                    {isTranscribeRecording ? <Square size={14} aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}
+                    {isTranscribeRecording ? t('assistant.transcribe.stop') : t('assistant.transcribe.record')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={transcribing || isTranscribeRecording}
+                  >
+                    <Upload size={14} aria-hidden="true" /> {t('assistant.transcribe.upload')}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="audio/*,.webm,.mp4,.wav,.mp3,.m4a,.ogg"
+                    className="sr-only"
+                    aria-label={t('assistant.transcribe.upload')}
+                    onChange={(e) => {
+                      handleTranscribeFile(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                </div>
+
+                {transcribing && (
+                  <p className="assistant__transcribe-note" role="status" aria-live="polite">
+                    {t('assistant.transcribe.transcribing')}
+                  </p>
+                )}
+                {transcribeError && (
+                  <p className="assistant__transcribe-error" role="alert">
+                    {transcribeError}
+                  </p>
+                )}
+                {transcript && (
+                  <div className="assistant__transcript-box">
+                    <p className="assistant__transcript-text" dir={locale.startsWith('ar') ? 'rtl' : 'ltr'}>
+                      {transcript}
+                    </p>
+                    <button
+                      type="button"
+                      className="assistant__copy-btn"
+                      onClick={handleCopyTranscript}
+                      aria-label={t('assistant.transcribe.copy')}
+                    >
+                      {transcriptCopied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      <span>{transcriptCopied ? t('assistant.transcribe.copied') : t('assistant.transcribe.copy')}</span>
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
         {/* Navigation Quick Links */}
         {showNavigation && (
           <div className="assistant__navigation">
@@ -675,10 +893,26 @@ export function Assistant() {
               className={`assistant__voice-btn ${voiceState.isRecording ? 'assistant__voice-btn--recording' : ''} ${voiceState.isSpeaking ? 'assistant__voice-btn--speaking' : ''}`}
               onClick={handleVoiceToggle}
               disabled={!isRecognitionSupported && !voiceState.isSpeaking}
-              aria-label={voiceState.isRecording ? t('assistant.voice.stop') : voiceState.isSpeaking ? t('assistant.voice.stop') : t('assistant.voice.start')}
+              aria-label={
+                voiceState.isRecording
+                  ? t('assistant.voice.tapToStop')
+                  : voiceState.isSpeaking
+                    ? t('assistant.voice.interrupt')
+                    : t('assistant.voice.tapToSpeak')
+              }
               aria-pressed={voiceState.isRecording || voiceState.isSpeaking}
             >
               <Mic size={20} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className={`assistant__nav-toggle ${showTranscribe ? 'assistant__nav-toggle--active' : ''}`}
+              onClick={() => setShowTranscribe((v) => !v)}
+              aria-expanded={showTranscribe}
+              aria-label={t('assistant.transcribe.title')}
+            >
+              <AudioLines size={18} aria-hidden="true" />
             </button>
 
             <textarea

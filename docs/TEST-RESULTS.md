@@ -209,6 +209,62 @@ readability, frame rate/battery per quality mode, voice-listening robot pose
 (HTTPS/secure context), and the floating signal pill overlap with the
 joystick on small screens.
 
+## Phase 3 — The Intelligent Universe (2026-12-11)
+
+Audit first (clean tree at `069e9dd` = checkpoint), then implementation.
+No new dependencies, no deploy, no billing. Gemini model IDs verified
+against `https://aistudio.google.com/docs/models` (2026-12-11):
+chat default `gemini-3.5-flash-lite`, image default
+`gemini-3.1-flash-lite-image`, transcribe default `gemini-transcribe-1`.
+
+- **Shared context** (`src/assistant/context.ts`): one resolver derives the
+  current destination from the 3D store when the station is open, else the
+  URL hash. Feeds the greeting, offline FAQ focus, and the `/api/chat`
+  payload. Destination definitions still come from
+  `src/world/destinations.ts` only — no duplication.
+- **Provider adapter** (`src/assistant/provider.ts`): typed per-capability
+  probes (`chat`/`image`/`transcribe`), destination-aware chat payload,
+  `generateImage()` and `transcribeAudio()` clients with timeouts/abort.
+  Every unavailable path fails honestly to offline/labelled states.
+- **Server** (`functions/api/chat.ts` hardened; new `image.ts`,
+  `transcribe.ts`): server-only `GEMINI_API_KEY`, prompt/history/audio
+  validation with caps, per-IP rate limits (chat 10/min, image 3/min,
+  transcribe 5/min), upstream timeouts, honest 429/502/503 errors. System
+  prompt requires Mr Robot to identify as an AI assistant (never Salim)
+  and answer only from verified facts. Images/audio are never stored.
+- **Voice UX**: mute toggle (cancels speech immediately), interrupt
+  speech on any new text/voice turn, localized tap-to-speak/stop-interrupt
+  labels, mic-status honesty preserved (listening animation only while
+  actually recording).
+- **Transcription drawer** in Mr Robot: record (MediaRecorder, explicit)
+  or upload audio (≤~2 MB, MIME-checked), transcript with copy button and
+  RTL-aware text direction; labelled unavailable state when no server
+  transcriber is configured.
+- **Creative Lab functional** (`CreativeLab.tsx`): probe-driven live
+  generation with style picker (cosmic/circuit/minimal/vibrant),
+  regenerate, result with download + copy-prompt; clearly labelled
+  unavailable state + procedural gallery when no provider is configured.
+  No fake generation animation exists anywhere.
+- **Docs**: `.env.example` rewritten to the real variable names;
+  `docs/AI-PROVIDERS.md` records architecture, free-tier limits, security
+  review, and the exact owner steps to connect credentials.
+
+### Phase 3 checks (actually run)
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript compile | `npx tsc -b` | **PASS** — 0 errors (fixed during pass: store field is `controlsVisible`, not `worldOpen`) |
+| Production build | `npm run build` | **PASS** — index 392.82 kB (gzip 119.89 kB); lazy DigitalWorld 944.90 kB (gzip 249.78 kB), Assistant 20.53 kB (gzip 5.71 kB). Expected >500 kB warning on lazy Three chunk only |
+| Lint | `npm run lint` (48 files) | **PASS with warnings** — 12 warnings / 0 errors (11 pre-existing baseline + the same `speakResponse` exhaustive-deps family now covering the mute-ref read) |
+| Preview | `vite preview` + `curl` | HTTP 200 at `http://192.168.100.45:4173/` |
+
+**Not tested (no credentials/device/browser here):** live Gemini replies
+in any language, image generation quality, server transcription, mic
+denial flows, browser STT/TTS on the A24 (needs HTTPS/secure context),
+RTL conversation rendering on device, mobile drawer layout. Live mode is
+**not** claimed working until the owner deploys with a key — see
+`docs/AI-PROVIDERS.md` → "Connecting credentials".
+
 ## P1 changes (approved 2026-12-11)
 
 - Owner-supplied contacts applied everywhere: `Salimsamet00@gmail.com`

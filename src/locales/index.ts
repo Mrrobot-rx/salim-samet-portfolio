@@ -258,6 +258,24 @@ export type TranslationKeys = {
       error: string;
       permissionDenied: string;
       notSupported: string;
+      interrupt: string;
+      mute: string;
+      unmute: string;
+      tapToSpeak: string;
+      tapToStop: string;
+    };
+    transcribe: {
+      title: string;
+      record: string;
+      stop: string;
+      upload: string;
+      transcribing: string;
+      hint: string;
+      copy: string;
+      copied: string;
+      error: string;
+      unavailable: string;
+      dropAudio: string;
     };
     navigation: {
       title: string;
@@ -309,6 +327,17 @@ export type TranslationKeys = {
     providerNotice: string;
     unavailableTitle: string;
     unavailableNote: string;
+    style: {
+      label: string;
+      cosmic: string;
+      circuit: string;
+      minimal: string;
+      vibrant: string;
+    };
+    copyPrompt: string;
+    promptCopied: string;
+    downloadNote: string;
+    generatingNote: string;
     artwork: {
       orbit: string;
       dunes: string;
@@ -597,6 +626,24 @@ export const en: TranslationKeys = {
       error: 'Voice error occurred',
       permissionDenied: 'Microphone permission denied',
       notSupported: 'Voice not supported in this browser',
+      interrupt: 'Interrupt',
+      mute: 'Mute replies',
+      unmute: 'Unmute replies',
+      tapToSpeak: 'Tap to speak',
+      tapToStop: 'Tap to stop',
+    },
+    transcribe: {
+      title: 'Transcribe audio',
+      record: 'Record',
+      stop: 'Stop',
+      upload: 'Upload audio',
+      transcribing: 'Transcribing...',
+      hint: 'Record a short clip or upload audio (webm, mp4, wav, mp3 — under ~2 MB). Audio is sent only for transcription and is not stored.',
+      copy: 'Copy transcript',
+      copied: 'Transcript copied!',
+      error: 'Transcription failed. Please try again.',
+      unavailable: 'Transcription is not connected yet — use the microphone button in chat for live browser speech instead.',
+      dropAudio: 'Drop an audio file to transcribe',
     },
     navigation: {
       title: 'Quick Navigation',
@@ -644,9 +691,20 @@ export const en: TranslationKeys = {
       completed: 'Completed',
       failed: 'Failed',
     },
-    providerNotice: 'Image generation requires a configured AI provider (OpenAI DALL-E, Stability AI, Replicate, etc.). Add API credentials to .env to enable.',
+    providerNotice: 'Image generation uses a server-side AI provider configured by the site owner. Generation stays off until a provider key is set on the server — nothing here is faked.',
     unavailableTitle: 'Live generation not connected',
-    unavailableNote: 'No image provider is configured for this preview, so generation stays off. The procedural artwork in this portfolio is generated in code — nothing here is faked.',
+    unavailableNote: 'No image provider is configured on the server yet, so generation stays off. The procedural artwork below is generated in code — nothing here is faked.',
+    style: {
+      label: 'Style',
+      cosmic: 'Cosmic',
+      circuit: 'Circuit',
+      minimal: 'Minimal',
+      vibrant: 'Vibrant',
+    },
+    copyPrompt: 'Copy prompt',
+    promptCopied: 'Prompt copied!',
+    downloadNote: 'The generated image is returned to your browser only and is not stored on the server.',
+    generatingNote: 'Generating on the server — this can take a few seconds.',
     artwork: {
       orbit: 'Orbit Signal — procedural SVG, generated in code',
       dunes: 'Desert Circuit — procedural SVG, generated in code',
@@ -932,6 +990,24 @@ export const fr: TranslationKeys = {
       error: 'Erreur vocale',
       permissionDenied: 'Permission microphone refusée',
       notSupported: 'Voix non supportée dans ce navigateur',
+      interrupt: 'Interrompre',
+      mute: 'Couper le son des réponses',
+      unmute: 'Réactiver le son des réponses',
+      tapToSpeak: 'Appuyez pour parler',
+      tapToStop: 'Appuyez pour arrêter',
+    },
+    transcribe: {
+      title: 'Transcrire un audio',
+      record: 'Enregistrer',
+      stop: 'Arrêter',
+      upload: 'Importer un audio',
+      transcribing: 'Transcription...',
+      hint: 'Enregistrez un court extrait ou importez un audio (webm, mp4, wav, mp3 — moins de ~2 Mo). L’audio n’est envoyé que pour la transcription et n’est pas conservé.',
+      copy: 'Copier la transcription',
+      copied: 'Transcription copiée !',
+      error: 'Échec de la transcription. Réessayez.',
+      unavailable: 'La transcription n’est pas encore connectée — utilisez plutôt le micro de la conversation pour la parole navigateur en direct.',
+      dropAudio: 'Déposez un fichier audio à transcrire',
     },
     navigation: {
       title: 'Navigation Rapide',
@@ -979,9 +1055,20 @@ export const fr: TranslationKeys = {
       completed: 'Terminé',
       failed: 'Échoué',
     },
-    providerNotice: 'La génération d\'images nécessite un fournisseur IA configuré (OpenAI DALL-E, Stability AI, Replicate, etc.). Ajoutez les identifiants API dans .env pour activer.',
+    providerNotice: 'La génération d’images utilise un fournisseur IA côté serveur configuré par le propriétaire du site. Elle reste désactivée tant qu’aucune clé n’est définie sur le serveur — rien n’est simulé.',
     unavailableTitle: 'Génération en direct non connectée',
-    unavailableNote: 'Aucun fournisseur d’images n’est configuré pour cet aperçu : la génération reste désactivée. Les visuels procéduraux de ce portfolio sont générés en code — rien n’est simulé.',
+    unavailableNote: 'Aucun fournisseur d’images n’est encore configuré sur le serveur : la génération reste désactivée. Les visuels procéduraux ci-dessous sont générés en code — rien n’est simulé.',
+    style: {
+      label: 'Style',
+      cosmic: 'Cosmique',
+      circuit: 'Circuit',
+      minimal: 'Minimal',
+      vibrant: 'Vibrant',
+    },
+    copyPrompt: 'Copier le prompt',
+    promptCopied: 'Prompt copié !',
+    downloadNote: 'L’image générée est renvoyée uniquement à votre navigateur et n’est pas conservée sur le serveur.',
+    generatingNote: 'Génération sur le serveur — cela peut prendre quelques secondes.',
     artwork: {
       orbit: 'Signal orbital — SVG procédural, généré en code',
       dunes: 'Circuit du désert — SVG procédural, généré en code',
@@ -1267,6 +1354,24 @@ export const ar: TranslationKeys = {
       error: 'خطأ في الصوت',
       permissionDenied: 'تم رفض إذن الميكروفون',
       notSupported: 'الصوت غير مدعوم في هذا المتصفح',
+      interrupt: 'قاطع',
+      mute: 'كتم الردود',
+      unmute: 'إلغاء كتم الردود',
+      tapToSpeak: 'اضغط للتحدث',
+      tapToStop: 'اضغط للإيقاف',
+    },
+    transcribe: {
+      title: 'تفريغ صوتي',
+      record: 'سجّل',
+      stop: 'أوقف',
+      upload: 'ارفع ملفاً صوتياً',
+      transcribing: 'جارٍ التفريغ...',
+      hint: 'سجّل مقطعاً قصيراً أو ارفع ملفاً صوتياً (webm، mp4، wav، mp3 — أقل من نحو 2 ميغابايت). يُرسل الصوت للتفريغ فقط ولا يُخزَّن.',
+      copy: 'انسخ التفريغ',
+      copied: 'تم نسخ التفريغ!',
+      error: 'فشل التفريغ. حاول مجدداً.',
+      unavailable: 'التفريغ الصوتي غير متصل بعد — استخدم زر الميكروفون في المحادثة للكلام المباشر من المتصفح.',
+      dropAudio: 'أسقط ملفاً صوتياً للتفريغ',
     },
     navigation: {
       title: 'تنقل سريع',
@@ -1314,9 +1419,20 @@ export const ar: TranslationKeys = {
       completed: 'مكتمل',
       failed: 'فشل',
     },
-    providerNotice: 'توليد الصور يتطلب مزود ذكاء اصطناعي مُكوَّن (OpenAI DALL-E، Stability AI، Replicate، إلخ). أضف بيانات اعتماد API في .env للتفعيل.',
+    providerNotice: 'يستخدم توليد الصور موفر ذكاء اصطناعي على الخادم يهيئه مالك الموقع. يبقى التوليد معطلاً حتى يُعيَّن مفتاح على الخادم — لا شيء هنا مزيف.',
     unavailableTitle: 'التوليد المباشر غير متصل',
-    unavailableNote: 'لا يوجد مزود صور مُكوَّن في هذه المعاينة، لذا يبقى التوليد متوقفاً. الرسومات الإجرائية في هذه المحفظة مولدة بالرمز — لا شيء هنا مُزيّف.',
+    unavailableNote: 'لا يوجد موفر صور مهيأ على الخادم بعد، لذا يبقى التوليد معطلاً. الأعمال الإجرائية أدناه مولدة بالكود — لا شيء هنا مزيف.',
+    style: {
+      label: 'الأسلوب',
+      cosmic: 'كوني',
+      circuit: 'دارات',
+      minimal: 'بسيط',
+      vibrant: 'نابض',
+    },
+    copyPrompt: 'انسخ الموجه',
+    promptCopied: 'تم نسخ الموجه!',
+    downloadNote: 'تُعاد الصورة المولدة إلى متصفحك فقط ولا تُخزَّن على الخادم.',
+    generatingNote: 'جارٍ التوليد على الخادم — قد يستغرق بضع ثوانٍ.',
     artwork: {
       orbit: 'إشارة مدارية — SVG إجرائي مولد بالرمز',
       dunes: 'دارة الصحراء — SVG إجرائي مولد بالرمز',
@@ -1602,6 +1718,24 @@ export const arDZ: TranslationKeys = {
       error: 'خطأ فالصوت',
       permissionDenied: 'الإذن ديال الميكروفون مرفوض',
       notSupported: 'الصوت مايدعمش في هاد المتصفح',
+      interrupt: 'قاطع',
+      mute: 'سكّت الأجوبة',
+      unmute: 'رجّع الصوت للأجوبة',
+      tapToSpeak: 'اضغط باش تهضر',
+      tapToStop: 'اضغط باش توقف',
+    },
+    transcribe: {
+      title: 'فرّغ الصوت',
+      record: 'سجّل',
+      stop: 'وقف',
+      upload: 'طلّع ملف صوتي',
+      transcribing: 'كاين يتفرّغ...',
+      hint: 'سجّل مقطع قصير ولا طلّع ملف صوتي (webm، mp4، wav، mp3 — قل من حوالي 2 ميغا). الصوت يتبعث غير للتفريغ وما يتخزنش.',
+      copy: 'انسخ التفريغ',
+      copied: 'تنسخ التفريغ!',
+      error: 'التفريغ فشل. عاود حاول.',
+      unavailable: 'التفريغ ما زال ما توصلش — استعمل زر الميكرو في الشات للهضرة المباشرة من المتصفح.',
+      dropAudio: 'لوّح ملف صوتي باش يتفرّغ',
     },
     navigation: {
       title: 'تنقل سريع',
@@ -1649,9 +1783,20 @@ export const arDZ: TranslationKeys = {
       completed: 'تكمّل',
       failed: 'فاشل',
     },
-    providerNotice: 'توليد الصور خاصو مزود ذكاء اصطناعي مركب (OpenAI DALL-E، Stability AI، Replicate، الخ). ضيف مفاتيح API في .env باش تشتغل.',
-    unavailableTitle: 'التوليد المباشر ما هوش مربوط',
-    unavailableNote: 'حتى مزود صور ما هوش مركب في هاذ المعاينة، دونك التوليد يبقى مطفي. الرسومات تاع الموقع مخدومة بالكود — حتى شي ما هو مزيف هنا.',
+    providerNotice: 'التوليد تاع التصاور يستعمل مزوّد ذكاء اصطناعي في السيرفر يربطو صاحب الموقع. التوليد يبقى مطفي حتى يتحط مفتاح في السيرفر — ما كان والو مزوّر.',
+    unavailableTitle: 'التوليد المباشر ما توصلش',
+    unavailableNote: 'ما كان حتى مزوّد تصاور مربوط في السيرفر بعد، دونك التوليد يبقى مطفي. التصاور اللي لتحت متولدة بالكود — ما كان والو مزوّر.',
+    style: {
+      label: 'الستايل',
+      cosmic: 'كوني',
+      circuit: 'الكتروني',
+      minimal: 'بسيط',
+      vibrant: 'حيوي',
+    },
+    copyPrompt: 'انسخ البرومبت',
+    promptCopied: 'تنسخ البرومبت!',
+    downloadNote: 'التصويرة المتولدة ترجع غير للمتصفح تاعك وما تتخزنش في السيرفر.',
+    generatingNote: 'كاين يتولد في السيرفر — يقدر ياخد شوية ثواني.',
     artwork: {
       orbit: 'إشارة مدارية — SVG مخدوم بالكود',
       dunes: 'دارة الصحراء — SVG مخدوم بالكود',

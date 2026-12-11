@@ -1,14 +1,29 @@
 /**
- * CreativeLab — honest-state creative studio subsection.
+ * CreativeLab — functional AI creative studio (Phase 3) with honest states.
  *
- * Live image generation is NOT connected in this preview (no provider
- * credentials, $0 budget), so the generate control stays disabled with a
- * plain-language explanation. What visitors see instead is real work:
- * original procedural SVG artwork generated in code.
+ * Live image generation runs through the provider adapter
+ * (src/assistant/provider.ts → POST /api/image, server-side credentials).
+ * The adapter probes the endpoint once: when no provider is configured the
+ * studio shows a clearly labelled unavailable state — never a fake
+ * generation animation. What visitors always see is real work: the
+ * original procedural SVG gallery generated in code.
+ *
+ * Generated images are returned to the browser only; nothing is stored
+ * server-side. Download and copy-prompt work on generated results.
  */
-import { useState } from 'react';
-import { Sparkles, Lock, ImageOff } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Sparkles,
+  Lock,
+  ImageOff,
+  Download,
+  Copy,
+  Check,
+  RefreshCw,
+  LoaderCircle,
+} from 'lucide-react';
 import { useLanguage } from '../../hooks';
+import { generateImage, probeCapability, type GeneratedImage } from '../../assistant/provider';
 import './CreativeLab.css';
 
 interface Artwork {
@@ -22,6 +37,10 @@ const ARTWORK: Artwork[] = [
   { id: 'art-dunes', promptKey: 'creativeLab.artwork.dunes', variant: 'dunes' },
   { id: 'art-garden', promptKey: 'creativeLab.artwork.garden', variant: 'garden' },
 ];
+
+type CreativeStyle = 'cosmic' | 'circuit' | 'minimal' | 'vibrant';
+
+const STYLES: CreativeStyle[] = ['cosmic', 'circuit', 'minimal', 'vibrant'];
 
 function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titleId: string }) {
   if (variant === 'orbit') {
@@ -110,6 +129,62 @@ function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titl
 export function CreativeLab() {
   const { t } = useLanguage();
   const [prompt, setPrompt] = useState('');
+  const [style, setStyle] = useState<CreativeStyle>('cosmic');
+  const [available, setAvailable] = useState<boolean | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<GeneratedImage | null>(null);
+  const [promptCopied, setPromptCopied] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Probe the image provider once — generation controls stay disabled
+  // (with an explanation) until the server reports a configured provider.
+  useEffect(() => {
+    let cancelled = false;
+    probeCapability('image').then((ok) => {
+      if (!cancelled) setAvailable(ok);
+    });
+    return () => {
+      cancelled = true;
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  const runGenerate = useCallback(async () => {
+    const text = prompt.trim();
+    if (!text || generating || available !== true) return;
+    setGenerating(true);
+    setError(null);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const image = await generateImage(text, style, controller.signal);
+      if (controller.signal.aborted) return;
+      if (image === null) {
+        setAvailable(false);
+        return;
+      }
+      setResult(image);
+    } catch {
+      if (!controller.signal.aborted) setError(t('creativeLab.image.error'));
+    } finally {
+      if (!controller.signal.aborted) setGenerating(false);
+    }
+  }, [prompt, style, generating, available, t]);
+
+  const handleCopyPrompt = useCallback(async () => {
+    const text = result?.prompt ?? prompt.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setPromptCopied(true);
+      window.setTimeout(() => setPromptCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable — the prompt text remains visible/selectable.
+    }
+  }, [prompt, result]);
+
+  const canGenerate = available === true && prompt.trim().length > 0 && !generating;
 
   return (
     <div className="creative-lab">
@@ -121,17 +196,25 @@ export function CreativeLab() {
       </header>
 
       <div className="creative-lab__panel">
-        <div className="creative-lab__unavailable" role="status">
-          <span className="creative-lab__unavailable-icon" aria-hidden="true">
-            <ImageOff size={22} />
-          </span>
-          <div>
-            <p className="creative-lab__unavailable-title">{t('creativeLab.unavailableTitle')}</p>
-            <p className="creative-lab__unavailable-note">{t('creativeLab.unavailableNote')}</p>
+        {available === false && (
+          <div className="creative-lab__unavailable" role="status">
+            <span className="creative-lab__unavailable-icon" aria-hidden="true">
+              <ImageOff size={22} />
+            </span>
+            <div>
+              <p className="creative-lab__unavailable-title">{t('creativeLab.unavailableTitle')}</p>
+              <p className="creative-lab__unavailable-note">{t('creativeLab.unavailableNote')}</p>
+            </div>
           </div>
-        </div>
+        )}
 
-        <form className="creative-lab__form" onSubmit={(e) => e.preventDefault()}>
+        <form
+          className="creative-lab__form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runGenerate();
+          }}
+        >
           <label htmlFor="creative-lab-prompt" className="creative-lab__label">
             {t('creativeLab.prompt.label')}
           </label>
@@ -142,13 +225,93 @@ export function CreativeLab() {
             onChange={(e) => setPrompt(e.target.value)}
             placeholder={t('creativeLab.prompt.placeholder')}
             rows={3}
-            disabled
-            aria-disabled="true"
+            disabled={available === false}
+            aria-disabled={available === false}
+            maxLength={500}
           />
-          <button type="submit" className="btn btn-primary creative-lab__generate" disabled>
-            <Lock size={16} aria-hidden="true" /> {t('creativeLab.prompt.generate')}
-          </button>
+
+          <label htmlFor="creative-lab-style" className="creative-lab__label">
+            {t('creativeLab.style.label')}
+          </label>
+          <select
+            id="creative-lab-style"
+            className="creative-lab__style-select"
+            value={style}
+            onChange={(e) => setStyle(e.target.value as CreativeStyle)}
+            disabled={available === false}
+          >
+            {STYLES.map((s) => (
+              <option key={s} value={s}>
+                {t(`creativeLab.style.${s}`)}
+              </option>
+            ))}
+          </select>
+
+          <div className="creative-lab__actions">
+            <button type="submit" className="btn btn-primary creative-lab__generate" disabled={!canGenerate}>
+              {generating ? (
+                <LoaderCircle size={16} className="creative-lab__spinner" aria-hidden="true" />
+              ) : available === false ? (
+                <Lock size={16} aria-hidden="true" />
+              ) : (
+                <Sparkles size={16} aria-hidden="true" />
+              )}
+              {generating ? t('creativeLab.prompt.generating') : t('creativeLab.prompt.generate')}
+            </button>
+            {result && !generating && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void runGenerate()}
+                disabled={!canGenerate}
+              >
+                <RefreshCw size={15} aria-hidden="true" /> {t('creativeLab.image.retry')}
+              </button>
+            )}
+          </div>
+
+          {generating && (
+            <p className="creative-lab__note" role="status" aria-live="polite">
+              {t('creativeLab.generatingNote')}
+            </p>
+          )}
+          {error && (
+            <p className="creative-lab__error" role="alert">
+              {error}
+            </p>
+          )}
+          <p className="creative-lab__note">{t('creativeLab.providerNotice')}</p>
         </form>
+
+        {result && (
+          <figure className="creative-lab__result">
+            <img
+              src={result.dataUrl}
+              alt={result.prompt}
+              className="creative-lab__result-img"
+              loading="lazy"
+            />
+            <figcaption className="creative-lab__result-caption">
+              <span className="creative-lab__result-prompt" dir="auto">
+                {result.prompt}
+              </span>
+              <span className="creative-lab__result-actions">
+                <a
+                  className="btn btn-secondary btn-sm"
+                  href={result.dataUrl}
+                  download="salim-samet-creation.png"
+                >
+                  <Download size={14} aria-hidden="true" /> {t('creativeLab.image.download')}
+                </a>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={handleCopyPrompt}>
+                  {promptCopied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                  {promptCopied ? t('creativeLab.promptCopied') : t('creativeLab.copyPrompt')}
+                </button>
+              </span>
+            </figcaption>
+            <p className="creative-lab__note">{t('creativeLab.downloadNote')}</p>
+          </figure>
+        )}
       </div>
 
       <div className="creative-lab__gallery">
