@@ -1,0 +1,297 @@
+/**
+ * THE JOURNEY - Experience & Education Styles
+ */
+
+.journey {
+  background: linear-gradient(180deg, transparent, var(--color-bg-elevated), transparent);
+}
+
+.journey__section {
+  margin-bottom: var(--space-16);
+}
+
+.journey__section:last-child {
+  margin-bottom: 0;
+}
+
+.journey__section-title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.journey__section-title::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+/* Timeline */
+.journey__timeline {
+  position: relative;
+  padding-left: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .journey__timeline {
+    padding-left: var(--space-6);
+  }
+}
+
+.journey__timeline::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--color-primary), transparent);
+  opacity: 0.3;
+}
+
+.journey__timeline-item {
+  position: relative;
+  padding-bottom: var(--space-10);
+}
+
+.journey__timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.journey__timeline-marker {
+  position: absolute;
+  left: -20px;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .journey__timeline-marker {
+    left: -16px;
+  }
+}
+
+.journey__timeline-dot {
+  width: 14px;
+  height: 14px;
+  background: var(--gradient-primary);
+  border: 3px solid var(--color-bg);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-glow-primary);
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.journey__timeline-dot--practical {
+  background: var(--gradient-accent);
+  box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-glow-accent);
+}
+
+.journey__timeline-line {
+  width: 1px;
+  height: 100%;
+  background: var(--color-border);
+  margin-top: var(--space-2);
+}
+
+.journey__timeline-content {
+  padding: var(--space-6);
+}
+
+.journey__timeline-header {
+  margin-bottom: var(--space-3);
+}
+
+.journey__timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.journey__timeline-date {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.journey__timeline-location {
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  white-space: nowrap;
+}
+
+.journey__timeline-role {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.journey__timeline-org {
+  font-size: var(--text-base);
+  color: var(--color-primary);
+  font-weight: 500;
+  margin-bottom: var(--space-3);
+}
+
+.journey__timeline-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  margin-bottom: var(--space-4);
+}
+
+.journey__timeline-responsibilities {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.journey__timeline-responsibilities li {
+  position: relative;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.journey__timeline-responsibilities li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  opacity: 0.6;
+}
+
+/* Education Grid */
+.journey__education-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-6);
+}
+
+.journey__education-card {
+  position: relative;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+}
+
+.journey__education-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.journey__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius-full);
+}
+
+.journey__badge--completed {
+  background: var(--color-primary-dim);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
+.journey__badge--incomplete {
+  background: var(--color-warning-dim);
+  color: var(--color-warning);
+  border: 1px solid var(--color-border);
+}
+
+.journey__education-degree {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.journey__education-institution {
+  font-size: var(--text-base);
+  color: var(--color-primary);
+  font-weight: 500;
+  margin-bottom: var(--space-1);
+}
+
+.journey__education-location {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.journey__education-dates {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  margin-bottom: var(--space-3);
+}
+
+.journey__education-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  margin: 0;
+  margin-top: auto;
+}
+
+/* RTL Adjustments */
+[dir="rtl"] .journey__timeline {
+  padding-left: 0;
+  padding-right: var(--space-8);
+}
+
+[dir="rtl"] .journey__timeline::before {
+  left: auto;
+  right: 11px;
+}
+
+[dir="rtl"] .journey__timeline-marker {
+  left: auto;
+  right: -20px;
+}
+
+[dir="rtl"] .journey__timeline-responsibilities li {
+  padding-left: 0;
+  padding-right: var(--space-5);
+}
+
+[dir="rtl"] .journey__timeline-responsibilities li::before {
+  left: auto;
+  right: 0;
+}
+
+[dir="rtl"] .journey__education-header {
+  justify-content: flex-start;
+}
