@@ -50,15 +50,164 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--header-height) + var(--space-3)) var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3);
 }
 
-.digital-world__hud-top {
+/* ---- spacecraft top bar ---- */
+.digital-world__topbar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.digital-world__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.digital-world__brand-mark {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  background:
+    radial-gradient(circle at 35% 35%, rgba(0, 217, 197, 0.55) 0%, transparent 55%),
+    conic-gradient(from 210deg, rgba(0, 217, 197, 0.35), rgba(199, 255, 74, 0.25), transparent 65%);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.digital-world__brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.digital-world__brand-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.digital-world__brand-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--color-text-muted);
+}
+
+.digital-world__topbar-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  text-align: center;
+  min-width: 0;
+}
+
+.digital-world__language {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: rgba(5, 9, 13, 0.6);
+}
+
+.digital-world__lang-btn {
+  min-width: 34px;
+  padding-inline: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.digital-world__lang-btn[aria-pressed='true'] {
+  background: var(--color-primary-dim);
+  color: var(--color-primary);
+}
+
+/* ---- bottom command deck ---- */
+.digital-world__bottomdeck {
+  pointer-events: auto;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  max-width: calc(100vw - (var(--space-3) * 2));
+}
+
+.digital-world__quicknav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: flex-start;
-  justify-content: space-between;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.digital-world__deck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: rgba(5, 9, 13, 0.72);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.digital-world__deck-btn:hover,
+.digital-world__deck-btn:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+
+.digital-world__deck-btn--signal {
+  border-color: var(--color-accent-dim);
+}
+
+.digital-world__signal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent-glow);
+  animation: digital-signal-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes digital-signal-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.8); }
+}
+
+.digital-world__key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-accent);
+  border-bottom-width: 3px;
+  background: rgba(199, 255, 74, 0.12);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--text-sm);
 }
 
 .digital-world__location {
@@ -222,7 +371,15 @@
 
 @media (max-width: 640px) {
   .digital-world__hud {
-    padding-inline: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2);
+  }
+
+  .digital-world__brand-sub {
+    display: none;
+  }
+
+  .digital-world__topbar-center {
+    display: none;
   }
 
   .digital-world__actions {
@@ -240,6 +397,10 @@
 
   .digital-world__interact-btn {
     bottom: calc(var(--space-6) + var(--space-20));
+  }
+
+  .digital-world__bottomdeck {
+    padding: var(--space-2);
   }
 }
 
@@ -526,4 +687,76 @@
   margin-top: var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+/* ---- orbital chart (spatial station map) ---- */
+.digital-world__chart {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 0 auto var(--space-4);
+  display: block;
+}
+
+.digital-world__chart-orbit {
+  fill: none;
+  stroke: rgba(0, 217, 197, 0.35);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 5;
+}
+
+.digital-world__chart-orbit--outer {
+  stroke: rgba(0, 217, 197, 0.18);
+}
+
+.digital-world__chart-orbit--faint {
+  stroke: rgba(234, 244, 242, 0.08);
+  stroke-dasharray: 1 7;
+}
+
+.digital-world__chart-spoke {
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+
+.digital-world__chart-hub {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.digital-world__chart-hub-core {
+  fill: var(--color-primary);
+}
+
+.digital-world__chart-robot {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  animation: digital-chart-pulse 1.6s ease-in-out infinite;
+}
+
+.digital-world__chart-robot-core {
+  fill: var(--color-accent);
+}
+
+@keyframes digital-chart-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.digital-world__map-node {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--node, var(--color-primary));
+  box-shadow: 0 0 8px var(--node, var(--color-primary-glow));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digital-world__signal-dot,
+  .digital-world__chart-robot {
+    animation: none !important;
+  }
 }

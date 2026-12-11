@@ -28,6 +28,7 @@ import { getTranslations } from '../locales';
 import { DESTINATIONS, HUB_DESTINATION_ID, INTERACTION_RADIUS } from './destinations';
 import { robotPosition, triggerRobotAnimation, useWorldStore, worldInput, type WorldQuality } from './gameStore';
 import { RobotExplorer } from './RobotExplorer';
+import { introFlight } from './gameStore';
 import './DigitalWorld.css';
 
 const OrbitalStation = lazy(() =>
@@ -59,7 +60,7 @@ function qualitySettings(quality: EffectiveQuality) {
 }
 
 export function DigitalWorld({ onExit }: { onExit: () => void }) {
-  const { t, locale } = useLanguage();
+  const { t, locale, setLocale } = useLanguage();
   const qualityMode = useWorldStore((s) => s.quality);
   const setQuality = useWorldStore((s) => s.setQuality);
   const effectiveQuality = useMemo(() => resolveQuality(qualityMode), [qualityMode]);
@@ -293,6 +294,23 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
     };
   }, [setControlsVisible]);
 
+  // Cinematic arrival: the camera glides in from deep space once per mount
+  // (unless reduced motion). Any input cancels it in CameraRig.
+  useEffect(() => {
+    let cancelled = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      introFlight.active = true;
+      introFlight.progress = 0;
+    }
+    triggerRobotAnimation('greeting', 1.8);
+    return () => {
+      cancelled = true;
+      void cancelled;
+      introFlight.active = false;
+    };
+  }, []);
+
   const interact = () => {
     worldInput.interactQueued = true;
     if (nearId) {
@@ -395,10 +413,18 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
         </div>
       )}
 
-      {/* HUD */}
+      {/* HUD — spacecraft command deck: top bar + bottom rail */}
       <div className="digital-world__hud">
-        <div className="digital-world__hud-top">
-          <div className="digital-world__location holo-panel">
+        <div className="digital-world__topbar holo-panel">
+          <div className="digital-world__brand" aria-hidden="true">
+            <span className="digital-world__brand-mark" />
+            <span className="digital-world__brand-text">
+              <span className="digital-world__brand-name">SALIM SAMET</span>
+              <span className="digital-world__brand-sub">THE DIGITAL WORLD</span>
+            </span>
+          </div>
+
+          <div className="digital-world__topbar-center">
             <span className="digital-world__location-label">{nearestLabel}</span>
             <span className="digital-world__location-meta">
               {nearestId !== HUB_DESTINATION_ID && (
@@ -413,6 +439,41 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
           </div>
 
           <div className="digital-world__actions">
+            <div className="digital-world__language" role="group" aria-label={t('world.quality')}>
+              <span className="sr-only">{t('world.quality')}</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm digital-world__lang-btn"
+                onClick={() => setLocale('en')}
+                aria-pressed={locale === 'en'}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm digital-world__lang-btn"
+                onClick={() => setLocale('fr')}
+                aria-pressed={locale === 'fr'}
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm digital-world__lang-btn"
+                onClick={() => setLocale('ar')}
+                aria-pressed={locale === 'ar'}
+              >
+                ع
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm digital-world__lang-btn"
+                onClick={() => setLocale('ar-DZ')}
+                aria-pressed={locale === 'ar-DZ'}
+              >
+                DZ
+              </button>
+            </div>
             <label className="digital-world__quality">
               <Gauge size={15} aria-hidden="true" />
               <span className="sr-only">{t('world.quality')}</span>
@@ -428,32 +489,6 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
                 ))}
               </select>
             </label>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                worldInput.returnToHubQueued = true;
-              }}
-              aria-label={t('world.returnHub')}
-            >
-              <Crosshair size={15} aria-hidden="true" /> {t('world.returnHub')}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setJournalOpen((v) => !v)}
-              aria-expanded={journalOpen}
-            >
-              <ScrollText size={15} aria-hidden="true" /> {t('world.missionTitle')}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setMapOpen((v) => !v)}
-              aria-expanded={mapOpen}
-            >
-              <MapIcon size={15} aria-hidden="true" /> {t('world.controlsMap')}
-            </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={onExit}>
               <X size={15} aria-hidden="true" /> {t('world.exit3d')}
             </button>
@@ -489,7 +524,10 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
 
         {nearLabel && (
           <div className="digital-world__prompt holo-panel" role="status">
-            <span>{nearLabel}</span>
+            <kbd className="digital-world__key" aria-hidden="true">E</kbd>
+            <span className="digital-world__prompt-text">
+              {t('world.exploreAction')} {nearLabel}
+            </span>
             <button type="button" className="btn btn-primary btn-sm" onClick={interact}>
               <MousePointerClick size={15} aria-hidden="true" /> {t('world.interactAction')}
             </button>
@@ -497,11 +535,57 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
           </div>
         )}
 
-        <div className="digital-world__controls-hint" aria-hidden="true">
-          <span>
-            <Keyboard size={14} /> WASD · E · M
-          </span>
-          <span>{t('world.controlsHint')}</span>
+        {/* Bottom command deck: quick navigation + robot access */}
+        <div className="digital-world__bottomdeck holo-panel">
+          <div className="digital-world__quicknav" role="group" aria-label={t('world.missionTitle')}>
+            <button
+              type="button"
+              className="digital-world__deck-btn"
+              onClick={() => setMapOpen((v) => !v)}
+              aria-expanded={mapOpen}
+            >
+              <MapIcon size={17} aria-hidden="true" />
+              <span>{t('world.controlsMap')}</span>
+            </button>
+            <button
+              type="button"
+              className="digital-world__deck-btn"
+              onClick={() => setJournalOpen((v) => !v)}
+              aria-expanded={journalOpen}
+            >
+              <ScrollText size={17} aria-hidden="true" />
+              <span>{t('world.missionTitle')}</span>
+            </button>
+            <button
+              type="button"
+              className="digital-world__deck-btn"
+              onClick={() => {
+                worldInput.returnToHubQueued = true;
+              }}
+              aria-label={t('world.returnHub')}
+            >
+              <Crosshair size={17} aria-hidden="true" />
+              <span>{t('world.returnHub')}</span>
+            </button>
+            <button
+              type="button"
+              className="digital-world__deck-btn digital-world__deck-btn--signal"
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('mr-robot:open'));
+              }}
+              aria-label={t('world.robotSignalHint')}
+            >
+              <span className="digital-world__signal-dot" aria-hidden="true" />
+              <span>{t('world.robotSignal')}</span>
+            </button>
+          </div>
+
+          <div className="digital-world__controls-hint" aria-hidden="true">
+            <span>
+              <Keyboard size={13} /> WASD · E · M
+            </span>
+            <span>{t('world.controlsHint')}</span>
+          </div>
         </div>
 
         {/* Touch joystick */}
@@ -556,7 +640,7 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
         </button>
       </div>
 
-      {/* World map overlay */}
+      {/* Orbital navigation map — spatial station chart, not a card list */}
       {mapOpen && (
         <div className="digital-world__map" role="dialog" aria-modal="true" aria-label={t('world.title')}>
           <div className="digital-world__map-panel holo-panel">
@@ -566,6 +650,51 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
                 <X size={16} aria-hidden="true" /> {t('world.controlsClose')}
               </button>
             </div>
+
+            <svg
+              className="digital-world__chart"
+              viewBox="0 0 480 360"
+              role="img"
+              aria-label={t('world.title')}
+            >
+              {/* orbit rings */}
+              <circle cx="240" cy="180" r="58" className="digital-world__chart-orbit" />
+              <circle cx="240" cy="180" r="118" className="digital-world__chart-orbit digital-world__chart-orbit--outer" />
+              <circle cx="240" cy="180" r="148" className="digital-world__chart-orbit digital-world__chart-orbit--faint" />
+              {/* spokes from hub to each destination */}
+              {DESTINATIONS.map((dest) => {
+                const x = 240 + (dest.position[0] / 31) * 148;
+                const y = 180 + (dest.position[2] / 31) * 148;
+                return (
+                  <line
+                    key={`spoke-${dest.id}`}
+                    x1={240}
+                    y1={180}
+                    x2={x}
+                    y2={y}
+                    className="digital-world__chart-spoke"
+                    stroke={dest.accentHex}
+                  />
+                );
+              })}
+              {/* hub core */}
+              <circle cx="240" cy="180" r="13" className="digital-world__chart-hub" />
+              <circle cx="240" cy="180" r="5" className="digital-world__chart-hub-core" />
+              {/* robot position marker (live) */}
+              <circle
+                cx={240 + (robotPosition.x / 31) * 148}
+                cy={180 + (robotPosition.z / 31) * 148}
+                r="6"
+                className="digital-world__chart-robot"
+              />
+              <circle
+                cx={240 + (robotPosition.x / 31) * 148}
+                cy={180 + (robotPosition.z / 31) * 148}
+                r="2.4"
+                className="digital-world__chart-robot-core"
+              />
+            </svg>
+
             <ul className="digital-world__map-list">
               {DESTINATIONS.map((dest) => {
                 const done = visited.includes(dest.id);
@@ -577,6 +706,11 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
                       className="digital-world__map-item"
                       onClick={() => goToDestination(dest.id)}
                     >
+                      <span
+                        className="digital-world__map-node"
+                        style={{ ['--node' as string]: dest.accentHex }}
+                        aria-hidden="true"
+                      />
                       <span className="digital-world__map-number">{dest.number}</span>
                       <span className="digital-world__map-item-label">{labels[dest.id] ?? dest.id}</span>
                       <span className="digital-world__map-dist">

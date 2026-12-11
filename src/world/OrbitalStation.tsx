@@ -10,7 +10,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DESTINATIONS, type DestinationDefinition } from './destinations';
-import { robotPosition, useWorldStore, worldInput } from './gameStore';
+import { introFlight, robotPosition, useWorldStore, worldInput } from './gameStore';
 
 type QualityMode = 'high' | 'balanced' | 'battery';
 
@@ -202,6 +202,29 @@ function DestinationStructure({
       {/* per-destination identity ornament (waveform, racks, flask, globe…) */}
       <DestinationOrnament id={destination.id} accentHex={destination.accentHex} isNear={isNear} />
 
+      {/* raised dais step + accent light pool spilling onto the deck */}
+      <mesh position={[0, 0.07, 0]} receiveShadow>
+        <cylinderGeometry args={[4.15, 4.45, 0.14, 40]} />
+        <meshStandardMaterial color="#0C151C" metalness={0.55} roughness={0.52} />
+      </mesh>
+      <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[4.5, 5.3, 48]} />
+        <meshBasicMaterial color={destination.accentHex} transparent opacity={isNear ? 0.55 : 0.16} side={THREE.DoubleSide} depthWrite={false} />
+      </mesh>
+      {/* approach beacons flanking the entry path from the hub */}
+      {[-1.7, 1.7].map((x) => (
+        <group key={x} position={[x, 0, 3.1]}>
+          <mesh position={[0, 0.3, 0]}>
+            <cylinderGeometry args={[0.045, 0.06, 0.6, 8]} />
+            <meshStandardMaterial color="#1B2C36" metalness={0.68} roughness={0.36} />
+          </mesh>
+          <mesh position={[0, 0.66, 0]}>
+            <sphereGeometry args={[0.085, 10, 8]} />
+            <meshBasicMaterial color={destination.accentHex} transparent opacity={isNear ? 1 : 0.65} />
+          </mesh>
+        </group>
+      ))}
+
       {/* portal arch */}
       <mesh position={[-1, 1.45, 0.55]} castShadow>
         <boxGeometry args={[0.32, 2.9, 0.32]} />
@@ -268,9 +291,16 @@ function Planet({ quality }: { quality: QualityMode }) {
   const ring = useRef<THREE.Mesh>(null);
   const surface = useMemo(() => makePlanetTexture(), []);
   const segments = quality === 'high' ? 48 : 28;
+  const reducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    if (reducedMotion) return;
     if (planet.current) planet.current.rotation.y = t * 0.012;
     if (atmosphere.current) atmosphere.current.rotation.y = t * 0.016;
     if (ring.current) ring.current.rotation.z = t * 0.03;
@@ -536,6 +566,49 @@ function Hub({ label }: { label: string }) {
         <meshStandardMaterial color="#1B2C36" metalness={0.72} roughness={0.34} />
       </mesh>
 
+      {/* command mast rising through the core — the station's spire */}
+      <mesh position={[0, 3.85, 0]}>
+        <cylinderGeometry args={[0.07, 0.12, 3.1, 12]} />
+        <meshStandardMaterial color="#1B2C36" metalness={0.75} roughness={0.32} />
+      </mesh>
+      <mesh position={[0, 4.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.05, 0.035, 8, 48]} />
+        <meshBasicMaterial color="#00D9C5" transparent opacity={0.65} />
+      </mesh>
+      <mesh position={[0, 5.52, 0]}>
+        <sphereGeometry args={[0.13, 14, 12]} />
+        <meshBasicMaterial color="#C7FF4A" />
+      </mesh>
+
+      {/* tiered deck step + warm service ring around the hub */}
+      <mesh position={[0, 0.07, 0]} receiveShadow>
+        <cylinderGeometry args={[8.4, 8.8, 0.14, 48]} />
+        <meshStandardMaterial color="#0B141C" metalness={0.55} roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.155, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[7.55, 7.85, 64]} />
+        <meshBasicMaterial color="#FF713F" transparent opacity={0.4} side={THREE.DoubleSide} />
+      </mesh>
+
+      {/* docking arms reaching toward four diagonal sectors */}
+      {[45, 135, 225, 315].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const x = Math.cos(rad) * 10.5;
+        const z = Math.sin(rad) * 10.5;
+        return (
+          <group key={deg} position={[x, 0.33, z]} rotation={[0, -rad, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[5.2, 0.16, 0.55]} />
+              <meshStandardMaterial color="#14222B" metalness={0.65} roughness={0.42} />
+            </mesh>
+            <mesh position={[2.8, 0.16, 0]}>
+              <sphereGeometry args={[0.09, 10, 8]} />
+              <meshBasicMaterial color="#00D9C5" />
+            </mesh>
+          </group>
+        );
+      })}
+
       {/* central navigation console — ring of tilted holo screens */}
       {[45, 135, 225, 315].map((deg) => {
         const rad = (deg * Math.PI) / 180;
@@ -631,9 +704,16 @@ function DeckDust({ quality }: { quality: QualityMode }) {
   );
 }
 
+function easeInOutCubic(x: number): number {
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
 function CameraRig() {
   const target = useMemo(() => new THREE.Vector3(0, 2.05, 9), []);
   const desired = useMemo(() => new THREE.Vector3(), []);
+  const flightStart = useMemo(() => new THREE.Vector3(0, 30, 68), []);
+  const flightTarget = useMemo(() => new THREE.Vector3(0, 4.5, 9), []);
+  const flightTimer = useRef(0);
   const reducedMotion = useMemo(
     () =>
       typeof window !== 'undefined' &&
@@ -641,13 +721,60 @@ function CameraRig() {
     [],
   );
 
-  useFrame(({ camera, size }, rawDelta) => {
+  // Boot the cinematic flight exactly once per mount — the station reveals
+  // itself from deep space and settles behind the robot ("arrive naturally
+  // at the starting position"). Reduced-motion visitors skip it entirely.
+  useFrame(({ camera }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
-    // Orbit behind the robot using the shared camera yaw (mouse drag on
-    // desktop, HUD slider on touch). Portrait phones get a slightly
-    // farther, higher camera so the robot is never cropped by the HUD.
+    void rawDelta;
+
+    // Any real input cancels the flight so the visitor is never fighting it.
+    const userInterrupting =
+      worldInput.forward ||
+      worldInput.back ||
+      worldInput.left ||
+      worldInput.right ||
+      worldInput.cameraDragActive ||
+      Math.hypot(worldInput.joystickX, worldInput.joystickY) > 0.08;
+    if (userInterrupting) introFlight.cancel();
+
+    if (introFlight.active && !reducedMotion) {
+      flightTimer.current += delta;
+      const p = Math.min(1, flightTimer.current / introFlight.duration);
+      introFlight.progress = p;
+      const eased = easeInOutCubic(p);
+
+      // Bezier-ish glide: far/high start → gentle arc → behind the robot.
+      const aspectGuess = (camera as THREE.PerspectiveCamera).aspect || 1;
+      const portrait = aspectGuess < 0.85;
+      const endDistance = portrait ? 13.5 : 10.5;
+      const endHeight = portrait ? 8.6 : 7.2;
+      const yaw = worldInput.cameraYaw;
+      desired.set(
+        robotPosition.x - Math.sin(yaw) * endDistance,
+        endHeight,
+        robotPosition.z + Math.cos(yaw) * endDistance,
+      );
+      flightStart.set(robotPosition.x * 0.4, 30, robotPosition.z + 52);
+      flightTarget.set(robotPosition.x, 2.05, robotPosition.z);
+
+      // Cubic ease between the cinematic start and the gameplay position,
+      // with a slight lift in the middle so the station sweeps into frame.
+      const lift = Math.sin(eased * Math.PI) * 6;
+      camera.position.lerpVectors(flightStart, desired, eased);
+      camera.position.y += lift * (1 - eased);
+      target.lerpVectors(flightTarget, new THREE.Vector3(robotPosition.x, 2.05, robotPosition.z), eased);
+      camera.lookAt(target);
+      if (p >= 1) introFlight.active = false;
+      return;
+    }
+
+    // Normal gameplay follow — orbit behind the robot using the shared
+    // camera yaw (mouse drag on desktop, HUD slider on touch). Portrait
+    // phones get a slightly farther, higher camera so the robot is never
+    // cropped by the HUD. Reduced-motion visitors get an instant camera.
     const yaw = worldInput.cameraYaw;
-    const aspect = size.width / Math.max(1, size.height);
+    const aspect = (camera as THREE.PerspectiveCamera).aspect || 1;
     const portrait = aspect < 0.85;
     const distance = portrait ? 13.5 : 10.5;
     const height = portrait ? 8.6 : 7.2;
@@ -733,6 +860,55 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
         <ringGeometry args={[29.2, 29.65, 96]} />
         <meshBasicMaterial color="#00D9C5" transparent opacity={0.28} side={THREE.DoubleSide} />
       </mesh>
+
+      {/* perimeter safety rail — posts + glowing handrail ring */}
+      <mesh position={[0, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[28.9, 0.04, 6, 96]} />
+        <meshBasicMaterial color="#00D9C5" transparent opacity={0.3} />
+      </mesh>
+      {Array.from({ length: 20 }, (_, i) => {
+        const a = (i / 20) * Math.PI * 2;
+        const x = Math.cos(a) * 28.9;
+        const z = Math.sin(a) * 28.9;
+        return (
+          <group key={i} position={[x, 0, z]}>
+            <mesh position={[0, 0.31, 0]}>
+              <cylinderGeometry args={[0.035, 0.045, 0.62, 6]} />
+              <meshStandardMaterial color="#1B2C36" metalness={0.65} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.66, 0]}>
+              <sphereGeometry args={[0.06, 8, 6]} />
+              <meshBasicMaterial color={i % 2 === 0 ? '#00D9C5' : '#C7FF4A'} transparent opacity={0.8} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* far satellites — solar wings + beacon tips for depth */}
+      {([
+        [58, 16, -26, 0.5],
+        [-64, 24, -44, -0.4],
+        [30, 30, -72, 0.9],
+      ] as const).map(([x, y, z, ry]) => (
+        <group key={`${x}-${z}`} position={[x, y, z]} rotation={[0.15, ry, 0.1]}>
+          <mesh>
+            <boxGeometry args={[1.4, 1.4, 2.4]} />
+            <meshStandardMaterial color="#14222B" metalness={0.68} roughness={0.4} />
+          </mesh>
+          <mesh position={[-3.4, 0, 0]}>
+            <boxGeometry args={[4.6, 0.08, 1.6]} />
+            <meshStandardMaterial color="#062A2B" emissive="#00D9C5" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
+          </mesh>
+          <mesh position={[3.4, 0, 0]}>
+            <boxGeometry args={[4.6, 0.08, 1.6]} />
+            <meshStandardMaterial color="#062A2B" emissive="#00D9C5" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 1.1, 0]}>
+            <sphereGeometry args={[0.16, 10, 8]} />
+            <meshBasicMaterial color="#FF713F" />
+          </mesh>
+        </group>
+      ))}
 
       <Hub label={hubLabel} />
 

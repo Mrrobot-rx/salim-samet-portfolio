@@ -1,6 +1,7 @@
 /**
- * Intro — boot entrance overlay.
- * Slides away and reveals the portfolio; never traps the visitor.
+ * Intro — cinematic bootloader ("power on the exploration system").
+ * Absolute darkness → one teal signal → diagnostics → robot eyes on →
+ * world reveal. Skippable at every moment; reduced-motion safe.
  */
 
 .intro {
@@ -12,10 +13,10 @@
   justify-content: center;
   padding: var(--space-4);
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(0, 217, 197, 0.14) 0%, transparent 55%),
-    rgba(5, 9, 13, 0.97);
-  backdrop-filter: blur(6px);
+    radial-gradient(ellipse at 50% 42%, rgba(0, 217, 197, 0.06) 0%, transparent 55%),
+    #01030a;
   transition: opacity 0.45s ease, transform 0.45s ease;
+  overflow: hidden;
 }
 
 .intro--leaving {
@@ -24,43 +25,33 @@
   pointer-events: none;
 }
 
-.intro__scene {
+/* ---- living starfield (three parallax layers, pure CSS) ---- */
+.intro__stars {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(234, 244, 242, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 12%, rgba(0, 217, 197, 0.5) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 84% 38%, rgba(234, 244, 242, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 64%, rgba(234, 244, 242, 0.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 52% 82%, rgba(199, 255, 74, 0.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 74%, rgba(234, 244, 242, 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 86%, rgba(0, 217, 197, 0.4) 50%, transparent 51%);
+  background-size: 340px 340px, 260px 260px, 420px 420px, 300px 300px, 380px 380px, 240px 240px, 460px 460px;
+  animation: intro-stars-drift 26s linear infinite;
+  opacity: 0;
+  transition: opacity 1.2s ease;
 }
 
-.intro__scene-svg {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  opacity: 0.9;
-  animation: intro-scene-in 1.6s ease both;
+.intro--scene-3 .intro__stars,
+.intro--scene-4 .intro__stars {
+  opacity: 1;
 }
 
-@keyframes intro-scene-in {
-  from { opacity: 0; transform: scale(1.06); }
-  to { opacity: 0.9; transform: scale(1); }
-}
-
-.intro__station {
-  animation: intro-station-float 7s ease-in-out infinite;
-  transform-origin: 320px 216px;
-}
-
-@keyframes intro-station-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-.intro__signal-dot {
-  animation: intro-signal-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes intro-signal-pulse {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
+@keyframes intro-stars-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 0 -340px, 0 -260px, 0 -420px, 0 -300px, 0 -380px, 0 -240px, 0 -460px; }
 }
 
 .intro__skip {
@@ -72,42 +63,68 @@
   letter-spacing: 0.1em;
 }
 
-.intro__panel {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 560px;
+/* ---- scene 1: a single signal in the darkness ---- */
+.intro__signal-scene {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-6);
-  text-align: center;
+  gap: var(--space-5);
+  animation: intro-scene-in 0.6s ease both;
 }
 
-.intro__logo {
-  animation: intro-logo-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+.intro__signal-core {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 18px 4px rgba(0, 217, 197, 0.75), 0 0 48px 10px rgba(0, 217, 197, 0.3);
 }
 
-@keyframes intro-logo-in {
-  from { opacity: 0; transform: scale(0.8) translateY(16px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+.intro__signal-pulse {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 217, 197, 0.45);
+  animation: intro-signal-ring 2.4s ease-out infinite;
 }
 
-.intro__terminal {
-  width: 100%;
-  min-height: 150px;
-  padding: var(--space-4) var(--space-5);
-  text-align: start;
-  background: rgba(6, 42, 43, 0.55);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+@keyframes intro-signal-ring {
+  0% { transform: scale(0.3); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.intro__powering {
   font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.34em;
+  color: var(--color-text-muted);
+  animation: intro-soft-pulse 2s ease-in-out infinite;
+}
+
+@keyframes intro-soft-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes intro-scene-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- scene 2: diagnostics terminal ---- */
+.intro__scene-panel {
+  width: min(520px, 100%);
+  padding: var(--space-5) var(--space-6);
+  text-align: start;
+  animation: intro-scene-in 0.5s ease both;
 }
 
 .intro__terminal-bar {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.18em;
   color: var(--color-accent);
@@ -119,12 +136,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  font-family: var(--font-mono);
 }
 
 .intro__line {
   font-size: var(--text-sm);
   color: var(--color-primary);
-  animation: intro-line-in 0.3s ease both;
+  opacity: 0;
+  animation: intro-line-in 0.35s ease forwards;
 }
 
 .intro__prompt {
@@ -136,28 +155,137 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.intro__title {
-  margin-top: var(--space-4);
+/* ---- scene 3: the robot wakes up ---- */
+.intro__robot-scene {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  animation: intro-line-in 0.4s ease both;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  animation: intro-scene-in 0.6s ease both;
 }
 
-.intro__welcome {
+.intro__robot-frame {
+  position: relative;
+  width: 176px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.intro__robot-avatar {
+  color: rgba(0, 217, 197, 0.28);
+  display: flex;
+}
+
+.intro__robot-eyes {
+  position: absolute;
+  top: 44%;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+
+.intro__eye {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 14px 3px rgba(0, 217, 197, 0.8);
+  opacity: 0;
+  transform: scale(0.4);
+  animation: intro-eyes-on 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both;
+}
+
+.intro__eye:last-child {
+  animation-delay: 0.6s;
+}
+
+@keyframes intro-eyes-on {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.intro__robot-scan {
+  position: absolute;
+  inset-inline: 10%;
+  top: 0;
+  height: 42px;
+  background: linear-gradient(180deg, transparent, rgba(0, 217, 197, 0.16), transparent);
+  animation: intro-scan 2.2s ease-in-out infinite;
+}
+
+@keyframes intro-scan {
+  0%, 100% { transform: translateY(-10px); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  50% { transform: translateY(110px); }
+}
+
+.intro__detected {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.3em;
+  color: var(--color-accent);
+  margin: 0;
+  animation: intro-line-in 0.5s ease 0.9s both;
+  opacity: 0;
+}
+
+.intro__welcome-line {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.22em;
+  color: var(--color-text-muted);
+  margin: 0;
+  max-width: 520px;
+  animation: intro-line-in 0.5s ease 1.15s both;
+  opacity: 0;
+}
+
+/* ---- scene 4–5: the world reveal ---- */
+.intro__reveal {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  max-width: 760px;
+  animation: intro-reveal-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes intro-reveal-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.intro__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.3em;
   color: var(--color-accent);
-  text-transform: uppercase;
+  margin: 0;
 }
 
 .intro__name {
   font-family: var(--font-heading);
-  font-size: var(--text-2xl);
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  background: linear-gradient(135deg, var(--color-text) 0%, var(--color-primary) 55%, var(--color-accent) 100%);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: linear-gradient(135deg, var(--color-text) 0%, var(--color-primary) 58%, var(--color-accent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -165,9 +293,19 @@
 }
 
 .intro__world {
-  font-size: var(--text-xs);
-  letter-spacing: 0.3em;
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 2.4vw, 1.05rem);
+  font-weight: 400;
+  letter-spacing: 0.52em;
   color: var(--color-text-muted);
+  -webkit-text-fill-color: var(--color-text-muted);
+}
+
+.intro__tagline {
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  max-width: 480px;
+  margin: 0;
 }
 
 .intro__actions {
@@ -175,12 +313,15 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   justify-content: center;
+  margin-top: var(--space-2);
+  animation: intro-line-in 0.5s ease both;
 }
 
 .intro__note {
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  color: var(--color-text-dim);
   max-width: 420px;
+  margin: 0;
 }
 
 .intro__replay {
@@ -190,13 +331,26 @@
 @media (prefers-reduced-motion: reduce) {
   .intro,
   .intro--leaving,
-  .intro__logo,
+  .intro__stars,
+  .intro__signal-core,
+  .intro__signal-pulse,
+  .intro__powering,
   .intro__line,
-  .intro__title,
-  .intro__scene-svg,
-  .intro__station,
-  .intro__signal-dot {
+  .intro__eye,
+  .intro__robot-scan,
+  .intro__detected,
+  .intro__welcome-line,
+  .intro__reveal,
+  .intro__actions {
     animation: none !important;
     transition: none !important;
+  }
+
+  .intro__line,
+  .intro__eye,
+  .intro__detected,
+  .intro__welcome-line {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

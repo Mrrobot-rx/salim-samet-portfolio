@@ -8,7 +8,8 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { robotAnimation, robotPosition, triggerRobotAnimation, worldInput } from './gameStore';
+import { DESTINATIONS } from './destinations';
+import { robotAnimation, robotPosition, triggerRobotAnimation, useWorldStore, worldInput } from './gameStore';
 
 const BODY = '#18242B';
 const DARK = '#0A1116';
@@ -173,6 +174,23 @@ export function RobotExplorer() {
     s.lookPitch += ((isMoving ? 0.08 : 0) + s.interactPulse * 0.12 + s.inspectPulse * 0.1 - s.lookPitch) *
       Math.min(1, delta * 5);
 
+    // Contextual attention: near a destination, the head turns toward its
+    // portal — the character "notices" what you're approaching.
+    let destLookBias = 0;
+    const nearId = useWorldStore.getState().nearDestinationId;
+    if (nearId && !isMoving) {
+      const dest = DESTINATIONS.find((d) => d.id === nearId);
+      if (dest) {
+        const dx = dest.position[0] - robotPosition.x;
+        const dz = dest.position[2] - robotPosition.z;
+        const worldHeadingToDest = Math.atan2(dx, dz);
+        let diffToDest = worldHeadingToDest - s.heading;
+        while (diffToDest > Math.PI) diffToDest -= Math.PI * 2;
+        while (diffToDest < -Math.PI) diffToDest += Math.PI * 2;
+        destLookBias = Math.max(-0.55, Math.min(0.55, diffToDest));
+      }
+    }
+
     const bob = isMoving
       ? Math.abs(Math.sin(s.phase)) * 0.09
       : Math.sin(t * 1.7) * 0.025 + s.celebratePulse * Math.abs(Math.sin(t * 7)) * 0.12;
@@ -192,7 +210,11 @@ export function RobotExplorer() {
       body.current.rotation.x = isMoving ? 0.07 : Math.sin(t * 1.3) * 0.012 + s.inspectPulse * 0.1;
     }
     if (head.current) {
-      head.current.rotation.y = s.lookYaw * (1 - s.inspectPulse * 0.4);
+      const idleSweep = !isMoving && s.greetPulse < 0.05 && !robotAnimation.listening
+        ? Math.sin(t * 0.45) * 0.09
+        : 0;
+      head.current.rotation.y =
+        s.lookYaw * (1 - s.inspectPulse * 0.4) + destLookBias + idleSweep;
       head.current.rotation.x = s.lookPitch + listenTilt;
       head.current.rotation.z = robotAnimation.listening ? Math.sin(t * 2.4) * 0.06 : 0;
     }

@@ -1,19 +1,25 @@
 /**
- * Intro — skippable boot entrance.
+ * Intro — cinematic full-screen bootloader.
  *
- * Shows at most once per browser (localStorage flag). Reduced-motion
- * visitors, anyone who already entered, and deep links (#mindset etc.)
- * skip it entirely — the portfolio beneath is always one click away.
+ * Five scenes that feel like powering on an exploration system:
+ * darkness with a single teal signal → system diagnostics → the robot's
+ * eyes illuminate and it greets the explorer → the digital world is
+ * revealed (title card over the living background) → ENTER THE WORLD.
+ *
+ * Honest by design: the "diagnostics" are a short cinematic typewriter,
+ * never fake network/security operations. Shows at most once per browser
+ * (localStorage), is skipped for reduced-motion visitors and deep links,
+ * and can be replayed from the hero. No audio is ever autoplayed.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Rocket, Compass, RotateCcw, Terminal, FastForward } from 'lucide-react';
+import { Rocket, Compass, RotateCcw, Terminal, FastForward, Bot, Radio } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getTranslations } from '../../locales';
-import { Logo } from '../Logo';
 import './Intro.css';
 
 const SEEN_KEY = 'salim-portfolio-intro-seen';
-const LINE_MS = 620;
+const SCENE_MS = 1150;
+const LINE_STAGGER_MS = 280;
 
 interface IntroProps {
   /** Bumped by the parent to replay the intro on demand. */
@@ -36,14 +42,12 @@ function shouldShowInitially(): boolean {
 
 export function Intro({ replaySignal, onFinish }: IntroProps) {
   const { t, locale } = useLanguage();
+  const strings = getTranslations(locale).intro;
   const [visible, setVisible] = useState<boolean>(shouldShowInitially);
-  const [lineCount, setLineCount] = useState(0);
+  const [scene, setScene] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const doneRef = useRef(false);
   const enterRef = useRef<HTMLButtonElement | null>(null);
-
-  const bootLines = getTranslations(locale).intro.bootLines;
-  const total = bootLines.length;
 
   const finish = (persist: boolean) => {
     if (doneRef.current) return;
@@ -69,7 +73,7 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
   if (replaySignal !== lastReplaySignal) {
     setLastReplaySignal(replaySignal);
     if (replaySignal !== 0) {
-      setLineCount(0);
+      setScene(0);
       setLeaving(false);
       setVisible(true);
     }
@@ -81,23 +85,24 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
     if (replaySignal !== 0) doneRef.current = false;
   }, [replaySignal]);
 
+  // Scene clock: 0 darkness → 1 diagnostics → 2 robot → 3 reveal → 4 enter
   useEffect(() => {
     if (!visible) return;
     const timer = window.setInterval(() => {
-      setLineCount((count) => {
-        if (count >= total) {
+      setScene((s) => {
+        if (s >= 4) {
           window.clearInterval(timer);
-          return count;
+          return s;
         }
-        return count + 1;
+        return s + 1;
       });
-    }, LINE_MS);
+    }, SCENE_MS);
     return () => window.clearInterval(timer);
-  }, [visible, total]);
+  }, [visible]);
 
   useEffect(() => {
-    if (visible) enterRef.current?.focus();
-  }, [visible]);
+    if (visible && scene >= 4) enterRef.current?.focus();
+  }, [visible, scene]);
 
   useEffect(() => {
     if (!visible) return;
@@ -109,107 +114,115 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
 
   if (!visible) return null;
 
-  const allShown = lineCount >= total;
+  const bootLines = strings.bootLines;
 
   return (
     <div
-      className={`intro ${leaving ? 'intro--leaving' : ''}`}
+      className={`intro ${leaving ? 'intro--leaving' : ''} intro--scene-${scene}`}
       role="dialog"
       aria-modal="true"
       aria-label={t('intro.enter')}
     >
-      <div className="intro__scene" aria-hidden="true">
-        <svg viewBox="0 0 640 360" className="intro__scene-svg" focusable="false">
-          <defs>
-            <radialGradient id="intro-planet" cx="38%" cy="32%" r="80%">
-              <stop offset="0%" stopColor="#0E5A5E" />
-              <stop offset="55%" stopColor="#062A2B" />
-              <stop offset="100%" stopColor="#02050A" />
-            </radialGradient>
-            <radialGradient id="intro-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#00D9C5" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#00D9C5" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect width="640" height="360" fill="#02050A" />
-          {Array.from({ length: 54 }).map((_, i) => (
-            <circle key={i} cx={14 + ((i * 97) % 612)} cy={10 + ((i * 53) % 300)} r={i % 7 === 0 ? 1.7 : 1} fill="#EAF4F2" opacity={0.22 + ((i * 11) % 10) / 16} />
-          ))}
-          <circle cx="470" cy="150" r="118" fill="url(#intro-glow)" />
-          <circle cx="470" cy="150" r="62" fill="url(#intro-planet)" stroke="#00D9C5" strokeOpacity="0.35" strokeWidth="1.5" />
-          <ellipse cx="470" cy="150" rx="118" ry="26" fill="none" stroke="#00D9C5" strokeOpacity="0.5" strokeWidth="1.4" transform="rotate(-14 470 150)" />
-          <ellipse cx="470" cy="150" rx="142" ry="34" fill="none" stroke="#C7FF4A" strokeOpacity="0.28" strokeWidth="1.2" transform="rotate(-14 470 150)" />
-          <circle cx="320" cy="216" r="86" fill="none" stroke="#00D9C5" strokeOpacity="0.12" strokeWidth="1.5" strokeDasharray="4 7" />
-          <g className="intro__station">
-            <ellipse cx="320" cy="216" rx="104" ry="30" fill="none" stroke="#00D9C5" strokeOpacity="0.45" strokeWidth="2" />
-            <ellipse cx="320" cy="216" rx="70" ry="20" fill="none" stroke="#C7FF4A" strokeOpacity="0.35" strokeWidth="1.5" />
-            <rect x="300" y="196" width="40" height="34" rx="6" fill="#0B3D42" stroke="#00D9C5" strokeOpacity="0.8" />
-            <circle cx="320" cy="186" r="7" fill="#00D9C5" />
-            <circle cx="238" cy="216" r="4" fill="#00D9C5" />
-            <circle cx="402" cy="216" r="4" fill="#FF713F" />
-            <circle cx="320" cy="246" r="3.5" fill="#EAF4F2" />
-          </g>
-          <circle cx="320" cy="252" r="3" fill="#C7FF4A" className="intro__signal-dot" />
-        </svg>
+      {/* Living starfield backdrop */}
+      <div className="intro__stars" aria-hidden="true">
+        <span className="intro__star intro__star--sm" />
+        <span className="intro__star intro__star--md" />
+        <span className="intro__star intro__star--lg" />
       </div>
 
       <button
         type="button"
         className="intro__skip btn btn-ghost btn-sm"
         onClick={() => finish(true)}
-        aria-label={t('intro.skip')}
+        aria-label={strings.skip}
       >
         <FastForward size={15} aria-hidden="true" />
-        {t('intro.skip')}
+        {strings.skip}
       </button>
 
-      <div className="intro__panel">
-        <Logo size="xl" animated ariaLabel="Salim Samet — THE DIGITAL WORLD" className="intro__logo" />
+      {/* Scene 1 — a single teal signal in the darkness */}
+      {scene === 0 && (
+        <div className="intro__signal-scene" aria-hidden="true">
+          <span className="intro__signal-pulse" />
+          <span className="intro__signal-core" />
+          <span className="intro__powering">{strings.powering}</span>
+        </div>
+      )}
 
-        <div className="intro__terminal holo-panel" aria-hidden="true">
+      {/* Scene 2 — restrained system diagnostics */}
+      {scene === 1 && (
+        <div className="intro__terminal holo-panel intro__scene-panel" role="status">
           <span className="intro__terminal-bar">
-            <Terminal size={14} />
-            <span>MR ROBOT</span>
+            <Terminal size={14} aria-hidden="true" />
+            <span>{strings.signalLabel}</span>
           </span>
           <ul className="intro__lines">
-            {bootLines.slice(0, lineCount).map((line) => (
-              <li key={line} className="intro__line">
+            {bootLines.map((line, i) => (
+              <li
+                key={line}
+                className="intro__line"
+                style={{ animationDelay: `${i * LINE_STAGGER_MS}ms` }}
+              >
                 <span className="intro__prompt">&gt;</span> {line}
               </li>
             ))}
           </ul>
-          {allShown && (
-            <div className="intro__title">
-              <p className="intro__welcome">{t('intro.welcome')}</p>
-              <p className="intro__name">SALIM SAMET</p>
-              <p className="intro__world">{t('intro.beginsHere')}</p>
+        </div>
+      )}
+
+      {/* Scene 3 — the robot's eyes illuminate; it greets the explorer */}
+      {scene === 2 && (
+        <div className="intro__robot-scene" role="status">
+          <div className="intro__robot-frame holo-panel" aria-hidden="true">
+            <span className="intro__robot-avatar">
+              <Bot size={64} />
+            </span>
+            <span className="intro__robot-eyes">
+              <span className="intro__eye" />
+              <span className="intro__eye" />
+            </span>
+            <span className="intro__robot-scan" />
+          </div>
+          <p className="intro__detected">
+            <Radio size={16} aria-hidden="true" /> {strings.detected}
+          </p>
+          <p className="intro__welcome-line">{strings.welcome}</p>
+        </div>
+      )}
+
+      {/* Scene 4–5 — the world reveal and the invitation to enter */}
+      {scene >= 3 && (
+        <div className="intro__reveal" role="status">
+          <p className="intro__eyebrow">{strings.welcome}</p>
+          <h1 className="intro__name">
+            SALIM SAMET
+            <span className="intro__world">THE DIGITAL WORLD</span>
+          </h1>
+          <p className="intro__tagline">{strings.tagline}</p>
+          {scene >= 4 && (
+            <div className="intro__actions">
+              <button
+                ref={enterRef}
+                type="button"
+                className="btn btn-primary btn-lg intro__enter"
+                onClick={() => finish(true)}
+              >
+                <Rocket size={18} aria-hidden="true" />
+                {strings.enter}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary intro__explore"
+                onClick={() => finish(true)}
+              >
+                <Compass size={18} aria-hidden="true" />
+                {strings.explore}
+              </button>
             </div>
           )}
+          <p className="intro__note">{strings.note}</p>
         </div>
-
-        <div className="intro__actions">
-          <button
-            ref={enterRef}
-            type="button"
-            className="btn btn-primary btn-lg intro__enter"
-            onClick={() => finish(true)}
-            disabled={!allShown}
-          >
-            <Rocket size={18} aria-hidden="true" />
-            {t('intro.enter')}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary intro__explore"
-            onClick={() => finish(true)}
-          >
-            <Compass size={18} aria-hidden="true" />
-            {t('intro.explore')}
-          </button>
-        </div>
-
-        <p className="intro__note">{t('intro.note')}</p>
-      </div>
+      )}
     </div>
   );
 }

@@ -59,6 +59,25 @@ export function triggerRobotAnimation(state: Exclude<RobotAnimationState, 'idle'
 /** Robot position shared between the 3D loop and HUD helpers. */
 export const robotPosition = { x: 0, z: 9 };
 
+/**
+ * Intro cinematic camera state (Phase "front-end redesign & bootloader").
+ *
+ * The doorway into the world now gets a real 3D fly-in: when the station
+ * mounts, CameraRig starts far away high above the planet-facing side and
+ * glides into the normal behind-the-robot position over ~2.4s. `introFlight`
+ * is true only during that glide; any movement/joystick/camera input cancels
+ * it instantly (and reduced-motion visitors never start it).
+ */
+export const introFlight = {
+  active: false,
+  progress: 0,
+  duration: 2.4,
+  /** worldInput keys that cut the flight short cleanly. */
+  cancel: () => {
+    introFlight.active = false;
+  },
+};
+
 const QUALITY_KEY = 'salim-portfolio-world-quality';
 const VISITED_KEY = 'salim-portfolio-world-visited';
 

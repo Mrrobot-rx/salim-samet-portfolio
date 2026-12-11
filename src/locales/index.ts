@@ -185,6 +185,10 @@ export type TranslationKeys = {
     welcome: string;
     beginsHere: string;
     skip: string;
+    tagline: string;
+    detected: string;
+    powering: string;
+    signalLabel: string;
   };
   // Digital World destinations / portal map
   world: {
@@ -216,6 +220,9 @@ export type TranslationKeys = {
     missionProgress: string;
     discoveryFound: string;
     allDiscovered: string;
+    exploreAction: string;
+    robotSignal: string;
+    robotSignalHint: string;
     destinations: {
       signalCore: string;
       origin: string;
@@ -511,7 +518,7 @@ export const en: TranslationKeys = {
     social: 'Connect Elsewhere',
   },
   intro: {
-    bootLines: ['SYSTEM INITIALIZING...', 'SIGNAL DETECTED', 'MR ROBOT ONLINE'],
+    bootLines: ['SYSTEM INITIALIZING', 'ESTABLISHING NEURAL LINK', 'SCANNING ORBITAL NETWORK', 'LOADING EXPLORATION ENVIRONMENT', 'IDENTITY VERIFIED'],
     enter: 'ENTER THE WORLD',
     explore: 'EXPLORE WITHOUT INTRO',
     note: 'A short, skippable entrance. The full portfolio remains one click away.',
@@ -519,6 +526,10 @@ export const en: TranslationKeys = {
     welcome: 'WELCOME TO SALIM SAMET\'S DIGITAL WORLD',
     beginsHere: 'YOUR EXPLORATION BEGINS HERE',
     skip: 'SKIP INTRO',
+    tagline: 'An interactive universe of technology, creativity and exploration.',
+    detected: 'EXPLORER DETECTED.',
+    powering: 'POWERING UP...',
+    signalLabel: 'MR ROBOT SIGNAL',
   },
   world: {
     title: 'THE DIGITAL WORLD MAP',
@@ -549,6 +560,9 @@ export const en: TranslationKeys = {
     missionProgress: 'destinations discovered',
     discoveryFound: 'Destination discovered',
     allDiscovered: 'All destinations discovered. Well done, explorer.',
+    exploreAction: 'EXPLORE',
+    robotSignal: 'MR ROBOT',
+    robotSignalHint: 'Talk to Mr Robot',
     destinations: {
       signalCore: 'SIGNAL CORE',
       origin: 'ORIGIN',
@@ -839,7 +853,7 @@ export const fr: TranslationKeys = {
     social: 'Se Connecter Ailleurs',
   },
   intro: {
-    bootLines: ['INITIALISATION DU SYSTÈME...', 'SIGNAL DÉTECTÉ', 'MR ROBOT EN LIGNE'],
+    bootLines: ['INITIALISATION DU SYSTÈME', 'LIAISON NEURALE EN COURS', 'ANALYSE DU RÉSEAU ORBITAL', 'CHARGEMENT DE L’ENVIRONNEMENT D’EXPLORATION', 'IDENTITÉ VÉRIFIÉE'],
     enter: 'ENTRER DANS LE MONDE',
     explore: 'EXPLORER SANS L’INTRODUCTION',
     note: 'Une ouverture courte et ignorable. Tout le portfolio reste à un clic.',
@@ -847,6 +861,10 @@ export const fr: TranslationKeys = {
     welcome: 'BIENVENUE DANS LE MONDE NUMÉRIQUE DE SALIM SAMET',
     beginsHere: 'VOTRE EXPLORATION COMMENCE ICI',
     skip: 'PASSER L’INTRODUCTION',
+    tagline: 'Un univers interactif de technologie, de créativité et d’exploration.',
+    detected: 'EXPLORATEUR DÉTECTÉ.',
+    powering: 'MISE SOUS TENSION...',
+    signalLabel: 'SIGNAL MR ROBOT',
   },
   world: {
     title: 'CARTE DU MONDE NUMÉRIQUE',
@@ -877,6 +895,9 @@ export const fr: TranslationKeys = {
     missionProgress: 'destinations découvertes',
     discoveryFound: 'Destination découverte',
     allDiscovered: 'Toutes les destinations découvertes. Bravo, explorateur.',
+    exploreAction: 'EXPLORER',
+    robotSignal: 'MR ROBOT',
+    robotSignalHint: 'Parler à Mr Robot',
     destinations: {
       signalCore: 'SIGNAL CENTRAL',
       origin: 'ORIGINE',
@@ -1167,7 +1188,7 @@ export const ar: TranslationKeys = {
     social: 'تواصل في مكان آخر',
   },
   intro: {
-    bootLines: ['جاري تهيئة النظام...', 'تم رصد إشارة', 'السيد روبوت متصل'],
+    bootLines: ['جاري تهيئة النظام', 'إنشاء الرابط العصبي', 'مسح الشبكة المدارية', 'تحميل بيئة الاستكشاف', 'تم التحقق من الهوية'],
     enter: 'ادخل العالم',
     explore: 'استكشف دون المقدمة',
     note: 'مدخل قصير يمكن تخطيه. يبقى الموقع الكامل على بعد نقرة واحدة.',
@@ -1175,6 +1196,10 @@ export const ar: TranslationKeys = {
     welcome: 'مرحباً بك في العالم الرقمي لسليم سامت',
     beginsHere: 'يبدأ استكشافك من هنا',
     skip: 'تخطي المقدمة',
+    tagline: 'كون تفاعلي من التقنية والإبداع والاستكشاف.',
+    detected: 'تم رصد مستكشف.',
+    powering: 'جارٍ التشغيل...',
+    signalLabel: 'إشارة السيد روبوت',
   },
   world: {
     title: 'خريطة العالم الرقمي',
@@ -1205,6 +1230,9 @@ export const ar: TranslationKeys = {
     missionProgress: 'وجهات تم اكتشافها',
     discoveryFound: 'تم اكتشاف وجهة',
     allDiscovered: 'تم اكتشاف كل الوجهات. أحسنت أيها المستكشف.',
+    exploreAction: 'استكشف',
+    robotSignal: 'السيد روبوت',
+    robotSignalHint: 'تحدث إلى السيد روبوت',
     destinations: {
       signalCore: 'قلب الإشارة',
       origin: 'الأصل',
@@ -1495,7 +1523,7 @@ export const arDZ: TranslationKeys = {
     social: 'تواصل في بلاصة ثانية',
   },
   intro: {
-    bootLines: ['السيستام كاين يتهيأ...', 'تلقينا إشارة', 'Mr Robot خدام'],
+    bootLines: ['السيستام كاين يتهيأ', 'كنربطو الرابط العصبي', 'نمسحو الشبكة المدارية', 'نحملو بيئة الاستكشاف', 'الهوية تثبتت'],
     enter: 'ادخل للعالم',
     explore: 'كمل بلا المقدمة',
     note: 'بداية قصيرة وتقدر تتخطاها. الموقع كامل يبقى على بعد كليك.',
@@ -1503,6 +1531,10 @@ export const arDZ: TranslationKeys = {
     welcome: 'مرحبا بيك في العالم الرقمي تاع سليم سامت',
     beginsHere: 'الاكتشاف ديالك يبدأ من هنا',
     skip: 'تخطى المقدمة',
+    tagline: 'عالم تفاعلي تاع التكنولوجيا والإبداع والاستكشاف.',
+    detected: 'لقينا مستكشف.',
+    powering: 'راني نخدم...',
+    signalLabel: 'سيغنال Mr Robot',
   },
   world: {
     title: 'خريطة العالم الرقمي',
@@ -1533,6 +1565,9 @@ export const arDZ: TranslationKeys = {
     missionProgress: 'بلايص تكتشفو',
     discoveryFound: 'تكتشفت بلاصة',
     allDiscovered: 'تكتشفو كل البلايص. صحيت يا المكتشف.',
+    exploreAction: 'كمل',
+    robotSignal: 'Mr Robot',
+    robotSignalHint: 'هضر مع Mr Robot',
     destinations: {
       signalCore: 'قلب الإشارة',
       origin: 'الأصل',
