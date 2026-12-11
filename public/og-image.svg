@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="36%" r="80%">
+      <stop offset="0%" stop-color="#062A2B"/>
+      <stop offset="100%" stop-color="#05090D"/>
+    </radialGradient>
+    <linearGradient id="name" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EAF4F2"/>
+      <stop offset="55%" stop-color="#00D9C5"/>
+      <stop offset="100%" stop-color="#C7FF4A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g fill="#EAF4F2">
+    <circle cx="120" cy="90" r="2" opacity=".5"/><circle cx="320" cy="60" r="1.6" opacity=".4"/>
+    <circle cx="880" cy="80" r="2" opacity=".5"/><circle cx="1080" cy="120" r="1.6" opacity=".4"/>
+    <circle cx="180" cy="480" r="1.8" opacity=".4"/><circle cx="1020" cy="500" r="2" opacity=".5"/>
+    <circle cx="640" cy="70" r="1.4" opacity=".35"/><circle cx="420" cy="540" r="1.5" opacity=".35"/>
+  </g>
+  <g transform="translate(600 252)">
+    <circle r="118" fill="none" stroke="#00D9C5" stroke-width="2" opacity=".65"/>
+    <circle r="92" fill="none" stroke="#C7FF4A" stroke-width="1.5" opacity=".4"/>
+    <ellipse rx="196" ry="52" fill="none" stroke="#00D9C5" stroke-width="1.5" stroke-dasharray="7 8" opacity=".8" transform="rotate(-14)"/>
+    <circle r="44" fill="#0B3D42"/>
+    <circle r="48" fill="none" stroke="#00D9C5" stroke-width="2"/>
+    <circle cx="150" cy="-52" r="7" fill="#C7FF4A"/>
+    <circle cx="-150" cy="52" r="6" fill="#FF713F"/>
+  </g>
+  <text x="600" y="468" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" letter-spacing="4" fill="url(#name)">SALIM SAMET</text>
+  <text x="600" y="518" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" letter-spacing="10" fill="#8A999A">THE DIGITAL WORLD</text>
+  <text x="600" y="562" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#EAF4F2" opacity=".75">IT Support · AI &amp; Workflow Automation · Digital Creativity</text>
+</svg>

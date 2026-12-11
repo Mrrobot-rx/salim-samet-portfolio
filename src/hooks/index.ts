@@ -1,3 +1,3 @@
 export { useLanguage, LanguageProvider } from './useLanguage';
 export type { LanguageContextValue } from './useLanguage';
-export { useAssistant, AssistantProvider, generateAssistantResponse } from './useAssistant';
+export { useAssistant, AssistantProvider } from './useAssistant';

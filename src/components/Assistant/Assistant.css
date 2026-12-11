@@ -396,3 +396,85 @@
   color: var(--color-bg);
   filter: brightness(1.1);
 }
+
+/* P3: mode badge, streaming, suggestions */
+.assistant__mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.assistant__mode-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-dim);
+}
+
+.assistant__mode-badge--live {
+  color: var(--color-accent);
+  border-color: var(--color-accent-dim);
+}
+
+.assistant__mode-badge--live .assistant__mode-dot {
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+}
+
+.assistant__stream-caret {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  margin-inline-start: 2px;
+  vertical-align: text-bottom;
+  background: var(--color-primary);
+  animation: assistant-caret 0.9s steps(1) infinite;
+}
+
+@keyframes assistant-caret {
+  50% { opacity: 0; }
+}
+
+.assistant__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.assistant__suggestion-chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-primary-dim);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.assistant__suggestion-chip:hover,
+.assistant__suggestion-chip:focus-visible {
+  border-color: var(--color-primary);
+  background: var(--color-bg-elevated);
+}
+
+.assistant__send-btn--stop {
+  background: var(--color-warning-dim);
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant__stream-caret {
+    animation: none;
+  }
+}

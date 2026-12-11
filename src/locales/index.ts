@@ -222,6 +222,12 @@ export type TranslationKeys = {
   assistant: {
     title: string;
     subtitle: string;
+    modeLive: string;
+    modeOffline: string;
+    stop: string;
+    retry: string;
+    speak: string;
+    suggestions: string[];
     placeholder: string;
     send: string;
     clear: string;
@@ -274,6 +280,13 @@ export type TranslationKeys = {
       failed: string;
     };
     providerNotice: string;
+    unavailableTitle: string;
+    unavailableNote: string;
+    artwork: {
+      orbit: string;
+      dunes: string;
+      garden: string;
+    };
   };
   // Common
   common: {
@@ -492,6 +505,12 @@ export const en: TranslationKeys = {
   assistant: {
     title: 'MR ROBOT',
     subtitle: 'Portfolio guide — offline preview (no live AI connected yet)',
+    modeLive: 'Live AI connected',
+    modeOffline: 'Offline mode — portfolio knowledge base',
+    stop: 'Stop',
+    retry: 'Retry',
+    speak: 'Listen',
+    suggestions: ['Who is Salim?', 'Show his skills', 'His projects', 'How to contact him'],
     placeholder: 'Ask me anything about Salim\'s work, skills, or projects...',
     send: 'Send',
     clear: 'Clear Chat',
@@ -543,6 +562,13 @@ export const en: TranslationKeys = {
       failed: 'Failed',
     },
     providerNotice: 'Image generation requires a configured AI provider (OpenAI DALL-E, Stability AI, Replicate, etc.). Add API credentials to .env to enable.',
+    unavailableTitle: 'Live generation not connected',
+    unavailableNote: 'No image provider is configured for this preview, so generation stays off. The procedural artwork in this portfolio is generated in code — nothing here is faked.',
+    artwork: {
+      orbit: 'Orbit Signal — procedural SVG, generated in code',
+      dunes: 'Desert Circuit — procedural SVG, generated in code',
+      garden: 'Data Garden — procedural SVG, generated in code',
+    },
   },
   common: {
     loading: 'Loading...',
@@ -759,6 +785,12 @@ export const fr: TranslationKeys = {
   assistant: {
     title: 'MR ROBOT',
     subtitle: 'Guide du portfolio — aperçu hors ligne (IA en direct pas encore connectée)',
+    modeLive: 'IA en direct connectée',
+    modeOffline: 'Mode hors ligne — base de connaissances du portfolio',
+    stop: 'Arrêter',
+    retry: 'Réessayer',
+    speak: 'Écouter',
+    suggestions: ['Qui est Salim ?', 'Ses compétences', 'Ses projets', 'Le contacter'],
     placeholder: 'Demandez-moi n\'importe quoi sur le travail, les compétences ou les projets de Salim...',
     send: 'Envoyer',
     clear: 'Effacer la Conversation',
@@ -810,6 +842,13 @@ export const fr: TranslationKeys = {
       failed: 'Échoué',
     },
     providerNotice: 'La génération d\'images nécessite un fournisseur IA configuré (OpenAI DALL-E, Stability AI, Replicate, etc.). Ajoutez les identifiants API dans .env pour activer.',
+    unavailableTitle: 'Génération en direct non connectée',
+    unavailableNote: 'Aucun fournisseur d’images n’est configuré pour cet aperçu : la génération reste désactivée. Les visuels procéduraux de ce portfolio sont générés en code — rien n’est simulé.',
+    artwork: {
+      orbit: 'Signal orbital — SVG procédural, généré en code',
+      dunes: 'Circuit du désert — SVG procédural, généré en code',
+      garden: 'Jardin de données — SVG procédural, généré en code',
+    },
   },
   common: {
     loading: 'Chargement...',
@@ -1026,6 +1065,12 @@ export const ar: TranslationKeys = {
   assistant: {
     title: 'السيد روبوت',
     subtitle: 'دليل البورتفوليو — معاينة دون اتصال (لا ذكاء اصطناعي مباشر بعد)',
+    modeLive: 'الذكاء الاصطناعي المباشر متصل',
+    modeOffline: 'وضع عدم الاتصال — قاعدة معرفة المحفظة',
+    stop: 'إيقاف',
+    retry: 'إعادة المحاولة',
+    speak: 'استمع',
+    suggestions: ['من هو سليم؟', 'مهاراته', 'مشاريعه', 'كيف أتواصل معه'],
     placeholder: 'اسألني أي شيء عن عمل سليم، مهاراته، أو مشاريعه...',
     send: 'إرسال',
     clear: 'مسح المحادثة',
@@ -1077,6 +1122,13 @@ export const ar: TranslationKeys = {
       failed: 'فشل',
     },
     providerNotice: 'توليد الصور يتطلب مزود ذكاء اصطناعي مُكوَّن (OpenAI DALL-E، Stability AI، Replicate، إلخ). أضف بيانات اعتماد API في .env للتفعيل.',
+    unavailableTitle: 'التوليد المباشر غير متصل',
+    unavailableNote: 'لا يوجد مزود صور مُكوَّن في هذه المعاينة، لذا يبقى التوليد متوقفاً. الرسومات الإجرائية في هذه المحفظة مولدة بالرمز — لا شيء هنا مُزيّف.',
+    artwork: {
+      orbit: 'إشارة مدارية — SVG إجرائي مولد بالرمز',
+      dunes: 'دارة الصحراء — SVG إجرائي مولد بالرمز',
+      garden: 'حديقة البيانات — SVG إجرائي مولد بالرمز',
+    },
   },
   common: {
     loading: 'جاري التحميل...',
@@ -1293,6 +1345,12 @@ export const arDZ: TranslationKeys = {
   assistant: {
     title: 'السيد روبوت',
     subtitle: 'دليل البورتفوليو — وضع دون كونيكسيون (ماكاش ذكاء اصطناعي مباشر دروك)',
+    modeLive: 'الذكاء الاصطناعي المباشر مربوط',
+    modeOffline: 'وضع دون اتصال — قاعدة معرفة البورتفوليو',
+    stop: 'وقف',
+    retry: 'عاود',
+    speak: 'اسمع',
+    suggestions: ['شكون هو سليم؟', 'المهارات تاعو', 'المشاريع تاعو', 'كيفاش نتواصل معاه'],
     placeholder: 'سليني أي شي على شغل سليم، مهاراتو، أو مشاريعو...',
     send: 'بعث',
     clear: 'مسح المحادثة',
@@ -1344,6 +1402,13 @@ export const arDZ: TranslationKeys = {
       failed: 'فاشل',
     },
     providerNotice: 'توليد الصور خاصو مزود ذكاء اصطناعي مركب (OpenAI DALL-E، Stability AI، Replicate، الخ). ضيف مفاتيح API في .env باش تشتغل.',
+    unavailableTitle: 'التوليد المباشر ما هوش مربوط',
+    unavailableNote: 'حتى مزود صور ما هوش مركب في هاذ المعاينة، دونك التوليد يبقى مطفي. الرسومات تاع الموقع مخدومة بالكود — حتى شي ما هو مزيف هنا.',
+    artwork: {
+      orbit: 'إشارة مدارية — SVG مخدوم بالكود',
+      dunes: 'دارة الصحراء — SVG مخدوم بالكود',
+      garden: 'حديقة البيانات — SVG مخدوم بالكود',
+    },
   },
   common: {
     loading: 'كاين يحمل...',

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useLanguage } from '../../hooks';
 import { profileData } from '../../data/profile';
+import { CreativeLab } from './CreativeLab';
 import './Lab.css';
 
 export function Lab() {
@@ -114,6 +115,8 @@ export function Lab() {
             </article>
           ))}
         </div>
+
+        <CreativeLab />
       </div>
     </section>
   );

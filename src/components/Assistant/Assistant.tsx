@@ -4,8 +4,23 @@
  */
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import {
+  Bot,
+  Trash2,
+  X,
+  Mic,
+  Square,
+  Volume2,
+  SendHorizonal,
+  Home,
+  Copy,
+  Check,
+  RotateCcw,
+  CircleStop,
+} from 'lucide-react';
 import { useLanguage } from '../../hooks';
-import { useAssistant, generateAssistantResponse } from '../../hooks/useAssistant';
+import { useAssistant } from '../../hooks/useAssistant';
+import { streamAssistantReply, probeAssistantMode, type AssistantMode } from '../../assistant/provider';
 import type { SupportedLocale } from '../../locales';
 import './Assistant.css';
 
@@ -68,6 +83,11 @@ export function Assistant() {
   const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [isRecognitionSupported, setIsRecognitionSupported] = useState(false);
   const finalTranscriptRef = useRef('');
+  const [assistantMode, setAssistantMode] = useState<AssistantMode>('offline');
+  const [streamingText, setStreamingText] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const lastUserMessageRef = useRef<string>('');
 
   // Initialize speech recognition and synthesis.
   // Runs on locale change only — transcripts are tracked in a ref so the
@@ -157,6 +177,29 @@ export function Assistant() {
     }
   }, [isOpen]);
 
+  // Probe the live endpoint once so the mode badge is honest from the start.
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    probeAssistantMode().then((mode) => {
+      if (!cancelled) setAssistantMode(mode);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  // Abort any in-flight stream when the panel closes/unmounts.
+  useEffect(() => {
+    if (!isOpen) {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    }
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, [isOpen]);
+
   const getRecognitionLang = (locale: SupportedLocale): string => {
     const map: Record<SupportedLocale, string> = {
       en: 'en-US',
@@ -177,27 +220,58 @@ export function Assistant() {
     return map[locale] || 'en-US';
   };
 
+  const runStream = useCallback(
+    (text: string, history: typeof messages, opts: { speak?: boolean } = {}) => {
+      lastUserMessageRef.current = text;
+      setStreamingText('');
+      setIsProcessing(true);
+      const controller = streamAssistantReply(
+        { message: text, locale, history },
+        {
+          onMode: (mode) => setAssistantMode(mode),
+          onToken: (token) => setStreamingText((prev) => prev + token),
+          onDone: (fullText) => {
+            abortRef.current = null;
+            setStreamingText('');
+            setIsProcessing(false);
+            if (fullText.trim()) {
+              addMessage({ role: 'assistant', content: fullText, language: locale });
+              if (opts.speak) speakResponseRef.current?.(fullText);
+            }
+          },
+          onError: () => {
+            abortRef.current = null;
+            setStreamingText('');
+            setIsProcessing(false);
+            addMessage({ role: 'assistant', content: t('assistant.error'), language: locale });
+          },
+        },
+      );
+      abortRef.current = controller;
+    },
+    [addMessage, locale, setIsProcessing, t],
+  );
+
   const handleSendMessage = useCallback(async () => {
     const text = inputValue.trim();
     if (!text || isProcessing) return;
-
     setInputValue('');
     addMessage({ role: 'user', content: text, language: locale });
-    setIsProcessing(true);
+    runStream(text, messages);
+  }, [inputValue, isProcessing, locale, messages, addMessage, runStream]);
 
-    try {
-      const response = await generateAssistantResponse(text, locale, messages);
-      addMessage({ role: 'assistant', content: response, language: locale });
-    } catch {
-      addMessage({
-        role: 'assistant',
-        content: t('assistant.error'),
-        language: locale,
-      });
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [inputValue, isProcessing, locale, messages, addMessage, setIsProcessing, t]);
+  const handleStopStream = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setStreamingText('');
+    setIsProcessing(false);
+  }, [setIsProcessing]);
+
+  const handleRetry = useCallback(() => {
+    const text = lastUserMessageRef.current;
+    if (!text || isProcessing) return;
+    runStream(text, messages);
+  }, [isProcessing, messages, runStream]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -208,21 +282,7 @@ export function Assistant() {
 
   const handleVoiceInput = async (transcript: string) => {
     addMessage({ role: 'user', content: transcript, language: locale });
-    setIsProcessing(true);
-
-    try {
-      const response = await generateAssistantResponse(transcript, locale, messages);
-      addMessage({ role: 'assistant', content: response, language: locale });
-      speakResponse(response);
-    } catch {
-      addMessage({
-        role: 'assistant',
-        content: t('assistant.error'),
-        language: locale,
-      });
-    } finally {
-      setIsProcessing(false);
-    }
+    runStream(transcript, messages, { speak: true });
   };
 
   const speakResponse = (text: string) => {
@@ -243,6 +303,11 @@ export function Assistant() {
 
     window.speechSynthesis.speak(utterance);
   };
+
+  const speakResponseRef = useRef(speakResponse);
+  useEffect(() => {
+    speakResponseRef.current = speakResponse;
+  }, [speakResponse]);
 
   const handleVoiceToggle = () => {
     if (!recognitionRef.current) {
@@ -287,9 +352,14 @@ export function Assistant() {
     });
   };
 
-  const handleCopyMessage = (content: string) => {
-    navigator.clipboard.writeText(content);
-    // Could show toast here
+  const handleCopyMessage = async (id: string, content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((current) => (current === id ? null : current)), 1800);
+    } catch {
+      // Clipboard unavailable — text remains selectable in the bubble.
+    }
   };
 
   const handleNavigate = (sectionId: string) => {
@@ -320,15 +390,18 @@ export function Assistant() {
         <header className="assistant__header">
           <div className="assistant__header-left">
             <div className="assistant__avatar" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="2" y="3" width="20" height="14" rx="2" />
-                <path d="M8 21h8" />
-                <path d="M12 17v4" />
-              </svg>
+              <Bot size={24} />
             </div>
             <div>
               <h2 id="assistant-title" className="assistant__title">{t('assistant.title')}</h2>
               <p className="assistant__subtitle">{t('assistant.subtitle')}</p>
+              <span
+                className={`assistant__mode-badge assistant__mode-badge--${assistantMode}`}
+                role="status"
+              >
+                <span className="assistant__mode-dot" aria-hidden="true" />
+                {assistantMode === 'live' ? t('assistant.modeLive') : t('assistant.modeOffline')}
+              </span>
             </div>
           </div>
           <div className="assistant__header-right">
@@ -338,18 +411,14 @@ export function Assistant() {
               aria-label={t('assistant.clear')}
               disabled={messages.length <= 1}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
+              <Trash2 size={18} aria-hidden="true" />
             </button>
             <button
               className="assistant__icon-btn"
               onClick={toggle}
-              aria-label="Close assistant"
+              aria-label={t('common.close')}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
         </header>
@@ -371,23 +440,43 @@ export function Assistant() {
                     {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </time>
                   {message.role === 'assistant' && (
-                    <button
-                      className="assistant__copy-btn"
-                      onClick={() => handleCopyMessage(message.content)}
-                      aria-label={t('assistant.copy')}
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="9" y="9" width="13" height="13" rx="2" />
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                      </svg>
-                    </button>
+                    <>
+                      <button
+                        className="assistant__copy-btn"
+                        onClick={() => handleCopyMessage(message.id, message.content)}
+                        aria-label={t('assistant.copy')}
+                      >
+                        {copiedId === message.id ? (
+                          <Check size={14} aria-hidden="true" />
+                        ) : (
+                          <Copy size={14} aria-hidden="true" />
+                        )}
+                      </button>
+                      <button
+                        className="assistant__copy-btn"
+                        onClick={() => speakResponseRef.current?.(message.content)}
+                        aria-label={t('assistant.speak')}
+                        disabled={!selectedVoice}
+                      >
+                        <Volume2 size={14} aria-hidden="true" />
+                      </button>
+                      {message.id === messages[messages.length - 1]?.id && !isProcessing && (
+                        <button
+                          className="assistant__copy-btn"
+                          onClick={handleRetry}
+                          aria-label={t('assistant.retry')}
+                        >
+                          <RotateCcw size={14} aria-hidden="true" />
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
             </div>
           ))}
 
-          {isProcessing && (
+          {isProcessing && streamingText === '' && (
             <div className="assistant__message assistant__message--assistant assistant__message--typing">
               <div className="assistant__message-bubble">
                 <div className="assistant__typing-indicator" aria-label={t('assistant.thinking')}>
@@ -396,6 +485,35 @@ export function Assistant() {
                   <span></span>
                 </div>
               </div>
+            </div>
+          )}
+
+          {streamingText !== '' && (
+            <div className="assistant__message assistant__message--assistant">
+              <div className="assistant__message-bubble">
+                <div className="assistant__message-content" dir={locale.startsWith('ar') ? 'rtl' : 'ltr'}>
+                  <div className="assistant__markdown">{renderAssistantText(streamingText)}</div>
+                </div>
+                <span className="assistant__stream-caret" aria-hidden="true" />
+              </div>
+            </div>
+          )}
+
+          {messages.length <= 1 && !isProcessing && (
+            <div className="assistant__suggestions">
+              {(t('assistant.suggestions') as unknown as string[]).map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  className="assistant__suggestion-chip"
+                  onClick={() => {
+                    addMessage({ role: 'user', content: suggestion, language: locale });
+                    runStream(suggestion, messages);
+                  }}
+                >
+                  {suggestion}
+                </button>
+              ))}
             </div>
           )}
 
@@ -413,20 +531,13 @@ export function Assistant() {
             )}
             {voiceState.isProcessing && (
               <span className="assistant__voice-indicator assistant__voice-indicator--processing">
-                <svg className="assistant__voice-spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
-                  <path d="M12 2a10 10 0 0 1 10 10" strokeLinecap="round" />
-                </svg>
+                <Volume2 size={16} className="assistant__voice-spinner" aria-hidden="true" />
                 {t('assistant.voice.processing')}
               </span>
             )}
             {voiceState.isSpeaking && (
               <span className="assistant__voice-indicator assistant__voice-indicator--speaking">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                </svg>
+                <Volume2 size={16} aria-hidden="true" />
                 {t('assistant.voice.speaking')}
               </span>
             )}
@@ -439,11 +550,9 @@ export function Assistant() {
             <button
               className="assistant__voice-stop"
               onClick={handleStopVoice}
-              aria-label="Stop voice interaction"
+              aria-label={t('assistant.voice.stop')}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="6" y="6" width="12" height="12" rx="2" />
-              </svg>
+              <Square size={18} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -476,11 +585,7 @@ export function Assistant() {
               aria-label={voiceState.isRecording ? t('assistant.voice.stop') : voiceState.isSpeaking ? t('assistant.voice.stop') : t('assistant.voice.start')}
               aria-pressed={voiceState.isRecording || voiceState.isSpeaking}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                <line x1="12" y1="19" x2="12" y2="22" />
-              </svg>
+              <Mic size={20} aria-hidden="true" />
             </button>
 
             <textarea
@@ -501,23 +606,27 @@ export function Assistant() {
               aria-expanded={showNavigation}
               aria-label={t('assistant.navigation.title')}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
+              <Home size={18} aria-hidden="true" />
             </button>
 
-            <button
-              className="assistant__send-btn"
-              onClick={handleSendMessage}
-              disabled={!inputValue.trim() || isProcessing}
-              aria-label={t('assistant.send')}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 22 2" />
-              </svg>
-            </button>
+            {isProcessing ? (
+              <button
+                className="assistant__send-btn assistant__send-btn--stop"
+                onClick={handleStopStream}
+                aria-label={t('assistant.stop')}
+              >
+                <CircleStop size={20} aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                className="assistant__send-btn"
+                onClick={handleSendMessage}
+                disabled={!inputValue.trim()}
+                aria-label={t('assistant.send')}
+              >
+                <SendHorizonal size={20} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
       </div>
