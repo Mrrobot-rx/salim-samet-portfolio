@@ -1,0 +1,3 @@
+# SPA fallback: single-page app — serve index.html for client routes.
+# /api/* Pages Functions are matched before redirects and stay intact.
+/*    /index.html   200

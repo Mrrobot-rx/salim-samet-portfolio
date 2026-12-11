@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Single-page application: destination hashes are the shareable URLs.
-       Replace the host below with the production domain at publish time. -->
+       PLACEHOLDER host: replace salim-samet.pages.dev with the real
+       deployed URL (from the first Cloudflare Pages deploy) before
+       submitting to search engines. See docs/DEPLOYMENT.md. -->
   <url>
     <loc>https://salim-samet.pages.dev/</loc>
     <changefreq>monthly</changefreq>
