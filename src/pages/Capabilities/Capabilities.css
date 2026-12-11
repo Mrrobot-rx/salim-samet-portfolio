@@ -52,6 +52,21 @@
   margin: 0;
 }
 
+.capabilities__category-outcome {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  margin: 0 0 var(--space-4);
+}
+
+.capabilities__outcome-label {
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* Skills List */
 .capabilities__skills {
   display: flex;

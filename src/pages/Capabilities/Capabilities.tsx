@@ -46,6 +46,10 @@ export function Capabilities() {
                   </span>
                   <h3 className="capabilities__category-title">{t(category.label)}</h3>
                 </header>
+                <p className="capabilities__category-outcome">
+                  <span className="capabilities__outcome-label">{t('capabilities.outcomeLabel')}: </span>
+                  {t(`capabilities.outcomes.${category.key}`)}
+                </p>
                 <div className="capabilities__skills">
                   {skills.map((skill) => (
                     <div key={skill.id} className="capabilities__skill">
@@ -96,8 +100,8 @@ function getCategoryColor(category: string): string {
   const colors: Record<string, string> = {
     technical: '#48E0C9',
     creative: '#D0F06A',
-    productivity: '#FF713F',
-    ai: '#AA3BFF',
+    productivity: '#A6B2B4',
+    ai: '#48E0C9',
     os: '#48E0C9',
   };
   return colors[category] || '#48E0C9';

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 
-Sitemap: /sitemap.xml
+# NOTE: replace the host with the real deployed Cloudflare Pages URL
+# after the first production deploy (see docs/DEPLOYMENT.md).
+Sitemap: https://salim-samet.pages.dev/sitemap.xml

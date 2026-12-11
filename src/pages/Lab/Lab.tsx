@@ -3,15 +3,39 @@
  * Detailed case studies for each project
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '../../hooks';
 import { profileData } from '../../data/profile';
 import { CreativeLab } from './CreativeLab';
 import './Lab.css';
 
+const CATEGORY_KEYS: Record<string, string> = {
+  'ai-platform': 'lab.categories.aiPlatform',
+  nutrition: 'lab.categories.nutrition',
+  'it-support': 'lab.categories.itSupport',
+  creative: 'lab.categories.creative',
+};
+
 export function Lab() {
   const { t } = useLanguage();
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
+
+  // Deep-linkable case studies: #case=<project-id> opens + scrolls to it.
+  useEffect(() => {
+    const readHash = () => {
+      const hash = window.location.hash;
+      const match = hash.match(/case=([\w-]+)/);
+      if (match && profileData.projects.some((p) => p.id === match[1])) {
+        setSelectedProject(match[1]);
+        requestAnimationFrame(() => {
+          document.getElementById(`project-card-${match[1]}`)?.scrollIntoView({ block: 'start' });
+        });
+      }
+    };
+    readHash();
+    window.addEventListener('hashchange', readHash);
+    return () => window.removeEventListener('hashchange', readHash);
+  }, []);
 
   const handleProjectClick = (projectId: string) => {
     setSelectedProject(selectedProject === projectId ? null : projectId);
@@ -31,13 +55,14 @@ export function Lab() {
           {profileData.projects.map((project) => (
             <article
               key={project.id}
+              id={`project-card-${project.id}`}
               className={`lab__project card ${selectedProject === project.id ? 'lab__project--expanded' : ''}`}
               onClick={() => handleProjectClick(project.id)}
             >
               {/* Project Header */}
               <header className="lab__project-header">
                 <div className="lab__project-meta">
-                  <span className="lab__project-category">{getCategoryLabel(project.category)}</span>
+                  <span className="lab__project-category">{t(CATEGORY_KEYS[project.category] ?? project.category)}</span>
                   <span className={`lab__project-status lab__project-status--${project.status}`}>
                     {t(`common.status.${project.status === 'in-progress' ? 'inProgress' : project.status}`)}
                   </span>
@@ -80,6 +105,11 @@ export function Lab() {
                     </div>
 
                     <div className="lab__expanded-section">
+                      <h4 className="lab__expanded-title">{t('lab.contribution')}</h4>
+                      <p className="lab__expanded-text">{project.description}</p>
+                    </div>
+
+                    <div className="lab__expanded-section">
                       <h4 className="lab__expanded-title">{t('lab.features')}</h4>
                       <ul className="lab__expanded-list">
                         {project.features.map((feature, i) => (
@@ -108,7 +138,7 @@ export function Lab() {
                       <p className="lab__expanded-text lab__honest-text">{project.honestStatus}</p>
                     </div>
 
-                    {/* Case-study routes arrive in P3; the expandable card above is the full detail view for now. */}
+                    {/* Deep-linkable via #case=<id>; the expandable card is the full detail view. */}
                   </div>
                 )}
               </div>
@@ -120,16 +150,6 @@ export function Lab() {
       </div>
     </section>
   );
-}
-
-function getCategoryLabel(category: string): string {
-  const labels: Record<string, string> = {
-    'ai-platform': 'AI Platform',
-    'nutrition': 'Nutrition & Health',
-    'it-support': 'IT Services',
-    'creative': 'Digital Creative',
-  };
-  return labels[category] || category;
 }
 
 export default Lab;

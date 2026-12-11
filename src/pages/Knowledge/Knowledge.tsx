@@ -7,7 +7,7 @@ import { profileData } from '../../data/profile';
 import './Knowledge.css';
 
 export function Knowledge() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
 
   return (
     <section id="knowledge" className="knowledge section destination-shell" aria-labelledby="knowledge-title">
@@ -36,7 +36,7 @@ export function Knowledge() {
                 <h4 className="knowledge__certificate-name">{cert.name}</h4>
                 <p className="knowledge__certificate-issuer">{t('knowledge.issuedBy')} {cert.issuer}</p>
                 <time className="knowledge__certificate-date" dateTime={cert.date}>
-                  {t('knowledge.date')}: {new Date(cert.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  {t('knowledge.date')}: {new Date(cert.date).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
                 </time>
                 {cert.credentialId && (
                   <p className="knowledge__certificate-id">

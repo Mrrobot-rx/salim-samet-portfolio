@@ -8,7 +8,10 @@ import { profileData } from '../../data/profile';
 import './Journey.css';
 
 export function Journey() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+
+  const fmtMonth = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
 
   const professionalExp = profileData.experience.filter((e) => e.type === 'professional');
   const practicalExp = profileData.experience.filter((e) => e.type === 'practical');
@@ -36,9 +39,9 @@ export function Journey() {
                   <div className="journey__timeline-header">
                     <div className="journey__timeline-meta">
                       <time className="journey__timeline-date" dateTime={`${exp.startDate}/${exp.endDate}`}>
-                        {new Date(exp.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        {fmtMonth(exp.startDate)}
                         {' — '}
-                        {exp.endDate === 'present' ? t('sections.present') : new Date(exp.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        {exp.endDate === 'present' ? t('sections.present') : fmtMonth(exp.endDate)}
                       </time>
                       <span className="journey__timeline-location">{exp.location}</span>
                     </div>
@@ -71,9 +74,9 @@ export function Journey() {
                   <div className="journey__timeline-header">
                     <div className="journey__timeline-meta">
                       <time className="journey__timeline-date" dateTime={`${exp.startDate}/${exp.endDate}`}>
-                        {new Date(exp.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        {fmtMonth(exp.startDate)}
                         {' — '}
-                        {exp.endDate === 'present' ? t('sections.present') : new Date(exp.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        {exp.endDate === 'present' ? t('sections.present') : fmtMonth(exp.endDate)}
                       </time>
                       <span className="journey__timeline-location">{exp.location}</span>
                     </div>

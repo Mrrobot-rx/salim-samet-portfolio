@@ -79,6 +79,8 @@ export function Assistant() {
     messages,
     addMessage,
     clearMessages,
+    historyEnabled,
+    setHistoryEnabled,
     voiceState,
     setVoiceState,
     isProcessing,
@@ -617,6 +619,16 @@ export function Assistant() {
                 {locale.toUpperCase()}
               </span>
             </div>
+          </div>
+          <div className="assistant__privacy">
+            <label className="assistant__privacy-toggle">
+              <input
+                type="checkbox"
+                checked={historyEnabled}
+                onChange={(e) => setHistoryEnabled(e.target.checked)}
+              />
+              <span>{historyEnabled ? t('assistant.contextual.privacyNote') : t('assistant.contextual.privacyOff')}</span>
+            </label>
           </div>
           <div className="assistant__header-right">
             <button

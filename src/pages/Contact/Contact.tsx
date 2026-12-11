@@ -159,11 +159,11 @@ export function Contact() {
                   aria-invalid={fieldErrors.subject ? true : undefined}
                 >
                   <option value="">{t('contact.form.subject')}</option>
-                  <option value="collaboration">Collaboration Opportunity</option>
-                  <option value="freelance">Freelance Project</option>
-                  <option value="employment">Employment Inquiry</option>
-                  <option value="speaking">Speaking Engagement</option>
-                  <option value="other">Other</option>
+                  <option value="collaboration">{t('contact.form.subjects.collaboration')}</option>
+                  <option value="freelance">{t('contact.form.subjects.freelance')}</option>
+                  <option value="employment">{t('contact.form.subjects.employment')}</option>
+                  <option value="speaking">{t('contact.form.subjects.speaking')}</option>
+                  <option value="other">{t('contact.form.subjects.other')}</option>
                 </select>
                 {fieldErrors.subject && (
                   <p id="subject-error" className="contact__field-error" role="alert">{fieldErrors.subject}</p>
