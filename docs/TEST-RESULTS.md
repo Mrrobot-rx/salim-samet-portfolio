@@ -1,6 +1,58 @@
-# Test Results — P0 + P1
+# Test Results — P0 + P1 + P2.5
 
 Updated during P0/P1 execution. Only actually-run checks are recorded here.
+
+## P2.5 changes (Phase 2.5 / Visual Experience Upgrade, branch `feat/digital-world-p3`)
+
+P3 work (live-AI adapter, Gemini function, Creative Lab, SEO assets) was
+first preserved as checkpoint `33d7199`; P2.5 is frontend-only on top of it.
+No new dependencies (Three/R3F/Lucide/CSS only), no deployment.
+
+- **Design system** (`src/styles/globals.css`): `#05090D/#02050A/#062A2B`,
+  `#00D9C5`, `#C7FF4A`, `#FF713F`, `#EAF4F2`, `#8A999A`; Space Grotesk/Sora +
+  JetBrains Mono (Google Fonts import); `.holo-panel`, `.holo-chip`,
+  `.destination-shell` accent variants (primary/accent/warning).
+- **Cinematic intro**: skip button, holo terminal panel, welcome block
+  (“WELCOME TO SALIM SAMET'S DIGITAL WORLD” / “YOUR EXPLORATION BEGINS HERE”),
+  floating station/planet SVG scene; existing replay/deep-link/reduced-motion
+  behaviour preserved.
+- **Station**: procedural 1024×512 canvas planet texture (ocean, continents,
+  polar caps, clouds, city lights) + terminator shell + moon; per-destination
+  ornaments (waveform, timeline slabs, server racks, flask, frames, archive
+  tower, wireframe globe, dish); enriched hub (consoles + orange comms
+  terminal); deck dust + spoke guide beacons.
+- **Robot**: animation triggers (greeting/celebrating/inspecting) via
+  `robotAnimation` in `gameStore.ts`; sprint boost, return-to-hub queue,
+  camera-yaw-relative heading; listens to `robotAnimation.listening` set by
+  the Assistant voice toggle.
+- **HUD**: discovery toast (RTL keyframes fixed), nearest-destination
+  distance readout, mission journal with progress bar, return-to-hub button,
+  mobile camera-yaw range slider (pointer/ARIA fixed), holo prompt/map.
+- **DOM destinations**: `destination-shell` accents + holo panels on
+  Mindset/Journey/Connections/Knowledge/Lab/Contact/Capabilities; hardcoded
+  English replaced with localized `sections.*` keys in en/fr/ar/ar-DZ
+  (quick facts, language stats/descriptions, completed/incomplete, present,
+  honest status, get-in-touch, all-skills); Capabilities emoji icons replaced
+  with Lucide components.
+- **Mr Robot**: holographic panel gradient + corner accent, current-locale
+  chip, contextual greeting on first open (hash → `assistant.contextual.*`),
+  voice-recording syncs `robotAnimation.listening`, streaming triggers
+  inspecting animation. Provider adapter/streaming/stop/retry/copy/speech and
+  honest live/offline badge preserved.
+
+### P2.5 checks (actually run, this session)
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript compile | `npx tsc -b` | **PASS** — exit 0, zero errors |
+| Production build | `npm run build` | **PASS** — 2283 modules; `index.js` 359.27 kB (gzip 108.68 kB); lazy `DigitalWorld.js` 941.20 kB (gzip 249.04 kB), `Assistant.js` 30.43 kB (gzip 10.34 kB). Expected >500 kB warning on the lazy Three chunk only |
+| Lint | `npm run lint` (oxlint, 116 rules, 45 files) | **PASS with warnings** — 11 warnings, 0 errors (10 pre-existing baseline + 1 pre-existing `speakResponse` exhaustive-deps hint in Assistant; none introduced by P2.5 logic) |
+
+**Not verified (needs a human on the Galaxy A24):** visual check at
+360/390/430/768/1024/1366/1920, Arabic RTL HUD/toast appearance, joystick +
+camera-slider feel, planet texture/ornament rendering, frame rate per quality
+mode, intro skip/replay on device, voice listening animation in the 3D world
+(needs the world open while Mr Robot records). No FPS figures claimed.
 
 ## P1 changes (approved 2026-12-11)
 

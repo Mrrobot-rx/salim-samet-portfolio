@@ -53,7 +53,7 @@ export function Mindset() {
   ];
 
   return (
-    <section id="mindset" className="mindset section" aria-labelledby="mindset-title">
+    <section id="mindset" className="mindset section destination-shell destination-shell--accent" aria-labelledby="mindset-title">
       <div className="container">
         {/* Section Header */}
         <header className="section-header">
@@ -63,13 +63,13 @@ export function Mindset() {
 
         <div className="mindset__grid">
           {/* Philosophy */}
-          <article className="mindset__philosophy card">
+          <article className="mindset__philosophy card holo-panel">
             <h3 className="mindset__philosophy-title">{t('about.philosophy')}</h3>
             <p className="mindset__philosophy-text">{t('about.approach')}</p>
           </article>
 
           {/* Values */}
-          <article className="mindset__values card">
+          <article className="mindset__values card holo-panel">
             <h3 className="mindset__values-title">{t('about.values')}</h3>
             <div className="mindset__values-grid">
               {values.map((value) => (
@@ -87,31 +87,31 @@ export function Mindset() {
 
         {/* Quick Facts */}
         <div className="mindset__facts">
-          <h3 className="mindset__facts-title">Quick Facts</h3>
+          <h3 className="mindset__facts-title">{t('sections.quickFacts')}</h3>
           <div className="mindset__facts-grid">
             <div className="mindset__fact">
               <span className="mindset__fact-value">{profileData.location}</span>
-              <span className="mindset__fact-label">Based In</span>
+              <span className="mindset__fact-label">{t('sections.basedIn')}</span>
             </div>
             <div className="mindset__fact">
               <span className="mindset__fact-value">{profileData.languages.length}</span>
-              <span className="mindset__fact-label">Languages</span>
+              <span className="mindset__fact-label">{t('sections.languages')}</span>
             </div>
             <div className="mindset__fact">
               <span className="mindset__fact-value">{profileData.skills.length}</span>
-              <span className="mindset__fact-label">Skills Tracked</span>
+              <span className="mindset__fact-label">{t('sections.skillsTracked')}</span>
             </div>
             <div className="mindset__fact">
               <span className="mindset__fact-value">{profileData.projects.length}</span>
-              <span className="mindset__fact-label">Projects</span>
+              <span className="mindset__fact-label">{t('sections.projects')}</span>
             </div>
             <div className="mindset__fact">
               <span className="mindset__fact-value">{profileData.certificates.length}</span>
-              <span className="mindset__fact-label">Certificates</span>
+              <span className="mindset__fact-label">{t('sections.certificates')}</span>
             </div>
             <div className="mindset__fact">
               <span className="mindset__fact-value">7+</span>
-              <span className="mindset__fact-label">Years Experience</span>
+              <span className="mindset__fact-label">{t('sections.yearsExperience')}</span>
             </div>
           </div>
         </div>

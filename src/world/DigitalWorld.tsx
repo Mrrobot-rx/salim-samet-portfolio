@@ -18,11 +18,15 @@ import {
   Keyboard,
   MousePointer2,
   Check,
+  Crosshair,
+  ScrollText,
+  Sparkles,
+  Video,
 } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage';
 import { getTranslations } from '../locales';
 import { DESTINATIONS, HUB_DESTINATION_ID, INTERACTION_RADIUS } from './destinations';
-import { robotPosition, useWorldStore, worldInput, type WorldQuality } from './gameStore';
+import { robotPosition, triggerRobotAnimation, useWorldStore, worldInput, type WorldQuality } from './gameStore';
 import { RobotExplorer } from './RobotExplorer';
 import './DigitalWorld.css';
 
@@ -65,11 +69,15 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
   const nearId = useWorldStore((s) => s.nearDestinationId);
   const interactionTargetId = useWorldStore((s) => s.interactionTargetId);
   const visited = useWorldStore((s) => s.visited);
+  const nearestDistance = useWorldStore((s) => s.nearestDistance);
+  const lastDiscovery = useWorldStore((s) => s.lastDiscovery);
   const setNearest = useWorldStore((s) => s.setNearestDestinationId);
   const setNear = useWorldStore((s) => s.setNearDestinationId);
   const setInteractionTarget = useWorldStore((s) => s.setInteractionTargetId);
   const markVisited = useWorldStore((s) => s.markVisited);
   const setControlsVisible = useWorldStore((s) => s.setControlsVisible);
+  const setNearestDistance = useWorldStore((s) => s.setNearestDistance);
+  const setLastDiscovery = useWorldStore((s) => s.setLastDiscovery);
 
   const [webglFailed, setWebglFailed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -81,8 +89,12 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
     }
   });
   const [mapOpen, setMapOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
   const joystickRef = useRef<HTMLDivElement | null>(null);
+  const canvasWrapRef = useRef<HTMLDivElement | null>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0, active: false });
+  const camDrag = useRef<{ pointerId: number; lastX: number; lastY: number } | null>(null);
 
   const labels = useMemo(() => {
     const world = getTranslations(locale).world;
@@ -100,17 +112,61 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
   }, [locale]);
 
   const goToDestination = useCallback(
-    (id: string) => {
+    (id: string, opts?: { stay?: boolean }) => {
       const dest = DESTINATIONS.find((d) => d.id === id);
       if (!dest) return;
-      if (dest.href) window.location.hash = dest.href;
+      const isNewDiscovery = !useWorldStore.getState().visited.includes(id);
       markVisited(dest.id);
+      triggerRobotAnimation('celebrating', 1.8);
+      if (isNewDiscovery) {
+        setLastDiscovery({ id, label: labels[id] ?? id, at: Date.now() });
+      }
+      if (opts?.stay) {
+        setInteractionTarget(null);
+        return;
+      }
+      if (dest.href) window.location.hash = dest.href;
       setInteractionTarget(null);
       setMapOpen(false);
       onExit();
     },
-    [markVisited, onExit, setInteractionTarget],
+    [labels, markVisited, onExit, setInteractionTarget, setLastDiscovery],
   );
+
+  // Discovery toast lifecycle.
+  useEffect(() => {
+    if (!lastDiscovery) return;
+    setToastVisible(true);
+    const hide = window.setTimeout(() => setToastVisible(false), 3400);
+    const clear = window.setTimeout(() => setLastDiscovery(null), 4200);
+    return () => {
+      window.clearTimeout(hide);
+      window.clearTimeout(clear);
+    };
+  }, [lastDiscovery, setLastDiscovery]);
+
+  // Pointer camera drag (desktop mouse / touch on canvas): adjusts yaw so
+  // WASD turns relative to the view instead of a fixed axis.
+  const onCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    camDrag.current = { pointerId: e.pointerId, lastX: e.clientX, lastY: e.clientY };
+    worldInput.cameraDragActive = true;
+    (e.currentTarget as HTMLDivElement).setPointerCapture?.(e.pointerId);
+  };
+  const onCanvasPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = camDrag.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.lastX;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
+    worldInput.cameraYaw += dx * 0.005;
+  };
+  const onCanvasPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (camDrag.current?.pointerId === e.pointerId) {
+      camDrag.current = null;
+      worldInput.cameraDragActive = false;
+    }
+  };
 
   // Keyboard controls.
   useEffect(() => {
@@ -204,10 +260,14 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
       }
       setNearest(nearest);
       setNear(near);
+      setNearestDistance(nearestId === HUB_DESTINATION_ID ? Math.hypot(robotPosition.x, robotPosition.z) : nearestDist);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [setNearest, setNear]);
+    // nearestId read for hub-vs-destination distance; effect intentionally
+    // re-runs only on setter identity changes (stable zustand actions).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setNearest, setNear, setNearestDistance]);
 
   // Interaction target (3D click) → open destination content.
   const handledInteractionRef = useRef<string | null>(null);
@@ -289,7 +349,14 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="digital-world" role="application" aria-label={t('world.title')}>
-      <div className="digital-world__canvas">
+      <div
+        ref={canvasWrapRef}
+        className="digital-world__canvas"
+        onPointerDown={onCanvasPointerDown}
+        onPointerMove={onCanvasPointerMove}
+        onPointerUp={onCanvasPointerEnd}
+        onPointerCancel={onCanvasPointerEnd}
+      >
         <Suspense
           fallback={
             <div className="digital-world__loading">
@@ -312,13 +379,35 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
         </Suspense>
       </div>
 
+      {/* Discovery toast */}
+      {lastDiscovery && toastVisible && (
+        <div className="digital-world__toast holo-panel" role="status" aria-live="polite">
+          <Sparkles size={18} className="digital-world__toast-icon" aria-hidden="true" />
+          <div>
+            <p className="digital-world__toast-title">
+              {t('world.discoveryFound')}: {lastDiscovery.label}
+            </p>
+            <p className="digital-world__toast-sub">
+              {visited.length >= 8 ? t('world.allDiscovered') : `${visited.length}/8 ${t('world.missionProgress')}`}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* HUD */}
       <div className="digital-world__hud">
         <div className="digital-world__hud-top">
-          <div className="digital-world__location">
+          <div className="digital-world__location holo-panel">
             <span className="digital-world__location-label">{nearestLabel}</span>
-            <span className="digital-world__discovered">
-              {visited.length}/8 {t('world.discovered')}
+            <span className="digital-world__location-meta">
+              {nearestId !== HUB_DESTINATION_ID && (
+                <span className="digital-world__distance">
+                  {nearestDistance} {t('world.distanceLabel')}
+                </span>
+              )}
+              <span className="digital-world__discovered">
+                {visited.length}/8 {t('world.discovered')}
+              </span>
             </span>
           </div>
 
@@ -341,6 +430,24 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
             <button
               type="button"
               className="btn btn-secondary btn-sm"
+              onClick={() => {
+                worldInput.returnToHubQueued = true;
+              }}
+              aria-label={t('world.returnHub')}
+            >
+              <Crosshair size={15} aria-hidden="true" /> {t('world.returnHub')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setJournalOpen((v) => !v)}
+              aria-expanded={journalOpen}
+            >
+              <ScrollText size={15} aria-hidden="true" /> {t('world.missionTitle')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
               onClick={() => setMapOpen((v) => !v)}
               aria-expanded={mapOpen}
             >
@@ -358,8 +465,29 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
           </p>
         )}
 
+        {/* Mission journal */}
+        {journalOpen && (
+          <div className="digital-world__mission holo-panel" role="region" aria-label={t('world.missionTitle')}>
+            <p className="digital-world__mission-head">
+              {t('world.missionTitle')} — {visited.length}/8 {t('world.missionProgress')}
+            </p>
+            <div className="digital-world__mission-bar" role="progressbar" aria-valuenow={visited.length} aria-valuemin={0} aria-valuemax={8}>
+              <span style={{ width: `${(visited.length / 8) * 100}%` }} />
+            </div>
+            <ul className="digital-world__mission-list">
+              {DESTINATIONS.map((dest) => (
+                <li key={dest.id} className={visited.includes(dest.id) ? 'is-done' : ''}>
+                  <span className="digital-world__map-number">{dest.number}</span>
+                  <span>{labels[dest.id] ?? dest.id}</span>
+                  {visited.includes(dest.id) && <Check size={14} aria-hidden="true" />}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {nearLabel && (
-          <div className="digital-world__prompt" role="status">
+          <div className="digital-world__prompt holo-panel" role="status">
             <span>{nearLabel}</span>
             <button type="button" className="btn btn-primary btn-sm" onClick={interact}>
               <MousePointerClick size={15} aria-hidden="true" /> {t('world.interactAction')}
@@ -400,6 +528,21 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
           </span>
         </div>
 
+        {/* Mobile camera yaw slider — drag to look around without covering the scene */}
+        <div className="digital-world__camera-slider">
+          <Video size={16} aria-hidden="true" />
+          <input
+            type="range"
+            min={-180}
+            max={180}
+            defaultValue={0}
+            aria-label={t('world.joystickLabel')}
+            onChange={(e) => {
+              worldInput.cameraYaw = (Number(e.target.value) * Math.PI) / 180;
+            }}
+          />
+        </div>
+
         <button
           type="button"
           className="digital-world__interact-btn"
@@ -414,7 +557,7 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
       {/* World map overlay */}
       {mapOpen && (
         <div className="digital-world__map" role="dialog" aria-modal="true" aria-label={t('world.title')}>
-          <div className="digital-world__map-panel">
+          <div className="digital-world__map-panel holo-panel">
             <div className="digital-world__map-head">
               <h3>{t('world.title')}</h3>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMapOpen(false)}>
@@ -424,6 +567,7 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
             <ul className="digital-world__map-list">
               {DESTINATIONS.map((dest) => {
                 const done = visited.includes(dest.id);
+                const dist = Math.round(Math.hypot(robotPosition.x - dest.position[0], robotPosition.z - dest.position[2]));
                 return (
                   <li key={dest.id}>
                     <button
@@ -432,7 +576,10 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
                       onClick={() => goToDestination(dest.id)}
                     >
                       <span className="digital-world__map-number">{dest.number}</span>
-                      <span>{labels[dest.id] ?? dest.id}</span>
+                      <span className="digital-world__map-item-label">{labels[dest.id] ?? dest.id}</span>
+                      <span className="digital-world__map-dist">
+                        {dist} {t('world.distanceLabel')}
+                      </span>
                       {done && <Check size={16} aria-hidden="true" />}
                     </button>
                   </li>

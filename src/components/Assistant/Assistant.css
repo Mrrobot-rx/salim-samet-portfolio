@@ -473,6 +473,23 @@
   border-color: var(--color-warning);
 }
 
+.assistant__locale-chip {
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+}
+
+/* Holographic panel accent (Phase 2.5 design system) */
+.assistant__panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 217, 197, 0.10), transparent 22%),
+    radial-gradient(120% 60% at 50% 0%, rgba(199, 255, 74, 0.05), transparent 55%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .assistant__stream-caret {
     animation: none;

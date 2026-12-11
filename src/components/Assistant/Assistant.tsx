@@ -22,6 +22,7 @@ import { useLanguage } from '../../hooks';
 import { useAssistant } from '../../hooks/useAssistant';
 import { streamAssistantReply, probeAssistantMode, type AssistantMode } from '../../assistant/provider';
 import type { SupportedLocale } from '../../locales';
+import { robotAnimation, triggerRobotAnimation } from '../../world/gameStore';
 import './Assistant.css';
 
 interface SpeechRecognitionResultItem {
@@ -176,6 +177,47 @@ export function Assistant() {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
+
+  // Contextual greeting: last-seen destination/section decides the opener.
+  const greetingShownRef = useRef(false);
+  useEffect(() => {
+    if (!isOpen || greetingShownRef.current || messages.length > 1) return;
+    greetingShownRef.current = true;
+    triggerRobotAnimation('greeting', 1.6);
+    let key = 'assistant.contextual.hub';
+    try {
+      const hash = window.location.hash.replace('#', '');
+      const byHash: Record<string, string> = {
+        signal: 'assistant.contextual.signal',
+        mindset: 'assistant.contextual.origin',
+        journey: 'assistant.contextual.origin',
+        capabilities: 'assistant.contextual.systems',
+        lab: 'assistant.contextual.creative',
+        knowledge: 'assistant.contextual.knowledge',
+        connections: 'assistant.contextual.connections',
+        'next-signal': 'assistant.contextual.contact',
+      };
+      if (byHash[hash]) key = byHash[hash];
+    } catch {
+      // Hash unavailable — hub greeting is the safe default.
+    }
+    if (messages[0]?.content === t(key)) return;
+    addMessage({ role: 'assistant', content: t(key), language: locale });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  // Sync voice state to the 3D robot (listening animation) and trigger a
+  // thinking gesture while a reply streams.
+  useEffect(() => {
+    robotAnimation.listening = voiceState.isRecording;
+    return () => {
+      robotAnimation.listening = false;
+    };
+  }, [voiceState.isRecording]);
+
+  useEffect(() => {
+    if (isProcessing) triggerRobotAnimation('inspecting', 1.4);
+  }, [isProcessing]);
 
   // Probe the live endpoint once so the mode badge is honest from the start.
   useEffect(() => {
@@ -385,7 +427,7 @@ export function Assistant() {
 
   return (
     <div className="assistant__overlay" onClick={close} role="dialog" aria-modal="true" aria-labelledby="assistant-title">
-      <div className="assistant__panel" onClick={(e) => e.stopPropagation()}>
+      <div className="assistant__panel holo-panel" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <header className="assistant__header">
           <div className="assistant__header-left">
@@ -401,6 +443,9 @@ export function Assistant() {
               >
                 <span className="assistant__mode-dot" aria-hidden="true" />
                 {assistantMode === 'live' ? t('assistant.modeLive') : t('assistant.modeOffline')}
+              </span>
+              <span className="assistant__locale-chip holo-chip" aria-label={locale}>
+                {locale.toUpperCase()}
               </span>
             </div>
           </div>

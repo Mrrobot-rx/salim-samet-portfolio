@@ -19,6 +19,12 @@ export interface WorldInput {
   joystickX: number;
   joystickY: number;
   interactQueued: boolean;
+  /** True while the user drags the camera (mouse); robot turns with it. */
+  cameraDragActive: boolean;
+  /** Accumulated camera yaw (radians) from drag; 0 faces the hub by default. */
+  cameraYaw: number;
+  /** Set by HUD "return to hub"; consumed (and cleared) by RobotExplorer. */
+  returnToHubQueued: boolean;
 }
 
 export const worldInput: WorldInput = {
@@ -29,7 +35,26 @@ export const worldInput: WorldInput = {
   joystickX: 0,
   joystickY: 0,
   interactQueued: false,
+  cameraDragActive: false,
+  cameraYaw: 0,
+  returnToHubQueued: false,
 };
+
+/** Extra robot animation triggers set by HUD / station events. */
+export type RobotAnimationState = 'idle' | 'walking' | 'interacting' | 'greeting' | 'inspecting' | 'celebrating' | 'listening';
+
+export const robotAnimation = {
+  state: 'idle' as RobotAnimationState,
+  /** Seconds remaining for one-shot states (greeting/celebrating/inspecting). */
+  timer: 0,
+  /** Set by the voice toggle in Assistant; true while recording. */
+  listening: false,
+};
+
+export function triggerRobotAnimation(state: Exclude<RobotAnimationState, 'idle' | 'walking' | 'listening'>, durationSeconds: number): void {
+  robotAnimation.state = state;
+  robotAnimation.timer = durationSeconds;
+}
 
 /** Robot position shared between the 3D loop and HUD helpers. */
 export const robotPosition = { x: 0, z: 9 };
@@ -69,11 +94,17 @@ interface WorldState {
   nearDestinationId: string | null;
   interactionTargetId: string | null;
   controlsVisible: boolean;
+  /** Distance (m) to the nearest destination, for the HUD readout. */
+  nearestDistance: number;
+  /** Last discovery toast payload (destination id + label), or null. */
+  lastDiscovery: { id: string; label: string; at: number } | null;
   setQuality: (quality: WorldQuality) => void;
   setNearestDestinationId: (id: string) => void;
   setNearDestinationId: (id: string | null) => void;
   setInteractionTargetId: (id: string | null) => void;
   setControlsVisible: (visible: boolean) => void;
+  setNearestDistance: (distance: number) => void;
+  setLastDiscovery: (discovery: { id: string; label: string; at: number } | null) => void;
   markVisited: (id: string) => void;
 }
 
@@ -84,6 +115,8 @@ export const useWorldStore = create<WorldState>()((set, get) => ({
   nearDestinationId: null,
   interactionTargetId: null,
   controlsVisible: false,
+  nearestDistance: 0,
+  lastDiscovery: null,
   setQuality: (quality) => {
     try {
       window.localStorage.setItem(QUALITY_KEY, quality);
@@ -104,6 +137,10 @@ export const useWorldStore = create<WorldState>()((set, get) => ({
   setControlsVisible: (visible) => {
     if (get().controlsVisible !== visible) set({ controlsVisible: visible });
   },
+  setNearestDistance: (distance) => {
+    if (Math.abs(get().nearestDistance - distance) > 0.4) set({ nearestDistance: Math.round(distance) });
+  },
+  setLastDiscovery: (discovery) => set({ lastDiscovery: discovery }),
   markVisited: (id) => {
     const visited = get().visited;
     if (visited.includes(id)) return;

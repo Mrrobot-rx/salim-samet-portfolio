@@ -86,7 +86,7 @@ export function Contact() {
   )}&body=${encodeURIComponent(buildMessageText())}`;
 
   return (
-    <section id="next-signal" className="contact section" aria-labelledby="contact-title">
+    <section id="next-signal" className="contact section destination-shell destination-shell--warning" aria-labelledby="contact-title">
       <div className="container">
         {/* Section Header */}
         <header className="section-header">
@@ -233,11 +233,9 @@ export function Contact() {
           </article>
 
           {/* Contact Info */}
-          <article className="contact__info card">
-            <h3 className="contact__info-title">Get In Touch</h3>
-            <p className="contact__info-desc">
-              I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.
-            </p>
+          <article className="contact__info card holo-panel">
+            <h3 className="contact__info-title">{t('sections.getInTouch')}</h3>
+            <p className="contact__info-desc">{t('sections.getInTouchDesc')}</p>
 
             <div className="contact__details">
               <a href={`mailto:${profileData.email}`} className="contact__detail">

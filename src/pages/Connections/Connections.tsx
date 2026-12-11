@@ -24,7 +24,7 @@ export function Connections() {
   );
 
   return (
-    <section id="connections" className="connections section" aria-labelledby="connections-title">
+    <section id="connections" className="connections section destination-shell destination-shell--accent" aria-labelledby="connections-title">
       <div className="container">
         {/* Section Header */}
         <header className="section-header">
@@ -70,7 +70,7 @@ export function Connections() {
               </div>
 
               <p className="connections__language-desc">
-                {getLanguageDescription(language.code)}
+                {getLanguageDescription(language.code, t)}
               </p>
             </article>
           ))}
@@ -80,15 +80,15 @@ export function Connections() {
         <div className="connections__stats">
           <div className="connections__stat">
             <span className="connections__stat-value">{profileData.languages.length}</span>
-            <span className="connections__stat-label">Languages</span>
+            <span className="connections__stat-label">{t('sections.languageStats.languages')}</span>
           </div>
           <div className="connections__stat">
             <span className="connections__stat-value">{profileData.languages.filter(l => l.rtl).length}</span>
-            <span className="connections__stat-label">RTL Languages</span>
+            <span className="connections__stat-label">{t('sections.languageStats.rtlLanguages')}</span>
           </div>
           <div className="connections__stat">
             <span className="connections__stat-value">{profileData.languages.filter(l => proficiencyOrder[l.proficiency] >= 4).length}</span>
-            <span className="connections__stat-label">Fluent+</span>
+            <span className="connections__stat-label">{t('sections.languageStats.fluentPlus')}</span>
           </div>
         </div>
       </div>
@@ -96,15 +96,16 @@ export function Connections() {
   );
 }
 
-function getLanguageDescription(code: string): string {
-  const descriptions: Record<string, string> = {
-    'ar': 'Native Arabic speaker with full literacy in Modern Standard Arabic.',
-    'ar-DZ': 'Native speaker of Algerian Darija, the Maghrebi Arabic dialect spoken in Algeria.',
-    'en': 'Upper-intermediate English (B2) - comfortable in professional and technical contexts.',
-    'fr': 'Intermediate French (B1) - functional for daily communication and reading.',
-    'de': 'Beginner German (A1) - basic phrases and vocabulary, currently learning.',
+function getLanguageDescription(code: string, t: (key: string) => string): string {
+  const keyByCode: Record<string, string> = {
+    ar: 'sections.languageDescriptions.ar',
+    'ar-DZ': 'sections.languageDescriptions.arDZ',
+    en: 'sections.languageDescriptions.en',
+    fr: 'sections.languageDescriptions.fr',
+    de: 'sections.languageDescriptions.de',
   };
-  return descriptions[code] || '';
+  const key = keyByCode[code];
+  return key ? t(key) : '';
 }
 
 export default Connections;

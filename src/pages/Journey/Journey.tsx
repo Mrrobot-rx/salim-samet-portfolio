@@ -14,7 +14,7 @@ export function Journey() {
   const practicalExp = profileData.experience.filter((e) => e.type === 'practical');
 
   return (
-    <section id="journey" className="journey section" aria-labelledby="journey-title">
+    <section id="journey" className="journey section destination-shell" aria-labelledby="journey-title">
       <div className="container">
         {/* Section Header */}
         <header className="section-header">
@@ -38,7 +38,7 @@ export function Journey() {
                       <time className="journey__timeline-date" dateTime={`${exp.startDate}/${exp.endDate}`}>
                         {new Date(exp.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                         {' — '}
-                        {exp.endDate === 'present' ? 'Present' : new Date(exp.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        {exp.endDate === 'present' ? t('sections.present') : new Date(exp.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                       </time>
                       <span className="journey__timeline-location">{exp.location}</span>
                     </div>
@@ -73,7 +73,7 @@ export function Journey() {
                       <time className="journey__timeline-date" dateTime={`${exp.startDate}/${exp.endDate}`}>
                         {new Date(exp.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                         {' — '}
-                        {exp.endDate === 'present' ? 'Present' : new Date(exp.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                        {exp.endDate === 'present' ? t('sections.present') : new Date(exp.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                       </time>
                       <span className="journey__timeline-location">{exp.location}</span>
                     </div>
@@ -101,15 +101,15 @@ export function Journey() {
                 <div className="journey__education-header">
                   <div className="journey__education-status">
                     {edu.completed ? (
-                      <span className="journey__badge journey__badge--completed" aria-label="Completed">
+                      <span className="journey__badge journey__badge--completed" aria-label={t('sections.completed')}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        Completed
+                        {t('sections.completed')}
                       </span>
                     ) : (
-                      <span className="journey__badge journey__badge--incomplete" aria-label="Not completed">
-                        Incomplete
+                      <span className="journey__badge journey__badge--incomplete" aria-label={t('sections.incomplete')}>
+                        {t('sections.incomplete')}
                       </span>
                     )}
                   </div>
@@ -118,7 +118,7 @@ export function Journey() {
                 <p className="journey__education-institution">{edu.institution}</p>
                 <p className="journey__education-location">{edu.location}</p>
                 <time className="journey__education-dates" dateTime={`${edu.startYear}/${edu.endYear}`}>
-                  {edu.startYear} — {edu.endYear === 'present' ? 'Present' : edu.endYear}
+                  {edu.startYear} — {edu.endYear === 'present' ? t('sections.present') : edu.endYear}
                 </time>
                 {edu.description && <p className="journey__education-desc">{edu.description}</p>}
               </div>

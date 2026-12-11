@@ -8,7 +8,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { robotPosition, worldInput } from './gameStore';
+import { robotAnimation, robotPosition, triggerRobotAnimation, worldInput } from './gameStore';
 
 const BODY = '#18242B';
 const DARK = '#0A1116';
@@ -33,8 +33,12 @@ export function RobotExplorer() {
     speed: 0,
     phase: 0,
     interactPulse: 0,
+    greetPulse: 0,
+    inspectPulse: 0,
+    celebratePulse: 0,
     lookYaw: 0,
     lookPitch: 0,
+    greeted: false,
   });
 
   const materials = useMemo(
@@ -94,16 +98,58 @@ export function RobotExplorer() {
     }
 
     const isMoving = magnitude > 0.08;
-    const targetSpeed = isMoving ? 5.2 : 0;
+    // Sprint when joystick pushed to its edge (touch) — analog magnitude.
+    const sprintBoost = magnitude > 0.92 ? 1.45 : 1;
+    const targetSpeed = isMoving ? 5.2 * sprintBoost : 0;
     s.speed += (targetSpeed - s.speed) * Math.min(1, delta * 8);
 
+    if (worldInput.returnToHubQueued) {
+      worldInput.returnToHubQueued = false;
+      robotPosition.x = 0;
+      robotPosition.z = 9;
+      s.speed = 0;
+      triggerRobotAnimation('greeting', 1.6);
+    }
+
+    // One-shot greeting on first mount so the explorer feels alive.
+    if (!s.greeted) {
+      s.greeted = true;
+      triggerRobotAnimation('greeting', 2.2);
+    }
+
+    if (robotAnimation.timer > 0) {
+      robotAnimation.timer = Math.max(0, robotAnimation.timer - delta);
+      const env = Math.min(1, robotAnimation.timer * 2) * Math.min(1, (2.2 - robotAnimation.timer) * 3 + 0.4);
+      if (robotAnimation.state === 'greeting') {
+        s.greetPulse = Math.max(s.greetPulse, Math.min(1, env));
+      } else if (robotAnimation.state === 'celebrating') {
+        s.celebratePulse = Math.max(s.celebratePulse, Math.min(1, env));
+      } else if (robotAnimation.state === 'inspecting') {
+        s.inspectPulse = Math.max(s.inspectPulse, Math.min(1, env));
+      } else if (robotAnimation.state === 'interacting') {
+        s.interactPulse = Math.max(s.interactPulse, Math.min(1, env));
+      }
+      if (robotAnimation.timer === 0) robotAnimation.state = 'idle';
+    }
+    s.greetPulse = Math.max(0, s.greetPulse - delta * 1.4);
+    s.celebratePulse = Math.max(0, s.celebratePulse - delta * 1.6);
+    s.inspectPulse = Math.max(0, s.inspectPulse - delta * 1.2);
+
+    // Robot faces travel direction while moving; while the user drags the
+    // camera, movement input is interpreted relative to camera yaw.
+    let desiredHeading = s.heading;
     if (isMoving) {
-      const desiredHeading = Math.atan2(moveX, moveY);
+      desiredHeading = Math.atan2(moveX, moveY) + worldInput.cameraYaw + Math.PI;
+    } else if (worldInput.cameraDragActive) {
+      desiredHeading = worldInput.cameraYaw + Math.PI;
+    }
+    {
       let diff = desiredHeading - s.heading;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      s.heading += diff * Math.min(1, delta * 10);
-      s.phase += delta * 9;
+      const turnRate = isMoving ? 10 : 6;
+      s.heading += diff * Math.min(1, delta * turnRate);
+      if (isMoving) s.phase += delta * (8 + sprintBoost * 2.5);
     }
 
     let nextX = robotPosition.x + Math.sin(s.heading) * s.speed * delta;
@@ -120,18 +166,22 @@ export function RobotExplorer() {
     if (worldInput.interactQueued) {
       worldInput.interactQueued = false;
       s.interactPulse = 1;
+      triggerRobotAnimation('inspecting', 1.4);
     }
     s.interactPulse = Math.max(0, s.interactPulse - delta * 2.2);
     s.lookYaw += (moveX * 0.28 - s.lookYaw) * Math.min(1, delta * 5);
-    s.lookPitch += ((isMoving ? 0.08 : 0) + s.interactPulse * 0.12 - s.lookPitch) *
+    s.lookPitch += ((isMoving ? 0.08 : 0) + s.interactPulse * 0.12 + s.inspectPulse * 0.1 - s.lookPitch) *
       Math.min(1, delta * 5);
 
     const bob = isMoving
       ? Math.abs(Math.sin(s.phase)) * 0.09
-      : Math.sin(t * 1.7) * 0.025;
+      : Math.sin(t * 1.7) * 0.025 + s.celebratePulse * Math.abs(Math.sin(t * 7)) * 0.12;
     const walkSwing = Math.sin(s.phase) * Math.min(1, s.speed / 5) * 0.55;
     const idleArm = Math.sin(t * 1.7) * 0.05;
     const interactRaise = Math.sin(Math.min(1, s.interactPulse) * Math.PI) * 0.9;
+    const greetWave = s.greetPulse * (0.85 + Math.sin(t * 11) * 0.35);
+    const celebrateRaise = s.celebratePulse * 2.4;
+    const listenTilt = robotAnimation.listening ? 0.22 : 0;
 
     group.position.set(robotPosition.x, 0, robotPosition.z);
     group.rotation.y = s.heading;
@@ -139,29 +189,31 @@ export function RobotExplorer() {
     if (body.current) {
       body.current.position.y = 0.08 + bob;
       body.current.rotation.z = isMoving ? Math.sin(s.phase) * 0.045 : Math.sin(t * 0.9) * 0.012;
-      body.current.rotation.x = isMoving ? 0.07 : Math.sin(t * 1.3) * 0.012;
+      body.current.rotation.x = isMoving ? 0.07 : Math.sin(t * 1.3) * 0.012 + s.inspectPulse * 0.1;
     }
     if (head.current) {
-      head.current.rotation.y = s.lookYaw;
-      head.current.rotation.x = s.lookPitch;
+      head.current.rotation.y = s.lookYaw * (1 - s.inspectPulse * 0.4);
+      head.current.rotation.x = s.lookPitch + listenTilt;
+      head.current.rotation.z = robotAnimation.listening ? Math.sin(t * 2.4) * 0.06 : 0;
     }
     if (armLeft.current) {
-      armLeft.current.rotation.x = -walkSwing + idleArm;
-      armLeft.current.rotation.z = 0.18;
+      armLeft.current.rotation.x = -walkSwing + idleArm - celebrateRaise * 0.7;
+      armLeft.current.rotation.z = 0.18 + celebrateRaise * 0.35;
     }
     if (armRight.current) {
-      armRight.current.rotation.x = walkSwing - idleArm - interactRaise;
-      armRight.current.rotation.z = -0.18 - interactRaise * 0.25;
+      armRight.current.rotation.x = walkSwing - idleArm - interactRaise - greetWave * 1.9 - celebrateRaise;
+      armRight.current.rotation.z = -0.18 - interactRaise * 0.25 - greetWave * 0.5 - celebrateRaise * 0.3;
     }
     if (legLeft.current) legLeft.current.rotation.x = walkSwing;
     if (legRight.current) legRight.current.rotation.x = -walkSwing;
 
     const blink = Math.sin(t * 0.65) > 0.985 ? 0.18 : 1;
-    const happy = 1 + s.interactPulse * 0.35;
-    if (eyeLeft.current) eyeLeft.current.scale.set(happy, blink, 1);
-    if (eyeRight.current) eyeRight.current.scale.set(happy, blink, 1);
+    const happy = 1 + s.interactPulse * 0.35 + s.greetPulse * 0.3 + s.celebratePulse * 0.45;
+    const listenSquint = robotAnimation.listening ? 0.82 : 1;
+    if (eyeLeft.current) eyeLeft.current.scale.set(happy, blink * listenSquint, 1);
+    if (eyeRight.current) eyeRight.current.scale.set(happy, blink * listenSquint, 1);
     if (antennaTip.current) {
-      const pulse = 1.7 + Math.sin(t * 3.2) * 0.45 + s.interactPulse * 1.4;
+      const pulse = 1.7 + Math.sin(t * 3.2) * 0.45 + s.interactPulse * 1.4 + s.greetPulse * 1.2 + (robotAnimation.listening ? 1.6 : 0);
       antennaTip.current.scale.setScalar(1 + Math.sin(t * 3.2) * 0.08);
       const mat = antennaTip.current.material as THREE.MeshStandardMaterial;
       mat.emissiveIntensity = pulse;

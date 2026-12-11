@@ -18,7 +18,7 @@ export function Lab() {
   };
 
   return (
-    <section id="lab" className="lab section" aria-labelledby="lab-title">
+    <section id="lab" className="lab section destination-shell destination-shell--accent" aria-labelledby="lab-title">
       <div className="container">
         {/* Section Header */}
         <header className="section-header">
@@ -103,7 +103,7 @@ export function Lab() {
                           <circle cx="12" cy="12" r="10" />
                           <path d="M12 16v-4M12 8h.01" />
                         </svg>
-                        Honest Status
+                        {t('sections.honestStatus')}
                       </h4>
                       <p className="lab__expanded-text lab__honest-text">{project.honestStatus}</p>
                     </div>

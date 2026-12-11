@@ -24,7 +24,57 @@
   pointer-events: none;
 }
 
+.intro__scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.intro__scene-svg {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  opacity: 0.9;
+  animation: intro-scene-in 1.6s ease both;
+}
+
+@keyframes intro-scene-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 0.9; transform: scale(1); }
+}
+
+.intro__station {
+  animation: intro-station-float 7s ease-in-out infinite;
+  transform-origin: 320px 216px;
+}
+
+@keyframes intro-station-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.intro__signal-dot {
+  animation: intro-signal-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes intro-signal-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.intro__skip {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 3;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
 .intro__panel {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 560px;
   display: flex;
@@ -94,6 +144,14 @@
   animation: intro-line-in 0.4s ease both;
 }
 
+.intro__welcome {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.22em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+
 .intro__name {
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
@@ -134,7 +192,10 @@
   .intro--leaving,
   .intro__logo,
   .intro__line,
-  .intro__title {
+  .intro__title,
+  .intro__scene-svg,
+  .intro__station,
+  .intro__signal-dot {
     animation: none !important;
     transition: none !important;
   }

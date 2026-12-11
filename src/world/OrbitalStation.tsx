@@ -39,6 +39,85 @@ function makeLabelTexture(text: string, accentHex: string): THREE.CanvasTexture 
   return texture;
 }
 
+// Procedural planet surface — continents + polar caps drawn in code,
+// no downloaded textures. Drawn once per mount, cheap on mobile GPUs.
+function makePlanetTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  if (!ctx) return tex;
+
+  const ocean = ctx.createLinearGradient(0, 0, 0, 512);
+  ocean.addColorStop(0, '#0B3D42');
+  ocean.addColorStop(0.5, '#062A2B');
+  ocean.addColorStop(1, '#04191C');
+  ctx.fillStyle = ocean;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  // Continents: clustered soft blobs in teal-green with lime dry edges
+  for (let c = 0; c < 7; c++) {
+    const cx = rand() * 1024;
+    const cy = 120 + rand() * 272;
+    for (let b = 0; b < 26; b++) {
+      const bx = cx + (rand() - 0.5) * 220;
+      const by = cy + (rand() - 0.5) * 110;
+      const r = 12 + rand() * 44;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, r);
+      g.addColorStop(0, 'rgba(23, 94, 84, 0.55)');
+      g.addColorStop(0.7, 'rgba(14, 66, 60, 0.35)');
+      g.addColorStop(1, 'rgba(14, 66, 60, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Polar caps
+  const cap = (flip: boolean) => {
+    const g = ctx.createLinearGradient(0, flip ? 512 : 0, 0, flip ? 430 : 82);
+    g.addColorStop(0, 'rgba(234, 244, 242, 0.85)');
+    g.addColorStop(1, 'rgba(234, 244, 242, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, flip ? 430 : 0, 1024, 82);
+  };
+  cap(false);
+  cap(true);
+
+  // Wispy cloud bands
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = '#EAF4F2';
+  for (let i = 0; i < 90; i++) {
+    const x = rand() * 1024;
+    const y = rand() * 512;
+    const w = 40 + rand() * 150;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, 5 + rand() * 9, (rand() - 0.5) * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Sparse city-light clusters on the night side region
+  ctx.fillStyle = '#C7FF4A';
+  for (let i = 0; i < 260; i++) {
+    const x = 560 + rand() * 400;
+    const y = 90 + rand() * 330;
+    ctx.globalAlpha = 0.25 + rand() * 0.6;
+    ctx.fillRect(x, y, 1.6, 1.6);
+  }
+  ctx.globalAlpha = 1;
+  return tex;
+}
+
 function DestinationStructure({
   destination,
   label,
@@ -113,6 +192,9 @@ function DestinationStructure({
         <meshStandardMaterial color="#0D171F" metalness={0.6} roughness={0.45} />
       </mesh>
 
+      {/* per-destination identity ornament (waveform, racks, flask, globe…) */}
+      <DestinationOrnament id={destination.id} accentHex={destination.accentHex} isNear={isNear} />
+
       {/* portal arch */}
       <mesh position={[-1, 1.45, 0.55]} castShadow>
         <boxGeometry args={[0.32, 2.9, 0.32]} />
@@ -177,6 +259,8 @@ function Planet({ quality }: { quality: QualityMode }) {
   const planet = useRef<THREE.Mesh>(null);
   const atmosphere = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Mesh>(null);
+  const surface = useMemo(() => makePlanetTexture(), []);
+  const segments = quality === 'high' ? 48 : 28;
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -188,8 +272,13 @@ function Planet({ quality }: { quality: QualityMode }) {
   return (
     <group position={[-72, 21, -118]}>
       <mesh ref={planet}>
-        <sphereGeometry args={[21, quality === 'high' ? 48 : 28, quality === 'high' ? 48 : 28]} />
-        <meshStandardMaterial color="#0B3D42" roughness={0.82} metalness={0.08} />
+        <sphereGeometry args={[21, segments, segments]} />
+        <meshStandardMaterial map={surface} color="#BFE8E0" roughness={0.85} metalness={0.05} />
+      </mesh>
+      {/* terminator shadow shell — darkens the far side for depth */}
+      <mesh scale={1.012} rotation={[0, 2.4, 0]}>
+        <sphereGeometry args={[21, segments, segments]} />
+        <meshBasicMaterial color="#02050A" transparent opacity={0.42} depthWrite={false} />
       </mesh>
       <mesh ref={atmosphere} scale={1.045}>
         <sphereGeometry args={[21, quality === 'high' ? 40 : 24, quality === 'high' ? 40 : 24]} />
@@ -203,8 +292,151 @@ function Planet({ quality }: { quality: QualityMode }) {
         <ringGeometry args={[35, 37, 64]} />
         <meshBasicMaterial color="#C7FF4A" transparent opacity={0.1} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
+      {/* small moon */}
+      <mesh position={[36, 14, -30]}>
+        <sphereGeometry args={[3.2, 20, 20]} />
+        <meshStandardMaterial color="#8A999A" roughness={0.9} metalness={0.05} />
+      </mesh>
     </group>
   );
+}
+
+// Distinct silhouette + ornament per destination. All variants share the
+// same platform/portal/sign skeleton in DestinationStructure above; these
+// ornaments sit on the pavilion so each sector reads differently at a glance.
+function DestinationOrnament({ id, accentHex, isNear }: { id: string; accentHex: string; isNear: boolean }) {
+  const glow = isNear ? 1.5 : 0.85;
+  const mat = new THREE.MeshStandardMaterial({
+    color: accentHex,
+    emissive: accentHex,
+    emissiveIntensity: glow,
+    roughness: 0.35,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0.95,
+  });
+  const darkMat = new THREE.MeshStandardMaterial({ color: '#0D171F', metalness: 0.62, roughness: 0.42 });
+
+  switch (id) {
+    case 'signal-core':
+      // vertical waveform bars of varying heights
+      return (
+        <group position={[0, 2.2, -1.95]}>
+          {[-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2].map((x, i) => (
+            <mesh key={x} position={[x, 0, 0]} material={mat}>
+              <boxGeometry args={[0.16, 0.6 + ((i * 7) % 5) * 0.32, 0.1]} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case 'origin':
+      // stacked archive slabs with a timeline spine
+      return (
+        <group position={[0, 1.2, -2.0]}>
+          {[0, 0.75, 1.5].map((y, i) => (
+            <mesh key={y} position={[0, y, 0]} material={darkMat}>
+              <boxGeometry args={[2.6 - i * 0.4, 0.5, 0.34]} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.78, 0.22]} material={mat}>
+            <boxGeometry args={[0.09, 2.2, 0.06]} />
+          </mesh>
+        </group>
+      );
+    case 'systems':
+      // twin server racks with status strips
+      return (
+        <group position={[0, 1.35, -2.0]}>
+          {[-1, 1].map((x) => (
+            <group key={x} position={[x * 1.05, 0, 0]}>
+              <mesh material={darkMat}>
+                <boxGeometry args={[0.85, 2.5, 0.4]} />
+              </mesh>
+              {[0.75, 0.25, -0.25, -0.75].map((y) => (
+                <mesh key={y} position={[0, y, 0.22]} material={mat}>
+                  <boxGeometry args={[0.55, 0.09, 0.03]} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+      );
+    case 'innovation-lab':
+      // flask silhouette + orbiting dots
+      return (
+        <group position={[0, 2.4, -1.95]}>
+          <mesh material={mat}>
+            <coneGeometry args={[0.55, 1.1, 6]} />
+          </mesh>
+          <mesh position={[0, 0.85, 0]} material={darkMat}>
+            <cylinderGeometry args={[0.16, 0.2, 0.6, 10]} />
+          </mesh>
+          {[0, 120, 240].map((deg) => {
+            const r = (deg * Math.PI) / 180;
+            return (
+              <mesh key={deg} position={[Math.cos(r) * 1.05, Math.sin(r) * 0.5, 0]} material={mat}>
+                <sphereGeometry args={[0.1, 10, 8]} />
+              </mesh>
+            );
+          })}
+        </group>
+      );
+    case 'creative-dimension':
+      // tilted frames / gallery panels
+      return (
+        <group position={[0, 2.1, -1.95]}>
+          {[-1.15, 0, 1.15].map((x, i) => (
+            <mesh key={x} position={[x, (i % 2) * 0.25, 0]} rotation={[0, 0, (i - 1) * 0.14]} material={i === 1 ? mat : darkMat}>
+              <boxGeometry args={[0.9, 1.25, 0.1]} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case 'memory-archive':
+      // tall archive tower with glowing slots
+      return (
+        <group position={[0, 2.6, -1.95]}>
+          <mesh material={darkMat}>
+            <boxGeometry args={[1.1, 3.4, 0.5]} />
+          </mesh>
+          {[-1.1, -0.55, 0, 0.55, 1.1].map((y) => (
+            <mesh key={y} position={[0, y + 0.4, 0.27]} material={mat}>
+              <boxGeometry args={[0.7, 0.14, 0.03]} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case 'global-gateway':
+      // wireframe globe on a stand
+      return (
+        <group position={[0, 2.5, -1.95]}>
+          <mesh>
+            <sphereGeometry args={[0.95, 14, 12]} />
+            <meshBasicMaterial color={accentHex} wireframe transparent opacity={isNear ? 0.95 : 0.6} />
+          </mesh>
+          <mesh position={[0, -1.35, 0]} material={darkMat}>
+            <cylinderGeometry args={[0.08, 0.3, 0.9, 10]} />
+          </mesh>
+        </group>
+      );
+    case 'transmission':
+      // dish array
+      return (
+        <group position={[0, 2.6, -1.95]}>
+          <mesh rotation={[-0.7, 0, 0.3]} material={darkMat}>
+            <coneGeometry args={[1.05, 0.5, 20, 1, true]} />
+          </mesh>
+          <mesh position={[0, 0.45, 0.3]} material={mat}>
+            <sphereGeometry args={[0.14, 12, 10]} />
+          </mesh>
+          <mesh position={[0, -1.1, -0.1]} material={darkMat}>
+            <cylinderGeometry args={[0.09, 0.24, 1.3, 10]} />
+          </mesh>
+        </group>
+      );
+    default:
+      return null;
+  }
 }
 
 /** Deterministic PRNG so starfield generation is pure/stable per mount. */
@@ -297,6 +529,45 @@ function Hub({ label }: { label: string }) {
         <meshStandardMaterial color="#1B2C36" metalness={0.72} roughness={0.34} />
       </mesh>
 
+      {/* central navigation console — ring of tilted holo screens */}
+      {[45, 135, 225, 315].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const x = Math.cos(rad) * 3.1;
+        const z = Math.sin(rad) * 3.1;
+        return (
+          <group key={deg} position={[x, 0, z]} rotation={[0, -rad + Math.PI / 2, 0]}>
+            <mesh position={[0, 0.5, 0]} castShadow>
+              <boxGeometry args={[0.16, 1.0, 0.16]} />
+              <meshStandardMaterial color="#1B2C36" metalness={0.7} roughness={0.38} />
+            </mesh>
+            <mesh position={[0, 1.25, 0]} rotation={[-0.32, 0, 0]}>
+              <boxGeometry args={[1.5, 0.95, 0.06]} />
+              <meshStandardMaterial color="#062A2B" emissive="#00D9C5" emissiveIntensity={0.5} metalness={0.3} roughness={0.4} transparent opacity={0.92} />
+            </mesh>
+            <mesh position={[0, 1.05, 0.14]} rotation={[-0.32, 0, 0]}>
+              <boxGeometry args={[1.2, 0.07, 0.02]} />
+              <meshBasicMaterial color="#C7FF4A" />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Mr Robot communication terminal — tall beacon with orange tip */}
+      <group position={[2.9, 0, -2.2]} rotation={[0, -0.9, 0]}>
+        <mesh position={[0, 0.85, 0]} castShadow>
+          <boxGeometry args={[0.14, 1.7, 0.14]} />
+          <meshStandardMaterial color="#1B2C36" metalness={0.7} roughness={0.36} />
+        </mesh>
+        <mesh position={[0, 1.9, 0]} rotation={[-0.25, 0, 0]}>
+          <boxGeometry args={[0.95, 0.65, 0.05]} />
+          <meshStandardMaterial color="#062A2B" emissive="#FF713F" emissiveIntensity={0.45} metalness={0.3} roughness={0.4} transparent opacity={0.92} />
+        </mesh>
+        <mesh position={[0, 2.45, 0]}>
+          <sphereGeometry args={[0.09, 12, 10]} />
+          <meshBasicMaterial color="#FF713F" />
+        </mesh>
+      </group>
+
       {[0, 60, 120, 180, 240, 300].map((deg) => {
         const rad = (deg * Math.PI) / 180;
         const x = Math.cos(rad) * 4.8;
@@ -320,6 +591,36 @@ function Hub({ label }: { label: string }) {
         <meshBasicMaterial map={texture} transparent side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
     </group>
+  );
+}
+
+// Slow drifting dust motes near the deck — atmosphere without postprocessing.
+function DeckDust({ quality }: { quality: QualityMode }) {
+  const points = useRef<THREE.Points>(null);
+  const geometry = useMemo(() => {
+    const rand = mulberry32(777);
+    const count = quality === 'battery' ? 90 : 220;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 4 + rand() * 26;
+      const a = rand() * Math.PI * 2;
+      positions[i * 3] = Math.cos(a) * r;
+      positions[i * 3 + 1] = 0.4 + rand() * 3.4;
+      positions[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    return geo;
+  }, [quality]);
+
+  useFrame(({ clock }) => {
+    if (points.current) points.current.rotation.y = clock.elapsedTime * 0.012;
+  });
+
+  return (
+    <points ref={points} geometry={geometry}>
+      <pointsMaterial size={0.07} color="#00D9C5" transparent opacity={0.5} sizeAttenuation depthWrite={false} />
+    </points>
   );
 }
 
@@ -374,6 +675,7 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
 
       <Starfield quality={quality} />
       <Planet quality={quality} />
+      <DeckDust quality={quality} />
 
       {/* distant orbital structures */}
       <group position={[38, 10, -48]} rotation={[0.2, 0.4, 0.08]}>
@@ -418,11 +720,22 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
         const angle = Math.atan2(destination.position[2], destination.position[0]);
         const midX = destination.position[0] * 0.55;
         const midZ = destination.position[2] * 0.55;
+        const edgeX = Math.cos(angle) * 14.5;
+        const edgeZ = Math.sin(angle) * 14.5;
         return (
           <group key={`path-${destination.id}`}>
             <mesh position={[midX, 0.035, midZ]} rotation={[-Math.PI / 2, 0, -angle]}>
               <planeGeometry args={[17.5, 0.34]} />
               <meshBasicMaterial color={destination.accentHex} transparent opacity={0.34} />
+            </mesh>
+            {/* guide beacon at the spoke midpoint */}
+            <mesh position={[edgeX, 0.55, edgeZ]}>
+              <sphereGeometry args={[0.12, 12, 10]} />
+              <meshBasicMaterial color={destination.accentHex} transparent opacity={0.9} />
+            </mesh>
+            <mesh position={[edgeX, 0.22, edgeZ]}>
+              <cylinderGeometry args={[0.04, 0.04, 0.44, 8]} />
+              <meshStandardMaterial color="#1B2C36" metalness={0.65} roughness={0.4} />
             </mesh>
           </group>
         );

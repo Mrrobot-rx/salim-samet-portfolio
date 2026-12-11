@@ -182,6 +182,9 @@ export type TranslationKeys = {
     explore: string;
     note: string;
     replay: string;
+    welcome: string;
+    beginsHere: string;
+    skip: string;
   };
   // Digital World destinations / portal map
   world: {
@@ -207,6 +210,12 @@ export type TranslationKeys = {
     interactAction: string;
     webglUnavailable: string;
     batterySaverNote: string;
+    distanceLabel: string;
+    returnHub: string;
+    missionTitle: string;
+    missionProgress: string;
+    discoveryFound: string;
+    allDiscovered: string;
     destinations: {
       signalCore: string;
       origin: string;
@@ -250,6 +259,17 @@ export type TranslationKeys = {
     };
     thinking: string;
     error: string;
+    contextual: {
+      hub: string;
+      signal: string;
+      origin: string;
+      systems: string;
+      lab: string;
+      creative: string;
+      knowledge: string;
+      connections: string;
+      contact: string;
+    };
   };
   // Creative Lab
   creativeLab: {
@@ -312,6 +332,35 @@ export type TranslationKeys = {
     builtWith: string;
     privacy: string;
     terms: string;
+  };
+  // Section micro-copy (Phase 2.5 localization sweep)
+  sections: {
+    quickFacts: string;
+    basedIn: string;
+    languages: string;
+    skillsTracked: string;
+    projects: string;
+    certificates: string;
+    yearsExperience: string;
+    completed: string;
+    incomplete: string;
+    present: string;
+    allSkills: string;
+    getInTouch: string;
+    getInTouchDesc: string;
+    honestStatus: string;
+    languageStats: {
+      languages: string;
+      rtlLanguages: string;
+      fluentPlus: string;
+    };
+    languageDescriptions: {
+      ar: string;
+      arDZ: string;
+      en: string;
+      fr: string;
+      de: string;
+    };
   };
 };
 
@@ -462,11 +511,14 @@ export const en: TranslationKeys = {
     social: 'Connect Elsewhere',
   },
   intro: {
-    bootLines: ['MR ROBOT INITIALIZING...', 'SYSTEM ONLINE...', 'SALIM SAMET — THE DIGITAL WORLD'],
+    bootLines: ['SYSTEM INITIALIZING...', 'SIGNAL DETECTED', 'MR ROBOT ONLINE'],
     enter: 'ENTER THE WORLD',
     explore: 'EXPLORE WITHOUT INTRO',
     note: 'A short, skippable entrance. The full portfolio remains one click away.',
     replay: 'Replay intro',
+    welcome: 'WELCOME TO SALIM SAMET\'S DIGITAL WORLD',
+    beginsHere: 'YOUR EXPLORATION BEGINS HERE',
+    skip: 'SKIP INTRO',
   },
   world: {
     title: 'THE DIGITAL WORLD MAP',
@@ -491,6 +543,12 @@ export const en: TranslationKeys = {
     interactAction: 'INTERACT',
     webglUnavailable: '3D is unavailable on this device/browser, so the full accessible portfolio is shown instead.',
     batterySaverNote: 'Battery saver is on: reduced resolution and motion.',
+    distanceLabel: 'm away',
+    returnHub: 'Return to hub',
+    missionTitle: 'Mission',
+    missionProgress: 'destinations discovered',
+    discoveryFound: 'Destination discovered',
+    allDiscovered: 'All destinations discovered. Well done, explorer.',
     destinations: {
       signalCore: 'SIGNAL CORE',
       origin: 'ORIGIN',
@@ -533,6 +591,17 @@ export const en: TranslationKeys = {
     },
     thinking: 'Thinking...',
     error: 'Something went wrong. Please try again.',
+    contextual: {
+      hub: 'Welcome to the central hub. Eight destinations surround you — ask me where to begin.',
+      signal: 'You are at the Signal Core. This is Salim in one signal.',
+      origin: 'Welcome to Origin — philosophy, background and the path so far.',
+      systems: 'You are in the Systems sector. I can explain Salim\'s IT support experience and skills.',
+      lab: 'Welcome to the Innovation Lab. Would you like to explore his projects?',
+      creative: 'Welcome to the Creative Dimension — design, artwork and the Creative Lab.',
+      knowledge: 'Welcome to the Memory Archive. Here you can explore experience, education and certificates.',
+      connections: 'Welcome to the Global Gateway — five languages that connect worlds.',
+      contact: 'You are at Transmission. Email, WhatsApp, GitHub and LinkedIn are all here.',
+    },
   },
   creativeLab: {
     title: 'CREATIVE LAB',
@@ -592,6 +661,34 @@ export const en: TranslationKeys = {
     builtWith: 'Built with React, TypeScript, and human curiosity.',
     privacy: 'Privacy',
     terms: 'Terms',
+  },
+  sections: {
+    quickFacts: 'Quick Facts',
+    basedIn: 'Based In',
+    languages: 'Languages',
+    skillsTracked: 'Skills Tracked',
+    projects: 'Projects',
+    certificates: 'Certificates',
+    yearsExperience: 'Years Experience',
+    completed: 'Completed',
+    incomplete: 'Incomplete',
+    present: 'Present',
+    allSkills: 'All Skills',
+    getInTouch: 'Get In Touch',
+    getInTouchDesc: 'I\'m always open to discussing new projects, creative ideas, or opportunities to be part of your vision.',
+    honestStatus: 'Honest Status',
+    languageStats: {
+      languages: 'Languages',
+      rtlLanguages: 'RTL Languages',
+      fluentPlus: 'Fluent+',
+    },
+    languageDescriptions: {
+      ar: 'Native Arabic speaker with full literacy in Modern Standard Arabic.',
+      arDZ: 'Native speaker of Algerian Darija, the Maghrebi Arabic dialect spoken in Algeria.',
+      en: 'Upper-intermediate English (B2) — comfortable in professional and technical contexts.',
+      fr: 'Intermediate French (B1) — functional for daily communication and reading.',
+      de: 'Beginner German (A1) — basic phrases and vocabulary, currently learning.',
+    },
   },
 };
 
@@ -742,11 +839,14 @@ export const fr: TranslationKeys = {
     social: 'Se Connecter Ailleurs',
   },
   intro: {
-    bootLines: ['INITIALISATION DE MR ROBOT...', 'SYSTÈME EN LIGNE...', 'SALIM SAMET — LE MONDE NUMÉRIQUE'],
+    bootLines: ['INITIALISATION DU SYSTÈME...', 'SIGNAL DÉTECTÉ', 'MR ROBOT EN LIGNE'],
     enter: 'ENTRER DANS LE MONDE',
     explore: 'EXPLORER SANS L’INTRODUCTION',
     note: 'Une ouverture courte et ignorable. Tout le portfolio reste à un clic.',
     replay: 'Rejouer l’introduction',
+    welcome: 'BIENVENUE DANS LE MONDE NUMÉRIQUE DE SALIM SAMET',
+    beginsHere: 'VOTRE EXPLORATION COMMENCE ICI',
+    skip: 'PASSER L’INTRODUCTION',
   },
   world: {
     title: 'CARTE DU MONDE NUMÉRIQUE',
@@ -771,6 +871,12 @@ export const fr: TranslationKeys = {
     interactAction: 'INTERAGIR',
     webglUnavailable: 'La 3D est indisponible sur cet appareil/navigateur ; le portfolio accessible complet est donc affiché.',
     batterySaverNote: 'Économie de batterie activée : résolution et mouvement réduits.',
+    distanceLabel: 'm',
+    returnHub: 'Retour au hub',
+    missionTitle: 'Mission',
+    missionProgress: 'destinations découvertes',
+    discoveryFound: 'Destination découverte',
+    allDiscovered: 'Toutes les destinations découvertes. Bravo, explorateur.',
     destinations: {
       signalCore: 'SIGNAL CENTRAL',
       origin: 'ORIGINE',
@@ -813,6 +919,17 @@ export const fr: TranslationKeys = {
     },
     thinking: 'Réflexion...',
     error: 'Quelque chose s\'est mal passé. Veuillez réessayer.',
+    contextual: {
+      hub: 'Bienvenue au hub central. Huit destinations vous entourent — demandez-moi par où commencer.',
+      signal: 'Vous êtes au Signal Core. Voici Salim en un seul signal.',
+      origin: 'Bienvenue à Origin — philosophie, parcours et chemin parcouru.',
+      systems: 'Vous êtes dans le secteur Systems. Je peux expliquer l’expérience IT de Salim et ses compétences.',
+      lab: 'Bienvenue au Innovation Lab. Souhaitez-vous découvrir ses projets ?',
+      creative: 'Bienvenue dans la Dimension Créative — design, visuels et le Creative Lab.',
+      knowledge: 'Bienvenue aux Archives Mémoire. Parcours, formation et certificats y sont réunis.',
+      connections: 'Bienvenue à la Porte Globale — cinq langues qui relient les mondes.',
+      contact: 'Vous êtes à Transmission. Email, WhatsApp, GitHub et LinkedIn sont tous ici.',
+    },
   },
   creativeLab: {
     title: 'LABO CRÉATIF',
@@ -872,6 +989,34 @@ export const fr: TranslationKeys = {
     builtWith: 'Construit avec React, TypeScript et curiosité humaine.',
     privacy: 'Confidentialité',
     terms: 'Conditions',
+  },
+  sections: {
+    quickFacts: 'Faits Rapides',
+    basedIn: 'Basé à',
+    languages: 'Langues',
+    skillsTracked: 'Compétences Suivies',
+    projects: 'Projets',
+    certificates: 'Certificats',
+    yearsExperience: 'Années d’Expérience',
+    completed: 'Terminé',
+    incomplete: 'Non terminé',
+    present: 'Présent',
+    allSkills: 'Toutes les Compétences',
+    getInTouch: 'Entrer en Contact',
+    getInTouchDesc: 'Je suis toujours ouvert à discuter de nouveaux projets, d’idées créatives ou d’opportunités.',
+    honestStatus: 'Statut Honnête',
+    languageStats: {
+      languages: 'Langues',
+      rtlLanguages: 'Langues RTL',
+      fluentPlus: 'Courant+',
+    },
+    languageDescriptions: {
+      ar: ' locuteur natif d’arabe avec pleine maîtrise de l’arabe standard moderne.',
+      arDZ: 'Locuteur natif du darija algérien, dialecte maghrébin parlé en Algérie.',
+      en: 'Anglais intermédiaire supérieur (B2) — à l’aise en contextes professionnel et technique.',
+      fr: 'Français intermédiaire (B1) — fonctionnel pour la communication quotidienne et la lecture.',
+      de: 'Allemand débutant (A1) — phrases et vocabulaire de base, en cours d’apprentissage.',
+    },
   },
 };
 
@@ -1022,11 +1167,14 @@ export const ar: TranslationKeys = {
     social: 'تواصل في مكان آخر',
   },
   intro: {
-    bootLines: ['MR ROBOT قيد التهيئة...', 'النظام متصل...', 'سليم سامت — العالم الرقمي'],
+    bootLines: ['جاري تهيئة النظام...', 'تم رصد إشارة', 'السيد روبوت متصل'],
     enter: 'ادخل العالم',
     explore: 'استكشف دون المقدمة',
     note: 'مدخل قصير يمكن تخطيه. يبقى الموقع الكامل على بعد نقرة واحدة.',
     replay: 'إعادة عرض المقدمة',
+    welcome: 'مرحباً بك في العالم الرقمي لسليم سامت',
+    beginsHere: 'يبدأ استكشافك من هنا',
+    skip: 'تخطي المقدمة',
   },
   world: {
     title: 'خريطة العالم الرقمي',
@@ -1051,6 +1199,12 @@ export const ar: TranslationKeys = {
     interactAction: 'تفاعل',
     webglUnavailable: 'ثلاثي الأبعاد غير متاح على هذا الجهاز أو المتصفح، لذا يتم عرض المحفظة الكاملة بدلاً من ذلك.',
     batterySaverNote: 'توفير البطارية مفعّل: دقة وحركة أقل.',
+    distanceLabel: 'م',
+    returnHub: 'العودة إلى المركز',
+    missionTitle: 'المهمة',
+    missionProgress: 'وجهات تم اكتشافها',
+    discoveryFound: 'تم اكتشاف وجهة',
+    allDiscovered: 'تم اكتشاف كل الوجهات. أحسنت أيها المستكشف.',
     destinations: {
       signalCore: 'قلب الإشارة',
       origin: 'الأصل',
@@ -1093,6 +1247,17 @@ export const ar: TranslationKeys = {
     },
     thinking: 'جاري التفكير...',
     error: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
+    contextual: {
+      hub: 'مرحباً بك في المركز الرئيسي. ثماني وجهات تحيط بك — اسألني من أين تبدأ.',
+      signal: 'أنت في قلب الإشارة. هذا هو سليم في إشارة واحدة.',
+      origin: 'مرحباً بك في الأصل — الفلسفة والخلفية والمسار حتى الآن.',
+      systems: 'أنت في قطاع الأنظمة. يمكنني شرح خبرة سليم في الدعم التقني ومهاراته.',
+      lab: 'مرحباً بك في مختبر الابتكار. هل تريد استكشاف مشاريعه؟',
+      creative: 'مرحباً بك في البعد الإبداعي — التصميم والأعمال والمختبر الإبداعي.',
+      knowledge: 'مرحباً بك في أرشيف الذاكرة. هنا الخبرة والتعليم والشهادات.',
+      connections: 'مرحباً بك في البوابة العالمية — خمس لغات تربط العوالم.',
+      contact: 'أنت في الإرسال. البريد وواتساب وGitHub ولينكدإن كلها هنا.',
+    },
   },
   creativeLab: {
     title: 'المختبر الإبداعي',
@@ -1152,6 +1317,34 @@ export const ar: TranslationKeys = {
     builtWith: 'مبني بـ React، TypeScript، وفضول بشري.',
     privacy: 'الخصوصية',
     terms: 'الشروط',
+  },
+  sections: {
+    quickFacts: 'حقائق سريعة',
+    basedIn: 'مقيم في',
+    languages: 'اللغات',
+    skillsTracked: 'مهارات متتبعة',
+    projects: 'مشاريع',
+    certificates: 'شهادات',
+    yearsExperience: 'سنوات خبرة',
+    completed: 'مكتمل',
+    incomplete: 'غير مكتمل',
+    present: 'حتى الآن',
+    allSkills: 'كل المهارات',
+    getInTouch: 'تواصل معنا',
+    getInTouchDesc: 'أنا منفتح دائماً لمناقشة مشاريع جديدة أو أفكار إبداعية أو فرص تعاون.',
+    honestStatus: 'الحالة بصدق',
+    languageStats: {
+      languages: 'لغات',
+      rtlLanguages: 'لغات RTL',
+      fluentPlus: 'بطلاقة+',
+    },
+    languageDescriptions: {
+      ar: 'متحدث بالعربية كلغة أم مع إلمام كامل بالعربية الفصحى.',
+      arDZ: 'متحدث بالدارجة الجزائرية كلغة أم، اللهجة المغاربية المنطوقة في الجزائر.',
+      en: 'إنجليزية متوسطة متقدمة (B2) — مريحة في السياقات المهنية والتقنية.',
+      fr: 'فرنسية متوسطة (B1) — وظيفية للتواصل اليومي والقراءة.',
+      de: 'ألمانية مبتدئة (A1) — عبارات ومفردات أساسية، قيد التعلم.',
+    },
   },
 };
 
@@ -1302,11 +1495,14 @@ export const arDZ: TranslationKeys = {
     social: 'تواصل في بلاصة ثانية',
   },
   intro: {
-    bootLines: ['MR ROBOT كاين يتهيأ...', 'السيستام خدام...', 'سليم سامت — العالم الرقمي'],
+    bootLines: ['السيستام كاين يتهيأ...', 'تلقينا إشارة', 'Mr Robot خدام'],
     enter: 'ادخل للعالم',
     explore: 'كمل بلا المقدمة',
     note: 'بداية قصيرة وتقدر تتخطاها. الموقع كامل يبقى على بعد كليك.',
     replay: 'عاود المقدمة',
+    welcome: 'مرحبا بيك في العالم الرقمي تاع سليم سامت',
+    beginsHere: 'الاكتشاف ديالك يبدأ من هنا',
+    skip: 'تخطى المقدمة',
   },
   world: {
     title: 'خريطة العالم الرقمي',
@@ -1331,6 +1527,12 @@ export const arDZ: TranslationKeys = {
     interactAction: 'تفاعل',
     webglUnavailable: 'ثلاثي الأبعاد ما يخدمش في هاذ الجهاز ولا المتصفح، دونك يتبين الموقع كامل بدلاً منو.',
     batterySaverNote: 'توفير الباتري خدام: دقة وحركة أقل.',
+    distanceLabel: 'م',
+    returnHub: 'رجع للوسط',
+    missionTitle: 'المهمة',
+    missionProgress: 'بلايص تكتشفو',
+    discoveryFound: 'تكتشفت بلاصة',
+    allDiscovered: 'تكتشفو كل البلايص. صحيت يا المكتشف.',
     destinations: {
       signalCore: 'قلب الإشارة',
       origin: 'الأصل',
@@ -1373,6 +1575,17 @@ export const arDZ: TranslationKeys = {
     },
     thinking: 'كاين يفكر...',
     error: 'وقع خطأ. عاود حاول.',
+    contextual: {
+      hub: 'مرحبا بيك في الوسط. كاين ثمانية بلايص دايرة بيك — سقسيني منين تبدأ.',
+      signal: 'راك في قلب الإشارة. هذا هو سليم في إشارة وحدة.',
+      origin: 'مرحبا بيك في الأصل — الفلسفة والخلفية والطريق حتى دروك.',
+      systems: 'راك في قطاع السيستمات. نقدر نشرح خبرة سليم في الدعم التقني والمهارات تاعو.',
+      lab: 'مرحبا بيك في مختبر الابتكار. تحب تكتشف المشاريع تاعو؟',
+      creative: 'مرحبا بيك في البعد الإبداعي — التصميم والأعمال والمختبر الإبداعي.',
+      knowledge: 'مرحبا بيك في أرشيف الذكريات. هنا الخبرة والقراية والشهادات.',
+      connections: 'مرحبا بيك في الباب العالمي — خمس لغات تربط العوالم.',
+      contact: 'راك في البعث. الإيميل وواتساب وGitHub ولينكدإن كامل هنا.',
+    },
   },
   creativeLab: {
     title: 'المختبر الإبداعي',
@@ -1432,6 +1645,34 @@ export const arDZ: TranslationKeys = {
     builtWith: 'مبني بـ React، TypeScript، وفضول بشري.',
     privacy: 'الخصوصية',
     terms: 'الشروط',
+  },
+  sections: {
+    quickFacts: 'معلومات سريعة',
+    basedIn: 'ساكن في',
+    languages: 'اللغات',
+    skillsTracked: 'مهارات متتبعة',
+    projects: 'مشاريع',
+    certificates: 'شهادات',
+    yearsExperience: 'سنين خبرة',
+    completed: 'تكمّل',
+    incomplete: 'ما تكمّلتش',
+    present: 'حتى دروك',
+    allSkills: 'كل المهارات',
+    getInTouch: 'تواصل معايا',
+    getInTouchDesc: 'راني ديما مفتوح باش نهضرو على مشاريع جديدة ولا أفكار إبداعية ولا فرص.',
+    honestStatus: 'الحالة بالصح',
+    languageStats: {
+      languages: 'لغات',
+      rtlLanguages: 'لغات RTL',
+      fluentPlus: 'بطلاقة+',
+    },
+    languageDescriptions: {
+      ar: 'يتكلم العربية كلغة أم مع تحكم كامل في العربية الفصحى.',
+      arDZ: 'يتكلم الدارجة الجزائرية كلغة أم، اللهجة المغاربية اللي تتكلم في الجزائر.',
+      en: 'الانجليزية B2 — يتكلمها مليح في الخدمة والتقنية.',
+      fr: 'الفرنسية B1 — يفهمها ويتكلم بيها في الحياة اليومية.',
+      de: 'الألمانية A1 للمبتدئين — عبارات أساسية وراه يتعلم.',
+    },
   },
 };
 

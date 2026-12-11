@@ -10,7 +10,7 @@ export function Knowledge() {
   const { t } = useLanguage();
 
   return (
-    <section id="knowledge" className="knowledge section" aria-labelledby="knowledge-title">
+    <section id="knowledge" className="knowledge section destination-shell" aria-labelledby="knowledge-title">
       <div className="container">
         {/* Section Header */}
         <header className="section-header">
@@ -73,15 +73,15 @@ export function Knowledge() {
                   <div className="knowledge__education-header">
                     <h4 className="knowledge__education-degree">{edu.degree}</h4>
                     {edu.completed ? (
-                      <span className="knowledge__badge knowledge__badge--completed" aria-label="Completed">
+                      <span className="knowledge__badge knowledge__badge--completed" aria-label={t('sections.completed')}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        Completed
+                        {t('sections.completed')}
                       </span>
                     ) : (
-                      <span className="knowledge__badge knowledge__badge--incomplete" aria-label="Not completed">
-                        Incomplete
+                      <span className="knowledge__badge knowledge__badge--incomplete" aria-label={t('sections.incomplete')}>
+                        {t('sections.incomplete')}
                       </span>
                     )}
                   </div>

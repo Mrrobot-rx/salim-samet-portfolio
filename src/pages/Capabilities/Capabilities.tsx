@@ -3,23 +3,27 @@
  * Technical, creative, and AI-powered skills with proficiency
  */
 
+import type { ComponentType } from 'react';
+import { Wrench, Palette, BarChart3, Bot, MonitorDown } from 'lucide-react';
 import { useLanguage } from '../../hooks';
 import { profileData, getSkillsByCategory } from '../../data/profile';
 import './Capabilities.css';
 
-const skillCategories = [
-  { key: 'technical' as const, label: 'capabilities.categories.technical', icon: '⚙️' },
-  { key: 'creative' as const, label: 'capabilities.categories.creative', icon: '🎨' },
-  { key: 'productivity' as const, label: 'capabilities.categories.productivity', icon: '📊' },
-  { key: 'ai' as const, label: 'capabilities.categories.ai', icon: '🤖' },
-  { key: 'os' as const, label: 'capabilities.categories.os', icon: '💻' },
+type SkillIconProps = { size?: number; 'aria-hidden'?: boolean | 'true' | 'false'; className?: string };
+
+const skillCategories: { key: 'technical' | 'creative' | 'productivity' | 'ai' | 'os'; label: string; Icon: ComponentType<SkillIconProps> }[] = [
+  { key: 'technical', label: 'capabilities.categories.technical', Icon: Wrench },
+  { key: 'creative', label: 'capabilities.categories.creative', Icon: Palette },
+  { key: 'productivity', label: 'capabilities.categories.productivity', Icon: BarChart3 },
+  { key: 'ai', label: 'capabilities.categories.ai', Icon: Bot },
+  { key: 'os', label: 'capabilities.categories.os', Icon: MonitorDown },
 ];
 
 export function Capabilities() {
   const { t } = useLanguage();
 
   return (
-    <section id="capabilities" className="capabilities section" aria-labelledby="capabilities-title">
+    <section id="capabilities" className="capabilities section destination-shell" aria-labelledby="capabilities-title">
       <div className="container">
         {/* Section Header */}
         <header className="section-header">
@@ -32,11 +36,14 @@ export function Capabilities() {
           {skillCategories.map((category) => {
             const skills = getSkillsByCategory(category.key);
             if (skills.length === 0) return null;
+            const Icon = category.Icon;
 
             return (
-              <article key={category.key} className="capabilities__category card">
+              <article key={category.key} className="capabilities__category card holo-panel">
                 <header className="capabilities__category-header">
-                  <span className="capabilities__category-icon" aria-hidden="true">{category.icon}</span>
+                  <span className="capabilities__category-icon" aria-hidden="true">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
                   <h3 className="capabilities__category-title">{t(category.label)}</h3>
                 </header>
                 <div className="capabilities__skills">
@@ -61,8 +68,8 @@ export function Capabilities() {
         </div>
 
         {/* Skills Cloud */}
-        <div className="capabilities__cloud" aria-label="All skills overview">
-          <h3 className="capabilities__cloud-title">All Skills</h3>
+        <div className="capabilities__cloud" aria-label={t('sections.allSkills')}>
+          <h3 className="capabilities__cloud-title">{t('sections.allSkills')}</h3>
           <div className="capabilities__cloud-tags">
             {[...profileData.skills]
               .sort((a, b) => b.proficiency - a.proficiency)

@@ -6,7 +6,7 @@
  * skip it entirely — the portfolio beneath is always one click away.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Rocket, Compass, RotateCcw, Terminal } from 'lucide-react';
+import { Rocket, Compass, RotateCcw, Terminal, FastForward } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getTranslations } from '../../locales';
 import { Logo } from '../Logo';
@@ -118,10 +118,55 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
       aria-modal="true"
       aria-label={t('intro.enter')}
     >
+      <div className="intro__scene" aria-hidden="true">
+        <svg viewBox="0 0 640 360" className="intro__scene-svg" focusable="false">
+          <defs>
+            <radialGradient id="intro-planet" cx="38%" cy="32%" r="80%">
+              <stop offset="0%" stopColor="#0E5A5E" />
+              <stop offset="55%" stopColor="#062A2B" />
+              <stop offset="100%" stopColor="#02050A" />
+            </radialGradient>
+            <radialGradient id="intro-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#00D9C5" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#00D9C5" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="640" height="360" fill="#02050A" />
+          {Array.from({ length: 54 }).map((_, i) => (
+            <circle key={i} cx={14 + ((i * 97) % 612)} cy={10 + ((i * 53) % 300)} r={i % 7 === 0 ? 1.7 : 1} fill="#EAF4F2" opacity={0.22 + ((i * 11) % 10) / 16} />
+          ))}
+          <circle cx="470" cy="150" r="118" fill="url(#intro-glow)" />
+          <circle cx="470" cy="150" r="62" fill="url(#intro-planet)" stroke="#00D9C5" strokeOpacity="0.35" strokeWidth="1.5" />
+          <ellipse cx="470" cy="150" rx="118" ry="26" fill="none" stroke="#00D9C5" strokeOpacity="0.5" strokeWidth="1.4" transform="rotate(-14 470 150)" />
+          <ellipse cx="470" cy="150" rx="142" ry="34" fill="none" stroke="#C7FF4A" strokeOpacity="0.28" strokeWidth="1.2" transform="rotate(-14 470 150)" />
+          <circle cx="320" cy="216" r="86" fill="none" stroke="#00D9C5" strokeOpacity="0.12" strokeWidth="1.5" strokeDasharray="4 7" />
+          <g className="intro__station">
+            <ellipse cx="320" cy="216" rx="104" ry="30" fill="none" stroke="#00D9C5" strokeOpacity="0.45" strokeWidth="2" />
+            <ellipse cx="320" cy="216" rx="70" ry="20" fill="none" stroke="#C7FF4A" strokeOpacity="0.35" strokeWidth="1.5" />
+            <rect x="300" y="196" width="40" height="34" rx="6" fill="#0B3D42" stroke="#00D9C5" strokeOpacity="0.8" />
+            <circle cx="320" cy="186" r="7" fill="#00D9C5" />
+            <circle cx="238" cy="216" r="4" fill="#00D9C5" />
+            <circle cx="402" cy="216" r="4" fill="#FF713F" />
+            <circle cx="320" cy="246" r="3.5" fill="#EAF4F2" />
+          </g>
+          <circle cx="320" cy="252" r="3" fill="#C7FF4A" className="intro__signal-dot" />
+        </svg>
+      </div>
+
+      <button
+        type="button"
+        className="intro__skip btn btn-ghost btn-sm"
+        onClick={() => finish(true)}
+        aria-label={t('intro.skip')}
+      >
+        <FastForward size={15} aria-hidden="true" />
+        {t('intro.skip')}
+      </button>
+
       <div className="intro__panel">
         <Logo size="xl" animated ariaLabel="Salim Samet — THE DIGITAL WORLD" className="intro__logo" />
 
-        <div className="intro__terminal" aria-hidden="true">
+        <div className="intro__terminal holo-panel" aria-hidden="true">
           <span className="intro__terminal-bar">
             <Terminal size={14} />
             <span>MR ROBOT</span>
@@ -134,10 +179,11 @@ export function Intro({ replaySignal, onFinish }: IntroProps) {
             ))}
           </ul>
           {allShown && (
-            <p className="intro__title">
-              <span className="intro__name">SALIM SAMET</span>
-              <span className="intro__world">{t('world.title')}</span>
-            </p>
+            <div className="intro__title">
+              <p className="intro__welcome">{t('intro.welcome')}</p>
+              <p className="intro__name">SALIM SAMET</p>
+              <p className="intro__world">{t('intro.beginsHere')}</p>
+            </div>
           )}
         </div>
 
