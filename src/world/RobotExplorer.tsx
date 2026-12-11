@@ -14,8 +14,8 @@ import { robotAnimation, robotPosition, triggerRobotAnimation, useWorldStore, wo
 const BODY = '#18242B';
 const DARK = '#0A1116';
 const MID = '#2B3B45';
-const TEAL = '#00D9C5';
-const LIME = '#C7FF4A';
+const TEAL = '#48E0C9';
+const LIME = '#D0F06A';
 const ORANGE = '#FF713F';
 
 export function RobotExplorer() {
@@ -70,7 +70,7 @@ export function RobotExplorer() {
       }),
       visor: new THREE.MeshStandardMaterial({
         color: '#03191B',
-        emissive: '#00D9C5',
+        emissive: '#48E0C9',
         emissiveIntensity: 0.55,
         metalness: 0.2,
         roughness: 0.18,

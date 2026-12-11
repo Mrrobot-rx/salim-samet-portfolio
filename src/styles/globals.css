@@ -3,50 +3,52 @@
  * Premium cinematic portfolio design system
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+/* Fonts load from index.html <link> tags (preconnect + stylesheet) so CSS
+   parsing never blocks on the font request. */
 
 :root {
-  /* Core Brand Colors */
-  --color-bg: #05090D;
-  --color-deep-space: #02050A;
-  --color-bg-elevated: #062A2B;
-  --color-bg-card: rgba(6, 42, 43, 0.8);
-  --color-bg-glass: rgba(6, 42, 43, 0.6);
-  --color-holo: rgba(6, 42, 43, 0.42);
-  --color-muted-grey: #8A999A;
+  /* Core Brand Colors — Orbital Editorial: obsidian surfaces, disciplined
+     teal for interaction, lime kept as a rare secondary accent. */
+  --color-bg: #080B10;
+  --color-deep-space: #0D131A;
+  --color-bg-elevated: #141E27;
+  --color-bg-card: rgba(20, 30, 39, 0.8);
+  --color-bg-glass: rgba(20, 30, 39, 0.6);
+  --color-holo: rgba(20, 30, 39, 0.42);
+  --color-muted-grey: #A6B2B4;
 
-  --color-primary: #00D9C5;      /* Electric teal */
-  --color-primary-dim: rgba(0, 217, 197, 0.15);
-  --color-primary-glow: rgba(0, 217, 197, 0.4);
+  --color-primary: #48E0C9;      /* Primary teal */
+  --color-primary-dim: rgba(72, 224, 201, 0.12);
+  --color-primary-glow: rgba(72, 224, 201, 0.35);
 
-  --color-accent: #C7FF4A;       /* Neon lime */
-  --color-accent-dim: rgba(199, 255, 74, 0.15);
-  --color-accent-glow: rgba(199, 255, 74, 0.4);
+  --color-accent: #D0F06A;       /* Rare secondary lime */
+  --color-accent-dim: rgba(208, 240, 106, 0.12);
+  --color-accent-glow: rgba(208, 240, 106, 0.35);
 
-  --color-warning: #FF713F;      /* Burnt orange */
+  --color-warning: #FF713F;      /* Burnt orange — status only */
   --color-warning-dim: rgba(255, 113, 63, 0.15);
 
-  --color-text: #EAF4F2;         /* Soft white */
-  --color-text-muted: #8A999A;   /* Muted grey */
-  --color-text-dim: rgba(138, 153, 154, 0.72);
+  --color-text: #F0F3EF;         /* Soft white */
+  --color-text-muted: #A6B2B4;   /* Secondary text */
+  --color-text-dim: rgba(166, 178, 180, 0.72);
 
-  --color-border: rgba(0, 217, 197, 0.2);
-  --color-border-strong: rgba(0, 217, 197, 0.4);
-  --color-line: rgba(0, 217, 197, 0.16);
-  --color-line-strong: rgba(0, 217, 197, 0.45);
+  --color-border: #26343C;
+  --color-border-strong: rgba(72, 224, 201, 0.38);
+  --color-line: rgba(72, 224, 201, 0.14);
+  --color-line-strong: rgba(72, 224, 201, 0.42);
 
   /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #00D9C5 0%, #00A396 100%);
-  --gradient-accent: linear-gradient(135deg, #C7FF4A 0%, #A8E600 100%);
+  --gradient-primary: linear-gradient(135deg, #48E0C9 0%, #2BB8A3 100%);
+  --gradient-accent: linear-gradient(135deg, #D0F06A 0%, #A9D64D 100%);
   --gradient-warning: linear-gradient(135deg, #FF713F 0%, #E85A2C 100%);
-  --gradient-bg: radial-gradient(ellipse at 50% 0%, rgba(6, 42, 43, 0.6) 0%, #05090D 70%);
-  --gradient-card: linear-gradient(145deg, rgba(6, 42, 43, 0.9) 0%, rgba(5, 9, 13, 0.9) 100%);
-  --gradient-glow: radial-gradient(circle at center, rgba(0, 217, 197, 0.1) 0%, transparent 70%);
+  --gradient-bg: radial-gradient(ellipse at 50% 0%, rgba(13, 19, 26, 0.65) 0%, #080B10 70%);
+  --gradient-card: linear-gradient(145deg, rgba(20, 30, 39, 0.92) 0%, rgba(8, 11, 16, 0.92) 100%);
+  --gradient-glow: radial-gradient(circle at center, rgba(72, 224, 201, 0.08) 0%, transparent 70%);
 
   /* Typography */
-  --font-heading: 'Space Grotesk', 'Sora', system-ui, sans-serif;
-  --font-body: 'Geist', 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Geist Mono', ui-monospace, monospace;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Fluid Typography Scale */
   --text-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.8rem);
@@ -86,11 +88,11 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
   --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.6);
-  --shadow-glow-primary: 0 0 24px rgba(0, 217, 197, 0.3);
-  --shadow-glow-accent: 0 0 24px rgba(199, 255, 74, 0.3);
+  --shadow-glow-primary: 0 0 24px rgba(72, 224, 201, 0.3);
+  --shadow-glow-accent: 0 0 24px rgba(208, 240, 106, 0.3);
   --shadow-glow-warning: 0 0 24px rgba(255, 113, 63, 0.3);
   --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-  --shadow-holo: 0 0 0 1px rgba(0, 217, 197, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 32px rgba(0, 217, 197, 0.08);
+  --shadow-holo: 0 0 0 1px rgba(72, 224, 201, 0.08), 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 32px rgba(72, 224, 201, 0.08);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -119,8 +121,10 @@
 
 /* RTL Support */
 [dir="rtl"] {
-  --font-heading: 'Space Grotesk', 'Sora', 'Noto Sans Arabic', system-ui, sans-serif;
-  --font-body: 'Geist', 'Inter', 'Noto Sans Arabic', system-ui, sans-serif;
+  /* Arabic shaping: Noto Sans Arabic leads; Space Grotesk stays only for
+     Latin numerals/identifiers — never for dragged Arabic letterforms. */
+  --font-heading: 'Noto Sans Arabic', 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
 }
 
 [dir="rtl"] *,
@@ -416,7 +420,7 @@ pre code {
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 217, 197, 0.4);
+  box-shadow: 0 8px 24px rgba(72, 224, 201, 0.4);
 }
 
 .btn-primary:active {
@@ -466,7 +470,7 @@ pre code {
 
 .btn-accent:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(199, 255, 74, 0.4);
+  box-shadow: 0 8px 24px rgba(208, 240, 106, 0.4);
 }
 
 .btn-warning {
@@ -676,7 +680,7 @@ pre code {
 
 @keyframes glow {
   0%, 100% { box-shadow: var(--shadow-glow-primary); }
-  50% { box-shadow: 0 0 48px rgba(0, 217, 197, 0.5); }
+  50% { box-shadow: 0 0 48px rgba(72, 224, 201, 0.5); }
 }
 
 @keyframes shimmer {
@@ -791,8 +795,8 @@ main {
   pointer-events: none;
   z-index: var(--z-bg);
   background-image:
-    linear-gradient(rgba(0, 217, 197, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 217, 197, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(72, 224, 201, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(72, 224, 201, 0.03) 1px, transparent 1px);
   background-size: 60px 60px;
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
 }
@@ -810,7 +814,7 @@ main {
 .glow-orb-1 {
   width: 400px;
   height: 400px;
-  background: radial-gradient(circle, rgba(0, 217, 197, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(72, 224, 201, 0.15) 0%, transparent 70%);
   top: -100px;
   right: -100px;
   animation-delay: 0s;
@@ -819,7 +823,7 @@ main {
 .glow-orb-2 {
   width: 300px;
   height: 300px;
-  background: radial-gradient(circle, rgba(199, 255, 74, 0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(208, 240, 106, 0.1) 0%, transparent 70%);
   bottom: -50px;
   left: -50px;
   animation-delay: -3s;
@@ -847,7 +851,7 @@ main {
 
 .holo-panel {
   position: relative;
-  background: linear-gradient(160deg, rgba(6, 42, 43, 0.72), rgba(5, 9, 13, 0.88));
+  background: linear-gradient(160deg, rgba(20, 30, 39, 0.72), rgba(5, 9, 13, 0.88));
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-holo);

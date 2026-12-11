@@ -391,7 +391,7 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
             camera={{ position: [0, 7.2, 19.5], fov: 52, near: 0.1, far: 320 }}
             onError={() => setWebglFailed(true)}
           >
-            <color attach="background" args={['#05090D']} />
+            <color attach="background" args={['#080B10']} />
             <OrbitalStation quality={effectiveQuality} labels={labels} hubLabel={t('world.hub')} />
             <RobotExplorer />
           </Canvas>

@@ -67,8 +67,8 @@ function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titl
         <title id={titleId}>Orbit signal artwork</title>
         <defs>
           <radialGradient id="art-orbit-bg" cx="50%" cy="38%" r="75%">
-            <stop offset="0%" stopColor="#062A2B" />
-            <stop offset="100%" stopColor="#05090D" />
+            <stop offset="0%" stopColor="#141E27" />
+            <stop offset="100%" stopColor="#080B10" />
           </radialGradient>
         </defs>
         <rect width="400" height="260" fill="url(#art-orbit-bg)" />
@@ -78,17 +78,17 @@ function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titl
             cx={18 + ((i * 137) % 370)}
             cy={16 + ((i * 83) % 230)}
             r={i % 5 === 0 ? 1.8 : 1}
-            fill="#EAF4F2"
+            fill="#F0F3EF"
             opacity={0.25 + ((i * 7) % 10) / 14}
           />
         ))}
-        <circle cx="200" cy="130" r="52" fill="#0B3D42" />
-        <circle cx="200" cy="130" r="58" fill="none" stroke="#00D9C5" strokeWidth="2" opacity="0.7" />
-        <ellipse cx="200" cy="130" rx="150" ry="44" fill="none" stroke="#00D9C5" strokeWidth="1.5" strokeDasharray="6 7" opacity="0.85" transform="rotate(-14 200 130)" />
-        <ellipse cx="200" cy="130" rx="115" ry="80" fill="none" stroke="#C7FF4A" strokeWidth="1.2" opacity="0.45" transform="rotate(24 200 130)" />
-        <circle cx="322" cy="96" r="6" fill="#C7FF4A" />
+        <circle cx="200" cy="130" r="52" fill="#141E27" />
+        <circle cx="200" cy="130" r="58" fill="none" stroke="#48E0C9" strokeWidth="2" opacity="0.7" />
+        <ellipse cx="200" cy="130" rx="150" ry="44" fill="none" stroke="#48E0C9" strokeWidth="1.5" strokeDasharray="6 7" opacity="0.85" transform="rotate(-14 200 130)" />
+        <ellipse cx="200" cy="130" rx="115" ry="80" fill="none" stroke="#D0F06A" strokeWidth="1.2" opacity="0.45" transform="rotate(24 200 130)" />
+        <circle cx="322" cy="96" r="6" fill="#D0F06A" />
         <circle cx="96" cy="176" r="4" fill="#FF713F" />
-        <circle cx="200" cy="130" r="10" fill="#00D9C5" />
+        <circle cx="200" cy="130" r="10" fill="#48E0C9" />
       </svg>
     );
   }
@@ -98,7 +98,7 @@ function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titl
         <title id={titleId}>Desert circuit artwork</title>
         <defs>
           <linearGradient id="art-dunes-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#062A2B" />
+            <stop offset="0%" stopColor="#141E27" />
             <stop offset="62%" stopColor="#0A2E33" />
             <stop offset="100%" stopColor="#3A2415" />
           </linearGradient>
@@ -108,10 +108,10 @@ function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titl
         <circle cx="308" cy="58" r="34" fill="none" stroke="#FF713F" strokeWidth="1.5" opacity="0.4" />
         <path d="M0 168 Q 110 118 210 152 T 400 138 V260 H0 Z" fill="#0E2B24" />
         <path d="M0 196 Q 130 156 240 186 T 400 176 V260 H0 Z" fill="#081C22" />
-        <path d="M0 228 Q 160 200 400 216 V260 H0 Z" fill="#05090D" />
-        <path d="M40 210 L120 188 L200 206 L290 184 L360 202" fill="none" stroke="#C7FF4A" strokeWidth="2" opacity="0.8" />
+        <path d="M0 228 Q 160 200 400 216 V260 H0 Z" fill="#080B10" />
+        <path d="M40 210 L120 188 L200 206 L290 184 L360 202" fill="none" stroke="#D0F06A" strokeWidth="2" opacity="0.8" />
         {Array.from({ length: 12 }).map((_, i) => (
-          <circle key={i} cx={34 + i * 31} cy={196 - (i % 4) * 7} r="2.4" fill="#00D9C5" />
+          <circle key={i} cx={34 + i * 31} cy={196 - (i % 4) * 7} r="2.4" fill="#48E0C9" />
         ))}
       </svg>
     );
@@ -121,8 +121,8 @@ function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titl
       <title id={titleId}>Data garden artwork</title>
       <defs>
         <linearGradient id="art-garden-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#062A2B" />
-          <stop offset="100%" stopColor="#05090D" />
+          <stop offset="0%" stopColor="#141E27" />
+          <stop offset="100%" stopColor="#080B10" />
         </linearGradient>
       </defs>
       <rect width="400" height="260" fill="url(#art-garden-bg)" />
@@ -133,13 +133,13 @@ function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titl
           const h = 14 + ((col * 7 + row * 13) % 26);
           return (
             <g key={`${col}-${row}`} opacity={0.55 + ((col + row) % 3) * 0.18}>
-              <rect x={x} y={y + 34 - h} width="10" height={h} rx="3" fill={col % 3 === 0 ? '#C7FF4A' : '#00D9C5'} />
-              <circle cx={x + 5} cy={y + 30 - h} r="5" fill={row % 2 === 0 ? '#FF713F' : '#C7FF4A'} />
+              <rect x={x} y={y + 34 - h} width="10" height={h} rx="3" fill={col % 3 === 0 ? '#D0F06A' : '#48E0C9'} />
+              <circle cx={x + 5} cy={y + 30 - h} r="5" fill={row % 2 === 0 ? '#FF713F' : '#D0F06A'} />
             </g>
           );
         }),
       )}
-      <path d="M24 244 H376" stroke="#00D9C5" strokeWidth="2" opacity="0.6" />
+      <path d="M24 244 H376" stroke="#48E0C9" strokeWidth="2" opacity="0.6" />
     </svg>
   );
 }

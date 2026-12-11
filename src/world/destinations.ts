@@ -59,13 +59,13 @@ function destination(
 }
 
 export const DESTINATIONS: DestinationDefinition[] = [
-  destination(0, 'signal-core', '#signal', 'primary', '#00D9C5', 'world.destinations.signalCore'),
-  destination(1, 'origin', '#mindset', 'accent', '#C7FF4A', 'world.destinations.origin'),
-  destination(2, 'systems', '#capabilities', 'primary', '#00D9C5', 'world.destinations.systems'),
-  destination(3, 'innovation-lab', '#lab', 'accent', '#C7FF4A', 'world.destinations.innovationLab'),
+  destination(0, 'signal-core', '#signal', 'primary', '#48E0C9', 'world.destinations.signalCore'),
+  destination(1, 'origin', '#mindset', 'accent', '#D0F06A', 'world.destinations.origin'),
+  destination(2, 'systems', '#capabilities', 'primary', '#48E0C9', 'world.destinations.systems'),
+  destination(3, 'innovation-lab', '#lab', 'accent', '#D0F06A', 'world.destinations.innovationLab'),
   destination(4, 'creative-dimension', '#mindset', 'warning', '#FF713F', 'world.destinations.creativeDimension'),
-  destination(5, 'memory-archive', '#knowledge', 'primary', '#00D9C5', 'world.destinations.memoryArchive'),
-  destination(6, 'global-gateway', '#connections', 'accent', '#C7FF4A', 'world.destinations.globalGateway'),
+  destination(5, 'memory-archive', '#knowledge', 'primary', '#48E0C9', 'world.destinations.memoryArchive'),
+  destination(6, 'global-gateway', '#connections', 'accent', '#D0F06A', 'world.destinations.globalGateway'),
   destination(7, 'transmission', '#next-signal', 'warning', '#FF713F', 'world.destinations.transmission'),
 ];
 

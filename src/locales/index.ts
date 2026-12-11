@@ -48,9 +48,19 @@ export type TranslationKeys = {
   // Hero / The Signal
   hero: {
     greeting: string;
+    role: string;
     introduction: string;
     cta: string;
+    primaryWork: string;
+    enterWorld: string;
+    contact: string;
     scrollHint: string;
+    stats: {
+      experience: string;
+      projects: string;
+      languages: string;
+      certificates: string;
+    };
   };
   // About / The Mindset
   about: {
@@ -424,9 +434,19 @@ export const en: TranslationKeys = {
   },
   hero: {
     greeting: 'Hello, I\'m Salim Samet.',
-    introduction: 'Welcome to my digital world — where IT expertise meets AI innovation and creative exploration.',
+    role: 'IT SUPPORT · AI & WORKFLOW AUTOMATION · DIGITAL SOLUTIONS',
+    introduction: 'Building practical digital solutions through technology, AI and automation — IT support, intelligent workflows, product concepts and creative technology.',
     cta: 'Explore the Universe',
+    primaryWork: 'Explore My Work',
+    enterWorld: 'Enter The Digital World',
+    contact: 'Contact Me',
     scrollHint: 'Scroll to begin',
+    stats: {
+      experience: 'Years Experience',
+      projects: 'Major Projects',
+      languages: 'Languages',
+      certificates: 'Certificates',
+    },
   },
   about: {
     title: 'THE MINDSET',
@@ -798,9 +818,19 @@ export const fr: TranslationKeys = {
   },
   hero: {
     greeting: 'Bonjour, je suis Salim Samet.',
-    introduction: 'Bienvenue dans mon univers numérique — où l\'expertise IT rencontre l\'innovation IA et l\'exploration créative.',
+    role: 'SUPPORT IT · IA & AUTOMATISATION · SOLUTIONS NUMÉRIQUES',
+    introduction: 'Je construis des solutions numériques pratiques grâce à la technologie, à l’IA et à l’automatisation — support IT, flux intelligents, concepts produits et technologie créative.',
     cta: 'Explorer l\'Univers',
+    primaryWork: 'Découvrir mon travail',
+    enterWorld: 'Entrer dans le monde numérique',
+    contact: 'Me contacter',
     scrollHint: 'Faites défiler pour commencer',
+    stats: {
+      experience: 'Années d’expérience',
+      projects: 'Projets majeurs',
+      languages: 'Langues',
+      certificates: 'Certificats',
+    },
   },
   about: {
     title: 'L\'ÉTAT D\'ESPRIT',
@@ -1172,9 +1202,19 @@ export const ar: TranslationKeys = {
   },
   hero: {
     greeting: 'مرحباً، أنا سليم سامت.',
-    introduction: 'أهلاً بكم في كونِي الرقمي — حيث تلتقي خبرة تكنولوجيا المعلومات بابتكار الذكاء الاصطناعي والاستكشاف الإبداعي.',
+    role: 'الدعم التقني · الذكاء الاصطناعي وأتمتة سير العمل · الحلول الرقمية',
+    introduction: 'أبني حلولاً رقمية عملية بالتكنولوجيا والذكاء الاصطناعي والأتمتة — دعم تقني، وسير عمل ذكي، ومفاهيم منتجات، وتكنولوجيا إبداعية.',
     cta: 'استكشف الكون',
+    primaryWork: 'استكشف عملي',
+    enterWorld: 'ادخل العالم الرقمي',
+    contact: 'تواصل معي',
     scrollHint: 'مرر للبدء',
+    stats: {
+      experience: 'سنوات الخبرة',
+      projects: 'مشاريع رئيسية',
+      languages: 'لغات',
+      certificates: 'شهادات',
+    },
   },
   about: {
     title: 'العقلية',
@@ -1546,9 +1586,19 @@ export const arDZ: TranslationKeys = {
   },
   hero: {
     greeting: 'سلام، أنا سليم سامت.',
-    introduction: 'مرحباً بكم في كونِي الرقمي — حيث تلتقي الخبرة التقنية بالذكاء الاصطناعي والإبداع.',
+    role: 'الدعم التقني · الذكاء الاصطناعي والأتمتة · الحلول الرقمية',
+    introduction: 'نبني حلول ديجيتال عملية بالتكنولوجيا والذكاء الاصطناعي والأتمتة — دعم تقني، خدمة ذكية، أفكار برودوي، وتكنولوجيا إبداعية.',
     cta: 'اكتشف الكون',
+    primaryWork: 'اكتشف خدمتي',
+    enterWorld: 'ادخل العالم الرقمي',
+    contact: 'تواصل معايا',
     scrollHint: 'مرر للبداية',
+    stats: {
+      experience: 'سنين خبرة',
+      projects: 'مشاريع كبار',
+      languages: 'لغات',
+      certificates: 'شهادات',
+    },
   },
   about: {
     title: 'العقلية',

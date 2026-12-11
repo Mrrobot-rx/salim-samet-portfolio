@@ -18,8 +18,8 @@ import { getTranslations } from '../../locales';
 import './Intro.css';
 
 const SEEN_KEY = 'salim-portfolio-intro-seen';
-const SCENE_MS = 1150;
-const LINE_STAGGER_MS = 280;
+const SCENE_MS = 300;
+const LINE_STAGGER_MS = 90;
 
 interface IntroProps {
   /** Bumped by the parent to replay the intro on demand. */

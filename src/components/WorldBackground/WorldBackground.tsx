@@ -172,7 +172,7 @@ export function WorldBackground() {
                 ctx.beginPath();
                 ctx.moveTo(p.x, p.y);
                 ctx.lineTo(q.x, q.y);
-                ctx.strokeStyle = `rgba(0,217,197,${opacity.toFixed(3)})`;
+                ctx.strokeStyle = `rgba(72, 224, 201,${opacity.toFixed(3)})`;
                 ctx.stroke();
               }
             }

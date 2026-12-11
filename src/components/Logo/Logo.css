@@ -106,11 +106,11 @@
 }
 
 .logo:hover .logo__outer-ring {
-  filter: drop-shadow(0 0 8px #00D9C5);
+  filter: drop-shadow(0 0 8px #48E0C9);
 }
 
 .logo:hover .logo__hexagon {
-  filter: drop-shadow(0 0 8px #C7FF4A);
+  filter: drop-shadow(0 0 8px #D0F06A);
 }
 
 .logo:hover .logo__letter {

@@ -50,27 +50,27 @@ export function Signal({ onReplayIntro, onEnterWorld }: SignalProps) {
           <defs>
             <radialGradient id="signal-planet" cx="38%" cy="32%" r="80%">
               <stop offset="0%" stopColor="#0E5A5E" />
-              <stop offset="55%" stopColor="#062A2B" />
+              <stop offset="55%" stopColor="#141E27" />
               <stop offset="100%" stopColor="#02050A" />
             </radialGradient>
             <radialGradient id="signal-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#00D9C5" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#00D9C5" stopOpacity="0" />
+              <stop offset="0%" stopColor="#48E0C9" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#48E0C9" stopOpacity="0" />
             </radialGradient>
           </defs>
           <circle cx="470" cy="150" r="118" fill="url(#signal-glow)" />
-          <circle cx="470" cy="150" r="62" fill="url(#signal-planet)" stroke="#00D9C5" strokeOpacity="0.35" strokeWidth="1.5" />
-          <ellipse cx="470" cy="150" rx="118" ry="26" fill="none" stroke="#00D9C5" strokeOpacity="0.5" strokeWidth="1.4" transform="rotate(-14 470 150)" />
-          <ellipse cx="470" cy="150" rx="142" ry="34" fill="none" stroke="#C7FF4A" strokeOpacity="0.28" strokeWidth="1.2" transform="rotate(-14 470 150)" />
-          <circle cx="320" cy="262" r="86" fill="none" stroke="#00D9C5" strokeOpacity="0.14" strokeWidth="1.5" strokeDasharray="4 7" />
+          <circle cx="470" cy="150" r="62" fill="url(#signal-planet)" stroke="#48E0C9" strokeOpacity="0.35" strokeWidth="1.5" />
+          <ellipse cx="470" cy="150" rx="118" ry="26" fill="none" stroke="#48E0C9" strokeOpacity="0.5" strokeWidth="1.4" transform="rotate(-14 470 150)" />
+          <ellipse cx="470" cy="150" rx="142" ry="34" fill="none" stroke="#D0F06A" strokeOpacity="0.28" strokeWidth="1.2" transform="rotate(-14 470 150)" />
+          <circle cx="320" cy="262" r="86" fill="none" stroke="#48E0C9" strokeOpacity="0.14" strokeWidth="1.5" strokeDasharray="4 7" />
           <g className="signal__tower-station">
-            <ellipse cx="320" cy="262" rx="104" ry="30" fill="none" stroke="#00D9C5" strokeOpacity="0.5" strokeWidth="2" />
-            <ellipse cx="320" cy="262" rx="70" ry="20" fill="none" stroke="#C7FF4A" strokeOpacity="0.4" strokeWidth="1.5" />
-            <rect x="300" y="242" width="40" height="34" rx="6" fill="#0B3D42" stroke="#00D9C5" strokeOpacity="0.85" />
-            <circle cx="320" cy="232" r="7" fill="#00D9C5" />
-            <circle cx="238" cy="262" r="4" fill="#00D9C5" />
+            <ellipse cx="320" cy="262" rx="104" ry="30" fill="none" stroke="#48E0C9" strokeOpacity="0.5" strokeWidth="2" />
+            <ellipse cx="320" cy="262" rx="70" ry="20" fill="none" stroke="#D0F06A" strokeOpacity="0.4" strokeWidth="1.5" />
+            <rect x="300" y="242" width="40" height="34" rx="6" fill="#141E27" stroke="#48E0C9" strokeOpacity="0.85" />
+            <circle cx="320" cy="232" r="7" fill="#48E0C9" />
+            <circle cx="238" cy="262" r="4" fill="#48E0C9" />
             <circle cx="402" cy="262" r="4" fill="#FF713F" />
-            <circle cx="320" cy="292" r="3.5" fill="#EAF4F2" />
+            <circle cx="320" cy="292" r="3.5" fill="#F0F3EF" />
           </g>
         </svg>
       </div>
@@ -93,31 +93,39 @@ export function Signal({ onReplayIntro, onEnterWorld }: SignalProps) {
             <span className="signal__name">SALIM SAMET</span>
           </h1>
 
+          {/* Professional role line — identity first, world second. */}
+          <p className={`signal__role ${isVisible ? 'signal__subheadline--visible' : ''}`}>
+            {t('hero.role')}
+          </p>
+
           {/* Subheadline */}
           <p className={`signal__subheadline ${isVisible ? 'signal__subheadline--visible' : ''}`}>
             {t('hero.introduction')}
           </p>
 
-          {/* CTAs — entering the explorable world is the primary journey;
-              the DOM portfolio stays one click below throughout. */}
+          {/* CTAs — professional portfolio first (Explore Work), the
+              immersive world second, contact always one tap away. The DOM
+              portfolio stays reachable without entering 3D. */}
           <div className={`signal__cta ${isVisible ? 'signal__cta--visible' : ''}`}>
+            <a href="#lab" className="btn btn-primary btn-lg signal__cta-button">
+              {t('hero.primaryWork')}
+              <ArrowRight size={20} aria-hidden="true" />
+            </a>
             {onEnterWorld ? (
               <button
                 type="button"
-                className="btn btn-primary btn-lg signal__cta-button"
+                className="btn btn-secondary btn-lg signal__cta-button"
                 onClick={onEnterWorld}
               >
-                {t('intro.enter')}
-                <ArrowRight size={20} aria-hidden="true" />
+                {t('hero.enterWorld')}
               </button>
             ) : (
-              <a href="#mindset" className="btn btn-primary btn-lg signal__cta-button">
-                {t('hero.cta')}
-                <ArrowRight size={20} aria-hidden="true" />
+              <a href="#world-map" className="btn btn-secondary btn-lg signal__cta-button">
+                {t('hero.enterWorld')}
               </a>
             )}
-            <a href="#world-map" className="btn btn-secondary btn-lg signal__cta-button">
-              {t('world.title')}
+            <a href="#next-signal" className="btn btn-ghost btn-lg signal__cta-button">
+              {t('hero.contact')}
             </a>
           </div>
 
@@ -138,22 +146,22 @@ export function Signal({ onReplayIntro, onEnterWorld }: SignalProps) {
             <div className="signal__stat">
               <Wrench size={18} className="signal__stat-icon" aria-hidden="true" />
               <span className="signal__stat-value">7+</span>
-              <span className="signal__stat-label">Years Experience</span>
+              <span className="signal__stat-label">{t('hero.stats.experience')}</span>
             </div>
             <div className="signal__stat">
               <FolderGit2 size={18} className="signal__stat-icon" aria-hidden="true" />
               <span className="signal__stat-value">4</span>
-              <span className="signal__stat-label">Major Projects</span>
+              <span className="signal__stat-label">{t('hero.stats.projects')}</span>
             </div>
             <div className="signal__stat">
               <Languages size={18} className="signal__stat-icon" aria-hidden="true" />
               <span className="signal__stat-value">5</span>
-              <span className="signal__stat-label">Languages</span>
+              <span className="signal__stat-label">{t('hero.stats.languages')}</span>
             </div>
             <div className="signal__stat">
               <Award size={18} className="signal__stat-icon" aria-hidden="true" />
               <span className="signal__stat-value">2</span>
-              <span className="signal__stat-label">Certificates</span>
+              <span className="signal__stat-label">{t('hero.stats.certificates')}</span>
             </div>
           </div>
         </div>

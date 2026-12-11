@@ -63,13 +63,13 @@ export function Logo({
       <defs>
         {/* Primary Gradient */}
         <linearGradient id="logo-gradient-primary" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#00D9C5" />
+          <stop offset="0%" stopColor="#48E0C9" />
           <stop offset="100%" stopColor="#00A396" />
         </linearGradient>
 
         {/* Accent Gradient */}
         <linearGradient id="logo-gradient-accent" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#C7FF4A" />
+          <stop offset="0%" stopColor="#D0F06A" />
           <stop offset="100%" stopColor="#A8E600" />
         </linearGradient>
 

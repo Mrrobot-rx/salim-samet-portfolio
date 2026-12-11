@@ -28,7 +28,7 @@ function makeLabelTexture(text: string, accentHex: string): THREE.CanvasTexture 
   ctx.strokeStyle = accentHex;
   ctx.lineWidth = 4;
   ctx.stroke();
-  ctx.fillStyle = '#EAF4F2';
+  ctx.fillStyle = '#F0F3EF';
   const fontStack = '"Space Grotesk", "Noto Sans Arabic", system-ui, sans-serif';
   let fontSize = 34;
   ctx.font = `600 ${fontSize}px ${fontStack}`;
@@ -58,8 +58,8 @@ function makePlanetTexture(): THREE.CanvasTexture {
   if (!ctx) return tex;
 
   const ocean = ctx.createLinearGradient(0, 0, 0, 512);
-  ocean.addColorStop(0, '#0B3D42');
-  ocean.addColorStop(0.5, '#062A2B');
+  ocean.addColorStop(0, '#141E27');
+  ocean.addColorStop(0.5, '#141E27');
   ocean.addColorStop(1, '#04191C');
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, 1024, 512);
@@ -102,7 +102,7 @@ function makePlanetTexture(): THREE.CanvasTexture {
 
   // Wispy cloud bands
   ctx.globalAlpha = 0.16;
-  ctx.fillStyle = '#EAF4F2';
+  ctx.fillStyle = '#F0F3EF';
   for (let i = 0; i < 90; i++) {
     const x = rand() * 1024;
     const y = rand() * 512;
@@ -114,7 +114,7 @@ function makePlanetTexture(): THREE.CanvasTexture {
   ctx.globalAlpha = 1;
 
   // Sparse city-light clusters on the night side region
-  ctx.fillStyle = '#C7FF4A';
+  ctx.fillStyle = '#D0F06A';
   for (let i = 0; i < 260; i++) {
     const x = 560 + rand() * 400;
     const y = 90 + rand() * 330;
@@ -266,7 +266,7 @@ function DestinationStructure({
       {isVisited && (
         <mesh position={[1.65, 3.55, 0.55]}>
           <octahedronGeometry args={[0.16, 0]} />
-          <meshBasicMaterial color="#C7FF4A" />
+          <meshBasicMaterial color="#D0F06A" />
         </mesh>
       )}
 
@@ -319,20 +319,20 @@ function Planet({ quality }: { quality: QualityMode }) {
       </mesh>
       <mesh ref={atmosphere} scale={1.045}>
         <sphereGeometry args={[21, quality === 'high' ? 40 : 24, quality === 'high' ? 40 : 24]} />
-        <meshBasicMaterial color="#00D9C5" transparent opacity={0.1} side={THREE.BackSide} depthWrite={false} />
+        <meshBasicMaterial color="#48E0C9" transparent opacity={0.1} side={THREE.BackSide} depthWrite={false} />
       </mesh>
       <mesh ref={ring} rotation={[Math.PI / 2.35, 0.15, 0]}>
         <ringGeometry args={[27, 34, 64]} />
-        <meshBasicMaterial color="#00D9C5" transparent opacity={0.16} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#48E0C9" transparent opacity={0.16} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       <mesh rotation={[Math.PI / 2.35, 0.15, 0]}>
         <ringGeometry args={[35, 37, 64]} />
-        <meshBasicMaterial color="#C7FF4A" transparent opacity={0.1} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#D0F06A" transparent opacity={0.1} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       {/* small moon */}
       <mesh position={[36, 14, -30]}>
         <sphereGeometry args={[3.2, 20, 20]} />
-        <meshStandardMaterial color="#8A999A" roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial color="#A6B2B4" roughness={0.9} metalness={0.05} />
       </mesh>
     </group>
   );
@@ -494,9 +494,9 @@ function Starfield({ quality }: { quality: QualityMode }) {
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const palette = [
-      new THREE.Color('#EAF4F2'),
-      new THREE.Color('#00D9C5'),
-      new THREE.Color('#C7FF4A'),
+      new THREE.Color('#F0F3EF'),
+      new THREE.Color('#48E0C9'),
+      new THREE.Color('#D0F06A'),
       new THREE.Color('#FFB59A'),
     ];
     for (let i = 0; i < count; i++) {
@@ -534,7 +534,7 @@ function Starfield({ quality }: { quality: QualityMode }) {
 function Hub({ label }: { label: string }) {
   const core = useRef<THREE.Mesh>(null);
   const halo = useRef<THREE.Mesh>(null);
-  const texture = useMemo(() => makeLabelTexture(label, '#00D9C5'), [label]);
+  const texture = useMemo(() => makeLabelTexture(label, '#48E0C9'), [label]);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -550,16 +550,16 @@ function Hub({ label }: { label: string }) {
       </mesh>
       <mesh position={[0, 0.3, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[5.2, 5.65, 64]} />
-        <meshBasicMaterial color="#00D9C5" transparent opacity={0.7} />
+        <meshBasicMaterial color="#48E0C9" transparent opacity={0.7} />
       </mesh>
 
       <mesh ref={core} position={[0, 2.3, 0]} castShadow>
         <icosahedronGeometry args={[1.25, 1]} />
-        <meshStandardMaterial color="#123B3E" emissive="#00D9C5" emissiveIntensity={0.55} metalness={0.65} roughness={0.3} flatShading />
+        <meshStandardMaterial color="#123B3E" emissive="#48E0C9" emissiveIntensity={0.55} metalness={0.65} roughness={0.3} flatShading />
       </mesh>
       <mesh ref={halo} position={[0, 2.3, 0]} rotation={[Math.PI / 2.4, 0, 0]}>
         <torusGeometry args={[2.05, 0.05, 8, 64]} />
-        <meshBasicMaterial color="#C7FF4A" transparent opacity={0.75} />
+        <meshBasicMaterial color="#D0F06A" transparent opacity={0.75} />
       </mesh>
       <mesh position={[0, 1.45, 0]}>
         <cylinderGeometry args={[0.32, 0.55, 1.5, 24]} />
@@ -573,11 +573,11 @@ function Hub({ label }: { label: string }) {
       </mesh>
       <mesh position={[0, 4.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.05, 0.035, 8, 48]} />
-        <meshBasicMaterial color="#00D9C5" transparent opacity={0.65} />
+        <meshBasicMaterial color="#48E0C9" transparent opacity={0.65} />
       </mesh>
       <mesh position={[0, 5.52, 0]}>
         <sphereGeometry args={[0.13, 14, 12]} />
-        <meshBasicMaterial color="#C7FF4A" />
+        <meshBasicMaterial color="#D0F06A" />
       </mesh>
 
       {/* tiered deck step + warm service ring around the hub */}
@@ -603,7 +603,7 @@ function Hub({ label }: { label: string }) {
             </mesh>
             <mesh position={[2.8, 0.16, 0]}>
               <sphereGeometry args={[0.09, 10, 8]} />
-              <meshBasicMaterial color="#00D9C5" />
+              <meshBasicMaterial color="#48E0C9" />
             </mesh>
           </group>
         );
@@ -622,11 +622,11 @@ function Hub({ label }: { label: string }) {
             </mesh>
             <mesh position={[0, 1.25, 0]} rotation={[-0.32, 0, 0]}>
               <boxGeometry args={[1.5, 0.95, 0.06]} />
-              <meshStandardMaterial color="#062A2B" emissive="#00D9C5" emissiveIntensity={0.5} metalness={0.3} roughness={0.4} transparent opacity={0.92} />
+              <meshStandardMaterial color="#141E27" emissive="#48E0C9" emissiveIntensity={0.5} metalness={0.3} roughness={0.4} transparent opacity={0.92} />
             </mesh>
             <mesh position={[0, 1.05, 0.14]} rotation={[-0.32, 0, 0]}>
               <boxGeometry args={[1.2, 0.07, 0.02]} />
-              <meshBasicMaterial color="#C7FF4A" />
+              <meshBasicMaterial color="#D0F06A" />
             </mesh>
           </group>
         );
@@ -640,7 +640,7 @@ function Hub({ label }: { label: string }) {
         </mesh>
         <mesh position={[0, 1.9, 0]} rotation={[-0.25, 0, 0]}>
           <boxGeometry args={[0.95, 0.65, 0.05]} />
-          <meshStandardMaterial color="#062A2B" emissive="#FF713F" emissiveIntensity={0.45} metalness={0.3} roughness={0.4} transparent opacity={0.92} />
+          <meshStandardMaterial color="#141E27" emissive="#FF713F" emissiveIntensity={0.45} metalness={0.3} roughness={0.4} transparent opacity={0.92} />
         </mesh>
         <mesh position={[0, 2.45, 0]}>
           <sphereGeometry args={[0.09, 12, 10]} />
@@ -660,7 +660,7 @@ function Hub({ label }: { label: string }) {
             </mesh>
             <mesh position={[0, 1.18, 0]}>
               <sphereGeometry args={[0.11, 12, 10]} />
-              <meshBasicMaterial color={deg % 120 === 0 ? '#C7FF4A' : '#00D9C5'} />
+              <meshBasicMaterial color={deg % 120 === 0 ? '#D0F06A' : '#48E0C9'} />
             </mesh>
           </group>
         );
@@ -699,7 +699,7 @@ function DeckDust({ quality }: { quality: QualityMode }) {
 
   return (
     <points ref={points} geometry={geometry}>
-      <pointsMaterial size={0.07} color="#00D9C5" transparent opacity={0.5} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.07} color="#48E0C9" transparent opacity={0.5} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
@@ -808,9 +808,9 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
 
   return (
     <>
-      <fog attach="fog" args={['#05090D', 42, 150]} />
+      <fog attach="fog" args={['#080B10', 42, 150]} />
       <ambientLight intensity={quality === 'battery' ? 0.85 : 0.65} color="#9ADBD2" />
-      <hemisphereLight args={['#7EDDD2', '#05090D', quality === 'battery' ? 0.55 : 0.9]} />
+      <hemisphereLight args={['#7EDDD2', '#080B10', quality === 'battery' ? 0.55 : 0.9]} />
       <directionalLight
         position={[-18, 26, 12]}
         intensity={quality === 'battery' ? 1.25 : 1.75}
@@ -818,7 +818,7 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
         castShadow={quality !== 'battery'}
         shadow-mapSize={[quality === 'high' ? 2048 : 1024, quality === 'high' ? 2048 : 1024]}
       />
-      <pointLight position={[0, 5, 0]} intensity={quality === 'battery' ? 18 : 30} distance={24} color="#00D9C5" />
+      <pointLight position={[0, 5, 0]} intensity={quality === 'battery' ? 18 : 30} distance={24} color="#48E0C9" />
       <pointLight position={[-40, 16, -55]} intensity={45} distance={130} color="#FF713F" />
 
       <Starfield quality={quality} />
@@ -833,7 +833,7 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
         </mesh>
         <mesh position={[0, 0, 0]}>
           <sphereGeometry args={[1.1, 20, 16]} />
-          <meshStandardMaterial color="#0B3D42" emissive="#00D9C5" emissiveIntensity={0.25} roughness={0.6} />
+          <meshStandardMaterial color="#141E27" emissive="#48E0C9" emissiveIntensity={0.25} roughness={0.6} />
         </mesh>
       </group>
       <group position={[-44, 7, 26]} rotation={[-0.1, -0.5, 0.2]}>
@@ -847,7 +847,7 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
         </mesh>
         <mesh position={[2, 0.6, 0]}>
           <boxGeometry args={[1, 0.8, 0.8]} />
-          <meshBasicMaterial color="#00D9C5" />
+          <meshBasicMaterial color="#48E0C9" />
         </mesh>
       </group>
 
@@ -858,13 +858,13 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
       </mesh>
       <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[29.2, 29.65, 96]} />
-        <meshBasicMaterial color="#00D9C5" transparent opacity={0.28} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#48E0C9" transparent opacity={0.28} side={THREE.DoubleSide} />
       </mesh>
 
       {/* perimeter safety rail — posts + glowing handrail ring */}
       <mesh position={[0, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[28.9, 0.04, 6, 96]} />
-        <meshBasicMaterial color="#00D9C5" transparent opacity={0.3} />
+        <meshBasicMaterial color="#48E0C9" transparent opacity={0.3} />
       </mesh>
       {Array.from({ length: 20 }, (_, i) => {
         const a = (i / 20) * Math.PI * 2;
@@ -878,7 +878,7 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
             </mesh>
             <mesh position={[0, 0.66, 0]}>
               <sphereGeometry args={[0.06, 8, 6]} />
-              <meshBasicMaterial color={i % 2 === 0 ? '#00D9C5' : '#C7FF4A'} transparent opacity={0.8} />
+              <meshBasicMaterial color={i % 2 === 0 ? '#48E0C9' : '#D0F06A'} transparent opacity={0.8} />
             </mesh>
           </group>
         );
@@ -897,11 +897,11 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
           </mesh>
           <mesh position={[-3.4, 0, 0]}>
             <boxGeometry args={[4.6, 0.08, 1.6]} />
-            <meshStandardMaterial color="#062A2B" emissive="#00D9C5" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
+            <meshStandardMaterial color="#141E27" emissive="#48E0C9" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
           </mesh>
           <mesh position={[3.4, 0, 0]}>
             <boxGeometry args={[4.6, 0.08, 1.6]} />
-            <meshStandardMaterial color="#062A2B" emissive="#00D9C5" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
+            <meshStandardMaterial color="#141E27" emissive="#48E0C9" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
           </mesh>
           <mesh position={[0, 1.1, 0]}>
             <sphereGeometry args={[0.16, 10, 8]} />
@@ -939,7 +939,7 @@ export function OrbitalStation({ quality, labels, hubLabel }: OrbitalStationProp
       })}
       <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[23.45, 24.55, 96]} />
-        <meshBasicMaterial color="#062A2B" transparent opacity={0.85} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#141E27" transparent opacity={0.85} side={THREE.DoubleSide} />
       </mesh>
 
       {DESTINATIONS.map((destination) => (

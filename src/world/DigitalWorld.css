@@ -77,8 +77,8 @@
   border-radius: 50%;
   border: 1px solid var(--color-border-strong);
   background:
-    radial-gradient(circle at 35% 35%, rgba(0, 217, 197, 0.55) 0%, transparent 55%),
-    conic-gradient(from 210deg, rgba(0, 217, 197, 0.35), rgba(199, 255, 74, 0.25), transparent 65%);
+    radial-gradient(circle at 35% 35%, rgba(72, 224, 201, 0.55) 0%, transparent 55%),
+    conic-gradient(from 210deg, rgba(72, 224, 201, 0.35), rgba(208, 240, 106, 0.25), transparent 65%);
   box-shadow: var(--shadow-glow-primary);
 }
 
@@ -203,7 +203,7 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-accent);
   border-bottom-width: 3px;
-  background: rgba(199, 255, 74, 0.12);
+  background: rgba(208, 240, 106, 0.12);
   color: var(--color-accent);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -307,7 +307,7 @@
 .digital-world__mission-bar {
   height: 6px;
   border-radius: var(--radius-full);
-  background: rgba(0, 217, 197, 0.15);
+  background: rgba(72, 224, 201, 0.15);
   overflow: hidden;
   margin-bottom: var(--space-3);
 }
@@ -459,8 +459,8 @@
 }
 
 .digital-world__quality select option {
-  color: #05090D;
-  background: #EAF4F2;
+  color: #080B10;
+  background: #F0F3EF;
 }
 
 .digital-world__battery-note {
@@ -527,7 +527,7 @@
   height: 124px;
   border-radius: var(--radius-full);
   border: 1px solid var(--color-border-strong);
-  background: radial-gradient(circle, rgba(0, 217, 197, 0.12) 0%, rgba(5, 9, 13, 0.55) 72%);
+  background: radial-gradient(circle, rgba(72, 224, 201, 0.12) 0%, rgba(5, 9, 13, 0.55) 72%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -698,13 +698,13 @@
 
 .digital-world__chart-orbit {
   fill: none;
-  stroke: rgba(0, 217, 197, 0.35);
+  stroke: rgba(72, 224, 201, 0.35);
   stroke-width: 1.2;
   stroke-dasharray: 3 5;
 }
 
 .digital-world__chart-orbit--outer {
-  stroke: rgba(0, 217, 197, 0.18);
+  stroke: rgba(72, 224, 201, 0.18);
 }
 
 .digital-world__chart-orbit--faint {
