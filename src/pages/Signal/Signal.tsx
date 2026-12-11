@@ -187,7 +187,7 @@ export function Signal() {
           {/* Scroll Indicator */}
           <div className={`signal__scroll ${isVisible ? 'signal__scroll--visible' : ''}`} aria-hidden="true">
             <svg className="signal__scroll-mouse" width="24" height="40" viewBox="0 0 24 40" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <rect x="2" y="2" width="20" height "36" rx="10" />
+              <rect x="2" y="2" width="20" height="36" rx="10" />
               <circle className="signal__scroll-wheel" cx="12" cy="12" r="2" fill="currentColor" />
             </svg>
             <span className="signal__scroll-text">{t('hero.scrollHint')}</span>

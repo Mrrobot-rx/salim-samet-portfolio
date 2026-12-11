@@ -26,7 +26,7 @@ export function Journey() {
         <article className="journey__section">
           <h3 className="journey__section-title">{t('journey.professional')}</h3>
           <div className="journey__timeline">
-            {professionalExp.map((exp, index) => (
+            {professionalExp.map((exp) => (
               <div key={exp.id} className="journey__timeline-item">
                 <div className="journey__timeline-marker" aria-hidden="true">
                   <span className="journey__timeline-dot" />
@@ -61,7 +61,7 @@ export function Journey() {
         <article className="journey__section">
           <h3 className="journey__section-title">{t('journey.practical')}</h3>
           <div className="journey__timeline">
-            {practicalExp.map((exp, index) => (
+            {practicalExp.map((exp) => (
               <div key={exp.id} className="journey__timeline-item">
                 <div className="journey__timeline-marker" aria-hidden="true">
                   <span className="journey__timeline-dot journey__timeline-dot--practical" />

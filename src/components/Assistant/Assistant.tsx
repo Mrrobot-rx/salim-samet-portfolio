@@ -6,8 +6,43 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../../hooks';
 import { useAssistant, generateAssistantResponse } from '../../hooks/useAssistant';
-import { locales, type SupportedLocale, isRTL } from '../../locales';
+import type { SupportedLocale } from '../../locales';
 import './Assistant.css';
+
+interface SpeechRecognitionResultItem {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultEventLike {
+  resultIndex: number;
+  results: ArrayLike<{ isFinal: boolean } & ArrayLike<SpeechRecognitionResultItem>>;
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+interface SpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionResultEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognition;
+
+declare global {
+  interface Window {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  }
+}
 
 export function Assistant() {
   const { locale, t } = useLanguage();
@@ -29,32 +64,43 @@ export function Assistant() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const synthesisRef = useRef<SpeechSynthesis | null>(null);
-  const [supportedVoices, setSupportedVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [, setSupportedVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
+  const [isRecognitionSupported, setIsRecognitionSupported] = useState(false);
+  const finalTranscriptRef = useRef('');
 
-  // Initialize speech recognition and synthesis
+  // Initialize speech recognition and synthesis.
+  // Runs on locale change only — transcripts are tracked in a ref so the
+  // recognizer is never recreated while listening.
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Speech Recognition
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
+    const SpeechRecognitionCtor =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    setIsRecognitionSupported(Boolean(SpeechRecognitionCtor));
+
+    if (SpeechRecognitionCtor) {
+      const recognition = new SpeechRecognitionCtor();
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.lang = getRecognitionLang(locale);
 
       recognition.onstart = () => {
+        finalTranscriptRef.current = '';
         setVoiceState({ isRecording: true, isProcessing: false, transcript: '', error: undefined });
       };
 
       recognition.onresult = (event) => {
-        let transcript = '';
+        let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
+          const result = event.results[i];
+          if (result.isFinal) {
+            finalTranscriptRef.current += result[0].transcript;
+          } else {
+            interim += result[0].transcript;
+          }
         }
-        setVoiceState((prev) => ({ ...prev, transcript }));
+        setVoiceState((prev) => ({ ...prev, transcript: finalTranscriptRef.current + interim }));
       };
 
       recognition.onerror = (event) => {
@@ -67,8 +113,9 @@ export function Assistant() {
 
       recognition.onend = () => {
         setVoiceState((prev) => ({ ...prev, isRecording: false }));
-        if (voiceState.transcript.trim()) {
-          handleVoiceInput(voiceState.transcript);
+        const transcript = finalTranscriptRef.current.trim();
+        if (transcript) {
+          void handleVoiceInput(transcript);
         }
       };
 
@@ -79,20 +126,24 @@ export function Assistant() {
     const loadVoices = () => {
       const voices = window.speechSynthesis.getVoices();
       setSupportedVoices(voices);
-      const voice = voices.find(v => v.lang.startsWith(locale.split('-')[0]));
+      const voice = voices.find((v) => v.lang.startsWith(locale.split('-')[0]));
       if (voice) setSelectedVoice(voice);
     };
 
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    if (window.speechSynthesis) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
 
     return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.abort();
-      }
-      window.speechSynthesis.cancel();
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+      window.speechSynthesis?.cancel();
     };
-  }, [locale, t, voiceState.transcript]);
+    // handleVoiceInput reads the latest locale/messages via refs-free closure;
+    // re-creating recognition per keystroke would break an active recording.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale, t]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -310,7 +361,7 @@ export function Assistant() {
               <div className="assistant__message-bubble">
                 <div className="assistant__message-content" dir={message.language?.startsWith('ar') ? 'rtl' : 'ltr'}>
                   {message.role === 'assistant' ? (
-                    <div className="assistant__markdown" dangerouslySetInnerHTML={{ __html: formatMarkdown(message.content) }} />
+                    <div className="assistant__markdown">{renderAssistantText(message.content)}</div>
                   ) : (
                     <p>{message.content}</p>
                   )}
@@ -421,7 +472,7 @@ export function Assistant() {
             <button
               className={`assistant__voice-btn ${voiceState.isRecording ? 'assistant__voice-btn--recording' : ''} ${voiceState.isSpeaking ? 'assistant__voice-btn--speaking' : ''}`}
               onClick={handleVoiceToggle}
-              disabled={!recognitionRef.current && !voiceState.isSpeaking}
+              disabled={!isRecognitionSupported && !voiceState.isSpeaking}
               aria-label={voiceState.isRecording ? t('assistant.voice.stop') : voiceState.isSpeaking ? t('assistant.voice.stop') : t('assistant.voice.start')}
               aria-pressed={voiceState.isRecording || voiceState.isSpeaking}
             >
@@ -474,16 +525,35 @@ export function Assistant() {
   );
 }
 
-function formatMarkdown(text: string): string {
-  return text
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code>$1</code>')
-    .replace(/\n/g, '<br>')
-    .replace(/^### (.+)$/gm, '<h4>$1</h4>')
-    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^- (.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+/**
+ * Safe plain-text renderer for assistant messages.
+ * Parses only **bold**, *italic*, `code`, and line breaks into React
+ * elements — message text is never injected as HTML, so no markup in a
+ * reply (or a future LLM response) can execute.
+ */
+function renderAssistantText(text: string): React.ReactNode[] {
+  const blocks: React.ReactNode[] = [];
+  const lines = text.split('\n');
+
+  lines.forEach((line, lineIndex) => {
+    if (lineIndex > 0) blocks.push(<br key={`br-${lineIndex}`} />);
+
+    const parts = line.split(/(\*\*.+?\*\*|\*[^*]+?\*|`[^`]+?`)/g).filter(Boolean);
+    parts.forEach((part, partIndex) => {
+      const key = `${lineIndex}-${partIndex}`;
+      if (part.startsWith('**') && part.endsWith('**')) {
+        blocks.push(<strong key={key}>{part.slice(2, -2)}</strong>);
+      } else if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        blocks.push(<em key={key}>{part.slice(1, -1)}</em>);
+      } else if (part.startsWith('`') && part.endsWith('`')) {
+        blocks.push(<code key={key}>{part.slice(1, -1)}</code>);
+      } else {
+        blocks.push(<span key={key}>{part}</span>);
+      }
+    });
+  });
+
+  return blocks;
 }
 
 export default Assistant;

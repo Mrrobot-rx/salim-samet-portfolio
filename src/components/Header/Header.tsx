@@ -12,19 +12,20 @@ import './Header.css';
 
 interface NavItem {
   id: string;
-  label: string;
+  /** Translation key under `nav.*` (camelCase where the key differs from the section id). */
+  labelKey: string;
   href: string;
 }
 
 const navItems: NavItem[] = [
-  { id: 'signal', label: 'THE SIGNAL', href: '#signal' },
-  { id: 'mindset', label: 'THE MINDSET', href: '#mindset' },
-  { id: 'journey', label: 'THE JOURNEY', href: '#journey' },
-  { id: 'capabilities', label: 'THE CAPABILITIES', href: '#capabilities' },
-  { id: 'lab', label: 'THE LAB', href: '#lab' },
-  { id: 'knowledge', label: 'THE KNOWLEDGE', href: '#knowledge' },
-  { id: 'connections', label: 'GLOBAL CONNECTIONS', href: '#connections' },
-  { id: 'next-signal', label: 'THE NEXT SIGNAL', href: '#next-signal' },
+  { id: 'signal', labelKey: 'nav.signal', href: '#signal' },
+  { id: 'mindset', labelKey: 'nav.mindset', href: '#mindset' },
+  { id: 'journey', labelKey: 'nav.journey', href: '#journey' },
+  { id: 'capabilities', labelKey: 'nav.capabilities', href: '#capabilities' },
+  { id: 'lab', labelKey: 'nav.lab', href: '#lab' },
+  { id: 'knowledge', labelKey: 'nav.knowledge', href: '#knowledge' },
+  { id: 'connections', labelKey: 'nav.connections', href: '#connections' },
+  { id: 'next-signal', labelKey: 'nav.nextSignal', href: '#next-signal' },
 ];
 
 export function Header() {
@@ -112,7 +113,7 @@ export function Header() {
                   onClick={(e) => handleNavClick(item.href, e)}
                   aria-current={activeSection === item.id ? 'page' : undefined}
                 >
-                  <span className="header__nav-label">{t(`nav.${item.id}` as keyof typeof t.nav)}</span>
+                  <span className="header__nav-label">{t(item.labelKey)}</span>
                   <span className="header__nav-indicator" aria-hidden="true"></span>
                 </a>
               </li>
@@ -215,7 +216,7 @@ export function Header() {
                 className={`header__mobile-nav-link ${activeSection === item.id ? 'header__mobile-nav-link--active' : ''}`}
                 onClick={(e) => handleNavClick(item.href, e)}
               >
-                {t(`nav.${item.id}` as keyof typeof t.nav)}
+                {t(item.labelKey)}
               </a>
             </li>
           ))}

@@ -7,9 +7,6 @@
 import type {
   ProfileData,
   Experience,
-  Education,
-  Certificate,
-  Language,
   Skill,
   Project,
 } from '../types/profile';
@@ -19,10 +16,7 @@ export const profileData: ProfileData = {
   title: 'IT Support & Digital Solutions | AI & Workflow Automation | Digital Creativity',
   tagline: 'THE DIGITAL UNIVERSE',
   location: 'Algeria',
-  email: 'salim.samet@example.com',
-  github: 'https://github.com/salimsamet',
-  linkedin: 'https://linkedin.com/in/salimsamet',
-  twitter: 'https://x.com/salimsamet',
+  email: 'sametsalim954@gmail.com',
   bio: 'A technology enthusiast with 7+ years of hands-on computer troubleshooting and repair experience, combined with formal administrative experience. Passionate about AI-assisted development, workflow automation with n8n, and creating digital solutions that bridge technical complexity with human needs. Currently exploring the intersection of AI, creativity, and practical problem-solving.',
 
   experience: [
@@ -122,6 +116,7 @@ export const profileData: ProfileData = {
       code: 'ar',
       proficiency: 'native',
       rtl: true,
+      flag: '🇸🇦',
     },
     {
       id: 'lang-2',
@@ -129,6 +124,7 @@ export const profileData: ProfileData = {
       nativeName: 'English',
       code: 'en',
       proficiency: 'b2',
+      flag: '🇺🇸',
     },
     {
       id: 'lang-3',
@@ -136,6 +132,7 @@ export const profileData: ProfileData = {
       nativeName: 'Français',
       code: 'fr',
       proficiency: 'b1',
+      flag: '🇫🇷',
     },
     {
       id: 'lang-4',
@@ -143,6 +140,7 @@ export const profileData: ProfileData = {
       nativeName: 'Deutsch',
       code: 'de',
       proficiency: 'a1',
+      flag: '🇩🇪',
     },
     {
       id: 'lang-5',
@@ -151,6 +149,7 @@ export const profileData: ProfileData = {
       code: 'ar-DZ',
       proficiency: 'native',
       rtl: true,
+      flag: '🇩🇿',
     },
   ],
 

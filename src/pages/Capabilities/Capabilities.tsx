@@ -37,7 +37,7 @@ export function Capabilities() {
               <article key={category.key} className="capabilities__category card">
                 <header className="capabilities__category-header">
                   <span className="capabilities__category-icon" aria-hidden="true">{category.icon}</span>
-                  <h3 className="capabilities__category-title">{t(category.label as keyof typeof t.capabilities.categories)}</h3>
+                  <h3 className="capabilities__category-title">{t(category.label)}</h3>
                 </header>
                 <div className="capabilities__skills">
                   {skills.map((skill) => (
@@ -64,7 +64,7 @@ export function Capabilities() {
         <div className="capabilities__cloud" aria-label="All skills overview">
           <h3 className="capabilities__cloud-title">All Skills</h3>
           <div className="capabilities__cloud-tags">
-            {profileData.skills
+            {[...profileData.skills]
               .sort((a, b) => b.proficiency - a.proficiency)
               .map((skill) => (
                 <span

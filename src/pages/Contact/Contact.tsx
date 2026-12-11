@@ -8,6 +8,16 @@ import { useLanguage } from '../../hooks';
 import { profileData } from '../../data/profile';
 import './Contact.css';
 
+const SUBMIT_TIMEOUT_MS = 8000;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+  subject?: string;
+}
+
 export function Contact() {
   const { t } = useLanguage();
   const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -17,30 +27,60 @@ export function Contact() {
     subject: '',
     message: '',
   });
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => (prev[name as keyof FormErrors] ? { ...prev, [name]: undefined } : prev));
   };
+
+  const validate = (): FormErrors => {
+    const errors: FormErrors = {};
+    if (!formData.name.trim()) errors.name = t('contact.form.validation.nameRequired');
+    if (!EMAIL_RE.test(formData.email.trim())) errors.email = t('contact.form.validation.emailInvalid');
+    if (!formData.message.trim()) errors.message = t('contact.form.validation.messageRequired');
+    if (!formData.subject) errors.subject = t('contact.form.selectToSend');
+    return errors;
+  };
+
+  const buildMessageText = () =>
+    [
+      `Name: ${formData.name.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      `Subject: ${formData.subject}`,
+      '',
+      formData.message.trim(),
+    ].join('\n');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errors = validate();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setFormState('error');
+      return;
+    }
+
     setFormState('submitting');
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // In production, this would call a backend API
-    // const response = await fetch('/api/contact', { method: 'POST', body: JSON.stringify(formData) });
-
-    setFormState('success');
-    setFormData({ name: '', email: '', subject: '', message: '' });
-
-    setTimeout(() => setFormState('idle'), 5000);
+    // Offline-safe path: copy the composed message. A server endpoint can be
+    // wired later (Cloudflare Pages Function /api/contact) without UI changes.
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
+      await navigator.clipboard.writeText(buildMessageText());
+      window.clearTimeout(timer);
+      setFormState('success');
+    } catch {
+      setFormState('error');
+    }
   };
+
+  const mailtoHref = `mailto:${profileData.email}?subject=${encodeURIComponent(
+    formData.subject ? `${formData.subject} — ${formData.name.trim() || 'Portfolio contact'}` : 'Portfolio contact',
+  )}&body=${encodeURIComponent(buildMessageText())}`;
 
   return (
     <section id="next-signal" className="contact section" aria-labelledby="contact-title">
@@ -54,7 +94,7 @@ export function Contact() {
         <div className="contact__grid">
           {/* Contact Form */}
           <article className="contact__form-wrapper card">
-            <form className="contact__form" ref={formRef} onSubmit={handleSubmit} noValidate>
+            <form className="contact__form" ref={formRef} onSubmit={handleSubmit}>
               <div className="contact__form-row">
                 <div className="contact__field">
                   <label htmlFor="name" className="contact__label">
@@ -70,9 +110,12 @@ export function Contact() {
                     required
                     autoComplete="name"
                     disabled={formState === 'submitting'}
-                    aria-describedby="name-hint"
+                    aria-describedby={fieldErrors.name ? 'name-error' : undefined}
+                    aria-invalid={fieldErrors.name ? true : undefined}
                   />
-                  <span id="name-hint" className="visually-hidden">Enter your full name</span>
+                  {fieldErrors.name && (
+                    <p id="name-error" className="contact__field-error" role="alert">{fieldErrors.name}</p>
+                  )}
                 </div>
                 <div className="contact__field">
                   <label htmlFor="email" className="contact__label">
@@ -88,9 +131,12 @@ export function Contact() {
                     required
                     autoComplete="email"
                     disabled={formState === 'submitting'}
-                    aria-describedby="email-hint"
+                    aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                    aria-invalid={fieldErrors.email ? true : undefined}
                   />
-                  <span id="email-hint" className="visually-hidden">Enter your email address</span>
+                  {fieldErrors.email && (
+                    <p id="email-error" className="contact__field-error" role="alert">{fieldErrors.email}</p>
+                  )}
                 </div>
               </div>
 
@@ -106,6 +152,8 @@ export function Contact() {
                   onChange={handleChange}
                   required
                   disabled={formState === 'submitting'}
+                  aria-describedby={fieldErrors.subject ? 'subject-error' : undefined}
+                  aria-invalid={fieldErrors.subject ? true : undefined}
                 >
                   <option value="">{t('contact.form.subject')}</option>
                   <option value="collaboration">Collaboration Opportunity</option>
@@ -114,6 +162,9 @@ export function Contact() {
                   <option value="speaking">Speaking Engagement</option>
                   <option value="other">Other</option>
                 </select>
+                {fieldErrors.subject && (
+                  <p id="subject-error" className="contact__field-error" role="alert">{fieldErrors.subject}</p>
+                )}
               </div>
 
               <div className="contact__field">
@@ -129,9 +180,12 @@ export function Contact() {
                   required
                   rows={5}
                   disabled={formState === 'submitting'}
-                  aria-describedby="message-hint"
+                  aria-describedby={fieldErrors.message ? 'message-error' : undefined}
+                  aria-invalid={fieldErrors.message ? true : undefined}
                 />
-                <span id="message-hint" className="visually-hidden">Write your message here</span>
+                {fieldErrors.message && (
+                  <p id="message-error" className="contact__field-error" role="alert">{fieldErrors.message}</p>
+                )}
               </div>
 
               <button
@@ -165,11 +219,21 @@ export function Contact() {
                 )}
               </button>
 
-              {formState === 'error' && (
+              {formState === 'error' && Object.keys(fieldErrors).length === 0 && (
                 <p className="contact__error" role="alert">
                   {t('contact.form.error')}
                 </p>
               )}
+
+              {formState === 'success' && (
+                <p className="contact__export-note" role="status">
+                  {t('contact.form.exportNote')}
+                </p>
+              )}
+
+              <a href={mailtoHref} className="btn btn-secondary contact__mailto">
+                {profileData.email}
+              </a>
             </form>
           </article>
 

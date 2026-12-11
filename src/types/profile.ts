@@ -42,6 +42,7 @@ export interface Language {
   code: string;
   proficiency: 'native' | 'fluent' | 'b2' | 'b1' | 'a2' | 'a1';
   rtl?: boolean;
+  flag?: string;
 }
 
 export interface Skill {
@@ -80,7 +81,7 @@ export interface ProfileData {
   tagline: string;
   location: string;
   email: string;
-  github: string;
+  github?: string;
   linkedin?: string;
   twitter?: string;
   bio: string;

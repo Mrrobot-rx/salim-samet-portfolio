@@ -159,6 +159,13 @@ export type TranslationKeys = {
       sending: string;
       success: string;
       error: string;
+      selectToSend: string;
+      exportNote: string;
+      validation: {
+        nameRequired: string;
+        emailInvalid: string;
+        messageRequired: string;
+      };
     };
     info: {
       email: string;
@@ -379,11 +386,18 @@ export const en: TranslationKeys = {
       message: 'Message',
       send: 'Send Signal',
       sending: 'Transmitting...',
-      success: 'Signal sent successfully!',
+      success: 'Your message is ready!',
       error: 'Transmission failed. Please try again.',
+      selectToSend: 'Select a subject to send',
+      exportNote: 'This preview copies your message as text. Direct email delivery requires a server connection.',
+      validation: {
+        nameRequired: 'Please enter your name.',
+        emailInvalid: 'Please enter a valid email address.',
+        messageRequired: 'Please write a message.',
+      },
     },
     info: {
-      email: 'salim.samet@example.com',
+      email: 'sametsalim954@gmail.com',
       location: 'Algeria',
       availability: 'Open to opportunities & collaborations',
     },
@@ -391,7 +405,7 @@ export const en: TranslationKeys = {
   },
   assistant: {
     title: 'MR ROBOT',
-    subtitle: 'Your multilingual AI guide to this universe',
+    subtitle: 'Portfolio guide — offline preview (no live AI connected yet)',
     placeholder: 'Ask me anything about Salim\'s work, skills, or projects...',
     send: 'Send',
     clear: 'Clear Chat',
@@ -597,11 +611,18 @@ export const fr: TranslationKeys = {
       message: 'Message',
       send: 'Envoyer le Signal',
       sending: 'Envoi en cours...',
-      success: 'Signal envoyé avec succès !',
+      success: 'Votre message est prêt !',
       error: 'Échec de l\'envoi. Veuillez réessayer.',
+      selectToSend: 'Sélectionnez un sujet pour envoyer',
+      exportNote: 'Cet aperçu copie votre message sous forme de texte. L\'envoi direct par e-mail nécessite une connexion serveur.',
+      validation: {
+        nameRequired: 'Veuillez saisir votre nom.',
+        emailInvalid: 'Veuillez saisir une adresse e-mail valide.',
+        messageRequired: 'Veuillez écrire un message.',
+      },
     },
     info: {
-      email: 'salim.samet@example.com',
+      email: 'sametsalim954@gmail.com',
       location: 'Algérie',
       availability: 'Ouvert aux opportunités et collaborations',
     },
@@ -609,7 +630,7 @@ export const fr: TranslationKeys = {
   },
   assistant: {
     title: 'MR ROBOT',
-    subtitle: 'Votre guide IA multilingue dans cet univers',
+    subtitle: 'Guide du portfolio — aperçu hors ligne (IA en direct pas encore connectée)',
     placeholder: 'Demandez-moi n\'importe quoi sur le travail, les compétences ou les projets de Salim...',
     send: 'Envoyer',
     clear: 'Effacer la Conversation',
@@ -815,11 +836,18 @@ export const ar: TranslationKeys = {
       message: 'الرسالة',
       send: 'إرسال الإشارة',
       sending: 'جاري الإرسال...',
-      success: 'تم إرسال الإشارة بنجاح!',
+      success: 'رسالتك جاهزة!',
       error: 'فشل الإرسال. يرجى المحاولة مرة أخرى.',
+      selectToSend: 'اختر موضوعاً للإرسال',
+      exportNote: 'تُنسخ رسالتك كنص في هذه المعاينة. يتطلب الإرسال المباشر بالبريد الإلكتروني اتصالاً بالخادم.',
+      validation: {
+        nameRequired: 'يرجى إدخال اسمك.',
+        emailInvalid: 'يرجى إدخال بريد إلكتروني صحيح.',
+        messageRequired: 'يرجى كتابة رسالة.',
+      },
     },
     info: {
-      email: 'salim.samet@example.com',
+      email: 'sametsalim954@gmail.com',
       location: 'الجزائر',
       availability: 'مفتوح للفرص والتعاون',
     },
@@ -827,7 +855,7 @@ export const ar: TranslationKeys = {
   },
   assistant: {
     title: 'السيد روبوت',
-    subtitle: 'دليلك الذكي متعدد اللغات في هذا الكون',
+    subtitle: 'دليل البورتفوليو — معاينة دون اتصال (لا ذكاء اصطناعي مباشر بعد)',
     placeholder: 'اسألني أي شيء عن عمل سليم، مهاراته، أو مشاريعه...',
     send: 'إرسال',
     clear: 'مسح المحادثة',
@@ -1033,11 +1061,18 @@ export const arDZ: TranslationKeys = {
       message: 'الرسالة',
       send: 'بعث الإشارة',
       sending: 'كاين تبعث...',
-      success: 'الإشارة تبعتات بنجاح!',
+      success: 'الميساج ديالك واجد!',
       error: 'ماتبعتاش. عاود حاول.',
+      selectToSend: 'خير موضوع باش تبعث',
+      exportNote: 'هنا ننسخو الميساج ديالك كنص. باش يتبعث ديريكت بالإيميل لازم كونيكسيون بالسيرفر.',
+      validation: {
+        nameRequired: 'دخل الاسم ديالك.',
+        emailInvalid: 'دخل إيميل صحيح.',
+        messageRequired: 'اكتب الميساج ديالك.',
+      },
     },
     info: {
-      email: 'salim.samet@example.com',
+      email: 'sametsalim954@gmail.com',
       location: 'الجزائر',
       availability: 'مفتاح للفرص والتعاون',
     },
@@ -1045,7 +1080,7 @@ export const arDZ: TranslationKeys = {
   },
   assistant: {
     title: 'السيد روبوت',
-    subtitle: 'دليلك الذكي متعدد اللغات في هاد الكون',
+    subtitle: 'دليل البورتفوليو — وضع دون كونيكسيون (ماكاش ذكاء اصطناعي مباشر دروك)',
     placeholder: 'سليني أي شي على شغل سليم، مهاراتو، أو مشاريعو...',
     send: 'بعث',
     clear: 'مسح المحادثة',

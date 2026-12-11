@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './Logo.css';
 
-interface LogoProps {
+export interface LogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   animated?: boolean;
   className?: string;
@@ -164,7 +164,7 @@ export function Logo({
         fill="url(#logo-gradient-primary)"
         opacity="0"
         transform="scale(0)"
-        transformOrigin="50 50"
+        style={{ transformOrigin: '50px 50px' }}
       />
 
       {/* Orbiting Particles */}

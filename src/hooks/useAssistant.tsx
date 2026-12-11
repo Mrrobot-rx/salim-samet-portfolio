@@ -3,7 +3,7 @@
  * Manages Mr Robot AI assistant state
  */
 
-import { createContext, useContext, useState, useCallback, useMemo, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, type ReactNode, useEffect } from 'react';
 import type { ChatMessage, VoiceState } from '../types/profile';
 import { profileData } from '../data/profile';
 
@@ -16,7 +16,7 @@ interface AssistantContextValue {
   addMessage: (message: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
   clearMessages: () => void;
   voiceState: VoiceState;
-  setVoiceState: (state: Partial<VoiceState>) => void;
+  setVoiceState: (state: Partial<VoiceState> | ((prev: VoiceState) => Partial<VoiceState>)) => void;
   isProcessing: boolean;
   setIsProcessing: (processing: boolean) => void;
 }
@@ -33,11 +33,11 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) {
-          const parsed = JSON.parse(stored);
-          return parsed.map((msg: unknown) => ({
+          const parsed = JSON.parse(stored) as ChatMessage[];
+          return parsed.map((msg) => ({
             ...msg,
             timestamp: new Date(msg.timestamp),
-          })) as ChatMessage[];
+          }));
         }
       } catch {
         // Ignore parse errors
@@ -47,7 +47,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       {
         id: 'welcome',
         role: 'assistant',
-        content: `Welcome to THE DIGITAL UNIVERSE! I'm Mr Robot, your multilingual AI guide. I can help you navigate Salim's portfolio, answer questions about his skills, projects, and experience. How can I assist you today?`,
+        content: `Welcome to THE DIGITAL UNIVERSE! I'm Mr Robot, Salim's portfolio guide. I'm currently running in offline preview mode (no live AI model is connected), so I answer from a built-in knowledge base about his skills, projects, and experience. How can I help?`,
         timestamp: new Date(),
         language: 'en',
       },
@@ -90,7 +90,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       {
         id: 'welcome',
         role: 'assistant',
-        content: `Chat cleared. How can I help you explore Salim's digital universe?`,
+        content: `Chat cleared. I'm Mr Robot in offline preview mode — ask me about Salim's skills, projects, or experience.`,
         timestamp: new Date(),
         language: 'en',
       },
@@ -138,36 +138,21 @@ export function useAssistant() {
 }
 
 /**
- * Generate AI response based on portfolio data
- * This is a client-side simulation - in production, this would call a backend API
+ * Offline FAQ responder backed by the verified profile data.
+ * This is a deterministic keyword matcher — NOT a language model.
+ * A streaming LLM can be connected later behind the same signature.
  */
 export async function generateAssistantResponse(
   userMessage: string,
-  locale: string,
-  history: ChatMessage[]
+  _locale: string,
+  _history: ChatMessage[]
 ): Promise<string> {
-  // Simulate processing delay
-  await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 1200));
+  // Brief delay so replies don't feel instant-jarring; this is a local
+  // keyword matcher, not network latency. _locale/_history are kept in the
+  // signature for the future streaming-LLM implementation.
+  await new Promise((resolve) => setTimeout(resolve, 350));
 
   const lowerMessage = userMessage.toLowerCase();
-  const t = (key: string) => {
-    // Simple fallback - in real app would use proper i18n
-    return key;
-  };
-
-  // Knowledge base from profile data
-  const knowledge = {
-    name: profileData.name,
-    title: profileData.title,
-    location: profileData.location,
-    bio: profileData.bio,
-    skills: profileData.skills.map((s) => s.name).join(', '),
-    projects: profileData.projects.map((p) => `${p.title}: ${p.tagline}`).join('; '),
-    experience: profileData.experience.map((e) => `${e.role} at ${e.organization}`).join('; '),
-    education: profileData.education.map((e) => `${e.degree} at ${e.institution}`).join('; '),
-    certificates: profileData.certificates.map((c) => `${c.name} (${c.issuer})`).join('; '),
-    languages: profileData.languages.map((l) => `${l.name} (${l.proficiency})`).join(', '),
-  };
 
   // Simple keyword-based responses
   if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey') || lowerMessage.includes('سلام') || lowerMessage.includes('bonjour')) {

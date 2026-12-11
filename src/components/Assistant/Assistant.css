@@ -1,0 +1,398 @@
+/**
+ * Mr Robot Assistant styles — uses the design tokens from styles/globals.css
+ */
+
+.assistant__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 13, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: var(--z-modal, 100);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.assistant__panel {
+  width: min(560px, 100%);
+  height: min(720px, 92dvh);
+  display: flex;
+  flex-direction: column;
+  background: var(--gradient-card);
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .assistant__overlay {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  .assistant__panel {
+    border-bottom: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+  }
+}
+
+.assistant__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.assistant__header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.assistant__avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+
+.assistant__title {
+  font-size: var(--text-lg);
+  margin: 0;
+}
+
+.assistant__subtitle {
+  font-size: var(--text-xs);
+  margin: 0;
+}
+
+.assistant__header-right {
+  display: flex;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+.assistant__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.assistant__icon-btn:hover:not(:disabled) {
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+
+.assistant__icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.assistant__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.assistant__message {
+  display: flex;
+}
+
+.assistant__message--user {
+  justify-content: flex-end;
+}
+
+.assistant__message--assistant {
+  justify-content: flex-start;
+}
+
+.assistant__message-bubble {
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+}
+
+.assistant__message--user .assistant__message-bubble {
+  background: var(--gradient-primary);
+  color: var(--color-bg);
+  border-color: transparent;
+}
+
+.assistant__message-content p,
+.assistant__markdown {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant__markdown strong {
+  color: var(--color-text);
+}
+
+.assistant__message--user .assistant__message-content p {
+  color: inherit;
+}
+
+.assistant__message-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.assistant__message-time {
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+  opacity: 0.9;
+}
+
+.assistant__copy-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.assistant__copy-btn:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+
+.assistant__typing-indicator {
+  display: flex;
+  gap: 6px;
+  padding: var(--space-2) 0;
+}
+
+.assistant__typing-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  animation: assistant-typing 1.2s ease-in-out infinite;
+}
+
+.assistant__typing-indicator span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.assistant__typing-indicator span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes assistant-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+.assistant__voice-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  flex-wrap: wrap;
+}
+
+.assistant__voice-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.assistant__voice-pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+  animation: assistant-pulse 1s ease-in-out infinite;
+}
+
+@keyframes assistant-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+}
+
+.assistant__voice-spinner {
+  animation: assistant-spin 1s linear infinite;
+}
+
+@keyframes assistant-spin {
+  to { transform: rotate(360deg); }
+}
+
+.assistant__voice-error {
+  color: var(--color-warning);
+}
+
+.assistant__voice-transcript {
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+
+.assistant__voice-stop {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.assistant__voice-stop:hover {
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.assistant__navigation {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.assistant__navigation-title {
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-3);
+}
+
+.assistant__navigation-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.assistant__navigation-item {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.assistant__navigation-item:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.assistant__input-area {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.assistant__input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.assistant__input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  max-height: 120px;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-base);
+  outline: none;
+}
+
+.assistant__input:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.assistant__input:disabled {
+  opacity: 0.6;
+}
+
+.assistant__voice-btn,
+.assistant__nav-toggle,
+.assistant__send-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.assistant__voice-btn:hover:not(:disabled),
+.assistant__nav-toggle:hover,
+.assistant__send-btn:hover:not(:disabled) {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.assistant__voice-btn:disabled,
+.assistant__send-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.assistant__voice-btn--recording {
+  color: var(--color-bg);
+  background: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.assistant__voice-btn--speaking {
+  color: var(--color-bg);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.assistant__send-btn {
+  background: var(--gradient-primary);
+  color: var(--color-bg);
+  border-color: transparent;
+}
+
+.assistant__send-btn:hover:not(:disabled) {
+  color: var(--color-bg);
+  filter: brightness(1.1);
+}

@@ -70,7 +70,7 @@ export function Connections() {
               </div>
 
               <p className="connections__language-desc">
-                {getLanguageDescription(language.code, t)}
+                {getLanguageDescription(language.code)}
               </p>
             </article>
           ))}
@@ -96,7 +96,7 @@ export function Connections() {
   );
 }
 
-function getLanguageDescription(code: string, t: ReturnType<typeof useLanguage>['t']): string {
+function getLanguageDescription(code: string): string {
   const descriptions: Record<string, string> = {
     'ar': 'Native Arabic speaker with full literacy in Modern Standard Arabic.',
     'ar-DZ': 'Native speaker of Algerian Darija, the Maghrebi Arabic dialect spoken in Algeria.',

@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { useLanguage } from '../../hooks';
-import { profileData, getProjectById } from '../../data/profile';
+import { profileData } from '../../data/profile';
 import './Lab.css';
 
 export function Lab() {
@@ -38,7 +38,7 @@ export function Lab() {
                 <div className="lab__project-meta">
                   <span className="lab__project-category">{getCategoryLabel(project.category)}</span>
                   <span className={`lab__project-status lab__project-status--${project.status}`}>
-                    {t(`common.status.${project.status}` as keyof typeof t.common.status)}
+                    {t(`common.status.${project.status === 'in-progress' ? 'inProgress' : project.status}`)}
                   </span>
                 </div>
                 <h3 className="lab__project-title">{project.title}</h3>
@@ -107,16 +107,7 @@ export function Lab() {
                       <p className="lab__expanded-text lab__honest-text">{project.honestStatus}</p>
                     </div>
 
-                    {project.links.caseStudy && (
-                      <a href={project.links.caseStudy} className="btn btn-secondary lab__case-study-link">
-                        {t('lab.viewCaseStudy')}
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                          <polyline points="15 3 21 3 21 9" />
-                          <line x1="10" y1="14" x2="21" y2="3" />
-                        </svg>
-                      </a>
-                    )}
+                    {/* Case-study routes arrive in P3; the expandable card above is the full detail view for now. */}
                   </div>
                 )}
               </div>

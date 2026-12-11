@@ -72,18 +72,15 @@ export function Mindset() {
           <article className="mindset__values card">
             <h3 className="mindset__values-title">{t('about.values')}</h3>
             <div className="mindset__values-grid">
-              {values.map((value) => {
-                const content = t(`about.valueItems.${value.key}` as keyof typeof t.about.valueItems);
-                return (
-                  <div key={value.key} className="mindset__value-card">
-                    <div className="mindset__value-icon" aria-hidden="true">
-                      {value.icon}
-                    </div>
-                    <h4 className="mindset__value-label">{content.label}</h4>
-                    <p className="mindset__value-desc">{content.desc}</p>
+              {values.map((value) => (
+                <div key={value.key} className="mindset__value-card">
+                  <div className="mindset__value-icon" aria-hidden="true">
+                    {value.icon}
                   </div>
-                );
-              })}
+                  <h4 className="mindset__value-label">{t(`about.valueItems.${value.key}.label`)}</h4>
+                  <p className="mindset__value-desc">{t(`about.valueItems.${value.key}.desc`)}</p>
+                </div>
+              ))}
             </div>
           </article>
         </div>
