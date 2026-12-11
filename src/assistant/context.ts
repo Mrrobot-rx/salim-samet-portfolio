@@ -61,6 +61,7 @@ const HASH_TO_CONTEXT: Record<string, AssistantContextKey> = {
   journey: 'origin',
   capabilities: 'systems',
   lab: 'lab',
+  'creative-lab': 'creative',
   knowledge: 'knowledge',
   connections: 'connections',
   'next-signal': 'contact',

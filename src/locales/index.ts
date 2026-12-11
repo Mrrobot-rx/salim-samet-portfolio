@@ -97,6 +97,14 @@ export type TranslationKeys = {
       os: string;
     };
     proficiency: string;
+    outcomeLabel: string;
+    outcomes: {
+      technical: string;
+      creative: string;
+      productivity: string;
+      ai: string;
+      os: string;
+    };
   };
   // Projects / The Lab
   lab: {
@@ -132,6 +140,13 @@ export type TranslationKeys = {
     techStack: string;
     features: string;
     purpose: string;
+    contribution: string;
+    categories: {
+      aiPlatform: string;
+      nutrition: string;
+      itSupport: string;
+      creative: string;
+    };
   };
   // Certificates / The Knowledge
   knowledge: {
@@ -171,6 +186,13 @@ export type TranslationKeys = {
       error: string;
       selectToSend: string;
       exportNote: string;
+      subjects: {
+        collaboration: string;
+        freelance: string;
+        employment: string;
+        speaking: string;
+        other: string;
+      };
       validation: {
         nameRequired: string;
         emailInvalid: string;
@@ -300,6 +322,8 @@ export type TranslationKeys = {
       origin: string;
       systems: string;
       lab: string;
+      privacyNote: string;
+      privacyOff: string;
       creative: string;
       knowledge: string;
       connections: string;
@@ -492,6 +516,14 @@ export const en: TranslationKeys = {
       os: 'Operating Systems',
     },
     proficiency: 'Proficiency',
+    outcomeLabel: 'Practical outcome',
+    outcomes: {
+      technical: 'Diagnose, repair and maintain computers — hardware, data recovery, custom builds.',
+      creative: 'Brand, social and video content built with design tools and AI-assisted workflows.',
+      productivity: 'Office suites and collaboration tools that keep day-to-day work organized.',
+      ai: 'AI-assisted development and n8n workflows that remove repetitive manual tasks.',
+      os: 'Windows and GNU/Linux installed, configured, secured and supported.',
+    },
   },
   lab: {
     title: 'THE LAB',
@@ -526,6 +558,13 @@ export const en: TranslationKeys = {
     techStack: 'Tech Stack',
     features: 'Key Features',
     purpose: 'Purpose',
+    contribution: 'My contribution',
+    categories: {
+      aiPlatform: 'AI Platform',
+      nutrition: 'Nutrition & Health',
+      itSupport: 'IT Services',
+      creative: 'Digital Creative',
+    },
   },
   knowledge: {
     title: 'THE KNOWLEDGE',
@@ -876,6 +915,14 @@ export const fr: TranslationKeys = {
       os: 'Systèmes d\'Exploitation',
     },
     proficiency: 'Maîtrise',
+    outcomeLabel: 'Résultat pratique',
+    outcomes: {
+      technical: 'Diagnostiquer, réparer et maintenir les ordinateurs — matériel, récupération de données, montages sur mesure.',
+      creative: 'Identité, contenu social et vidéo produits avec des outils de design et des flux assistés par IA.',
+      productivity: 'Suites bureautiques et outils collaboratifs qui organisent le travail quotidien.',
+      ai: 'Développement assisté par IA et flux n8n qui éliminent les tâches répétitives.',
+      os: 'Windows et GNU/Linux installés, configurés, sécurisés et supportés.',
+    },
   },
   lab: {
     title: 'LE LABO',
@@ -910,6 +957,13 @@ export const fr: TranslationKeys = {
     techStack: 'Stack Technique',
     features: 'Fonctionnalités Clés',
     purpose: 'Objectif',
+    contribution: 'Ma contribution',
+    categories: {
+      aiPlatform: 'Plateforme IA',
+      nutrition: 'Nutrition & Santé',
+      itSupport: 'Services IT',
+      creative: 'Créatif Numérique',
+    },
   },
   knowledge: {
     title: 'LE SAVOIR',
@@ -1260,6 +1314,14 @@ export const ar: TranslationKeys = {
       os: 'أنظمة التشغيل',
     },
     proficiency: 'الإتقان',
+    outcomeLabel: 'النتيجة العملية',
+    outcomes: {
+      technical: 'تشخيص وإصلاح وصيانة الحواسيب — عتاد، استرجاع بيانات، وتجميع مخصص.',
+      creative: 'هوية ومحتوى اجتماعي وفيديو تُنتج بأدوات تصميم وسير عمل مدعوم بالذكاء الاصطناعي.',
+      productivity: 'حزم مكتبية وأدوات تعاون تُنظّم العمل اليومي.',
+      ai: 'تطوير بمساعدة الذكاء الاصطناعي وسير عمل n8n يُزيل المهام اليدوية المتكررة.',
+      os: 'تثبيت وإعداد وتأمين ودعم Windows وGNU/Linux.',
+    },
   },
   lab: {
     title: 'المختبر',
@@ -1294,6 +1356,13 @@ export const ar: TranslationKeys = {
     techStack: 'مجموعة التقنيات',
     features: 'الميزات الرئيسية',
     purpose: 'الغرض',
+    contribution: 'مساهمتي',
+    categories: {
+      aiPlatform: 'منصة ذكاء اصطناعي',
+      nutrition: 'التغذية والصحة',
+      itSupport: 'خدمات تقنية',
+      creative: 'إبداع رقمي',
+    },
   },
   knowledge: {
     title: 'المعرفة',
@@ -1644,6 +1713,14 @@ export const arDZ: TranslationKeys = {
       os: 'أنظمة التشغيل',
     },
     proficiency: 'المستوى',
+    outcomeLabel: 'النتيجة العملية',
+    outcomes: {
+      technical: 'نشخص ونصلح ونصيّن الحواسيب — ماتريال، استرجاع بيانات، وتجميع على الطلب.',
+      creative: 'هوية ومحتوى سوشيال وفيديو بأدوات ديزاين وخدمة بالذكاء الاصطناعي.',
+      productivity: 'أوفيس وأدوات تعاون تنظم خدمة كل يوم.',
+      ai: 'تطوير بالذكاء الاصطناعي وخدمة n8n تنحي المهام المتكررة.',
+      os: 'ننصب Windows وGNU/Linux ونضبطو ونأمنو وندعمو.',
+    },
   },
   lab: {
     title: 'المختبر',
@@ -1678,6 +1755,13 @@ export const arDZ: TranslationKeys = {
     techStack: 'التقنيات المستعملة',
     features: 'المميزات الرئيسية',
     purpose: 'الهدف',
+    contribution: 'مساهمتي',
+    categories: {
+      aiPlatform: 'منصة ذكاء اصطناعي',
+      nutrition: 'التغذية والصحة',
+      itSupport: 'خدمات تقنية',
+      creative: 'إبداع ديجيتال',
+    },
   },
   knowledge: {
     title: 'المعرفة',

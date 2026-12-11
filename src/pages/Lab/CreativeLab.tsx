@@ -253,7 +253,7 @@ export function CreativeLab() {
     available === true && prompt.trim().length > 0 && !generating && retryIn <= 0;
 
   return (
-    <div className="creative-lab">
+    <div className="creative-lab" id="creative-lab">
       <header className="creative-lab__head">
         <h3 className="creative-lab__title">
           <Sparkles size={20} aria-hidden="true" /> {t('creativeLab.title')}
