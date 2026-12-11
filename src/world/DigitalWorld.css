@@ -220,6 +220,45 @@
   }
 }
 
+@media (max-width: 640px) {
+  .digital-world__hud {
+    padding-inline: var(--space-3);
+  }
+
+  .digital-world__actions {
+    max-width: 100%;
+  }
+
+  .digital-world__camera-slider {
+    bottom: calc(var(--space-6) + var(--space-2));
+    z-index: 3;
+  }
+
+  .digital-world__joystick {
+    bottom: calc(var(--space-6) + var(--space-20));
+  }
+
+  .digital-world__interact-btn {
+    bottom: calc(var(--space-6) + var(--space-20));
+  }
+}
+
+@media (max-width: 430px) {
+  .digital-world__camera-slider input[type='range'] {
+    width: min(130px, 30vw);
+  }
+
+  .digital-world__joystick {
+    width: 104px;
+    height: 104px;
+  }
+
+  .digital-world__interact-btn {
+    width: 80px;
+    height: 80px;
+  }
+}
+
 .digital-world__location-label {
   font-family: var(--font-heading);
   font-weight: 600;

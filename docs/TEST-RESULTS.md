@@ -54,6 +54,36 @@ camera-slider feel, planet texture/ornament rendering, frame rate per quality
 mode, intro skip/replay on device, voice listening animation in the 3D world
 (needs the world open while Mr Robot records). No FPS figures claimed.
 
+### Responsive / RTL code audit (2026-12-11)
+
+Rendered-pixel verification still requires the device, but the layout code
+was audited and these concrete fixes applied:
+
+- Viewport meta is `width=device-width, initial-scale=1.0` with fluid type
+  (`clamp`) and breakpoints at 480/640/768/1024, so 360–430 and 1366/1920 are
+  handled by the mobile/base and fluid/container rules respectively.
+- `[dir="rtl"]` global reset now forces `letter-spacing: normal` — Arabic
+  script must never receive Latin tracking (headings previously had
+  `-0.02em`, tags `0.2em`, buttons/badges up to `0.3em`).
+- RTL mobile navigation now parks off-screen to the left (`translateX(-100%)`)
+  instead of the LTR right side, matching typical RTL drawer behaviour.
+- DigitalWorld HUD ≤640px: camera-yaw slider sits on its own bottom row,
+  joystick/interact lift above it (104px/80px controls ≤430px) so the
+  slider no longer overlaps them at 360px; action buttons wrap within the
+  viewport.
+- Assistant panel is now `position: relative` so its holo `::before` gradient
+  clips to the panel instead of the overlay.
+- Re-verified after the fixes: `npx tsc -b` PASS, `npm run build` PASS
+  (2283 modules), `npm run lint` 11 warnings / 0 errors (pre-existing
+  baseline), `vite preview` serves HTTP 200 on the device LAN.
+
+**Manual A24 pass still required:** open the preview on the A24, check the
+intro (skip + replay), DOM sections at the listed widths, enter the station,
+drive with the joystick, move the camera slider, visit one destination in
+Arabic (discovery toast + HUD), record a voice question with the world open
+to see the robot listening pose, and try each quality mode. Report any
+overlap, clipped text, or jank with the quality mode used.
+
 ## P1 changes (approved 2026-12-11)
 
 - Owner-supplied contacts applied everywhere: `Salimsamet00@gmail.com`

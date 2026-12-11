@@ -16,6 +16,7 @@
 .assistant__panel {
   width: min(560px, 100%);
   height: min(720px, 92dvh);
+  position: relative;
   display: flex;
   flex-direction: column;
   background: var(--gradient-card);

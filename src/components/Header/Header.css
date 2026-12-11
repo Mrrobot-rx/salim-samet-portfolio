@@ -492,6 +492,14 @@
   left: var(--space-3);
 }
 
+[dir="rtl"] .header__mobile-nav {
+  transform: translateX(-100%);
+}
+
+[dir="rtl"] .header--mobile-open .header__mobile-nav {
+  transform: translateX(0);
+}
+
 [dir="rtl"] .header__mobile-nav-link {
   border-left: none;
   border-right: 3px solid transparent;

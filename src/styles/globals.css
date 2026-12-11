@@ -123,6 +123,12 @@
   --font-body: 'Geist', 'Inter', 'Noto Sans Arabic', system-ui, sans-serif;
 }
 
+[dir="rtl"] *,
+[dir="rtl"] *::before,
+[dir="rtl"] *::after {
+  letter-spacing: normal !important;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   :root {
