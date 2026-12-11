@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { WorldBackground } from './components/WorldBackground';
 import { Intro } from './components/Intro';
 import { WorldMap } from './components/WorldMap';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Signal } from './pages/Signal';
 import { Mindset } from './pages/Mindset';
 import { Journey } from './pages/Journey';
@@ -38,11 +39,13 @@ export default function App() {
         </a>
         {/* Single persistent animated background behind every destination. */}
         <WorldBackground />
-        <Intro
-          replaySignal={replaySignal}
-          onFinish={() => {}}
-          onEnterWorld={() => setWorldOpen(true)}
-        />
+        <ErrorBoundary label="intro">
+          <Intro
+            replaySignal={replaySignal}
+            onFinish={() => {}}
+            onEnterWorld={() => setWorldOpen(true)}
+          />
+        </ErrorBoundary>
         <Header />
         <main id="main-content">
           <Signal
@@ -58,13 +61,17 @@ export default function App() {
           <Connections />
           <Contact />
         </main>
-        <Suspense fallback={null}>
-          <Assistant />
-        </Suspense>
-        {worldOpen && (
+        <ErrorBoundary label="assistant">
           <Suspense fallback={null}>
-            <DigitalWorld onExit={closeWorld} />
+            <Assistant />
           </Suspense>
+        </ErrorBoundary>
+        {worldOpen && (
+          <ErrorBoundary label="digital-world">
+            <Suspense fallback={null}>
+              <DigitalWorld onExit={closeWorld} />
+            </Suspense>
+          </ErrorBoundary>
         )}
       </AssistantProvider>
     </LanguageProvider>

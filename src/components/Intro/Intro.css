@@ -16,7 +16,9 @@
     radial-gradient(ellipse at 50% 42%, rgba(72, 224, 201, 0.06) 0%, transparent 55%),
     #01030a;
   transition: opacity 0.45s ease, transform 0.45s ease;
-  overflow: hidden;
+  /* Never clip the actions on short viewports — the final scene must stay
+     reachable (and the failsafe auto-completes regardless). */
+  overflow-y: auto;
 }
 
 .intro--leaving {

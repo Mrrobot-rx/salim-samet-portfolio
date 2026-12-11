@@ -20,6 +20,9 @@ import './Intro.css';
 const SEEN_KEY = 'salim-portfolio-intro-seen';
 const SCENE_MS = 300;
 const LINE_STAGGER_MS = 90;
+/** Dwell on the final scene before auto-completing into the portfolio.
+ *  The bootloader must never trap a visitor who does not click. */
+const FINAL_SCENE_DWELL_MS = 1600;
 
 interface IntroProps {
   /** Bumped by the parent to replay the intro on demand. */
@@ -105,6 +108,19 @@ export function Intro({ replaySignal, onFinish, onEnterWorld }: IntroProps) {
 
   useEffect(() => {
     if (visible && scene >= 4) enterRef.current?.focus();
+  }, [visible, scene]);
+
+  // Failsafe: once the final scene is reached, auto-complete into the
+  // portfolio after a short dwell. Clicking Enter/Explore/Skip still wins
+  // first (doneRef guards double-finish); this only guarantees the
+  // bootloader can never become a permanent loading screen.
+  useEffect(() => {
+    if (!visible || scene < 4) return;
+    const timer = window.setTimeout(() => finish(true), FINAL_SCENE_DWELL_MS);
+    return () => window.clearTimeout(timer);
+    // finish is stable by construction (doneRef + setters); intentionally
+    // keyed on visible/scene only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, scene]);
 
   useEffect(() => {
