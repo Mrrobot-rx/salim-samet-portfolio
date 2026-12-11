@@ -197,13 +197,13 @@ html {
   font-size: 16px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-@media (max-width: 640px) {
-  html {
-    font-size: 14px;
-  }
-}
+/* Keep the 16px root on phones:
+   - smaller roots shrink every rem-based input below the iOS 16px
+     auto-zoom threshold (any <16px input triggers focus zoom), and
+   - the fluid type scale already handles small viewports. */
 
 body {
   font-family: var(--font-body);
@@ -293,6 +293,16 @@ pre code {
 @media (max-width: 768px) {
   .container {
     padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding: 0 var(--space-3);
+  }
+
+  .card {
+    padding: var(--space-4);
   }
 }
 
@@ -473,6 +483,18 @@ pre code {
 .btn-sm {
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-xs);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* WCAG / platform tap-target floor on touch devices */
+  .btn-sm {
+    min-height: 44px;
+  }
+
+  .btn-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .btn-lg {

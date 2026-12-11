@@ -23,7 +23,14 @@ import {
   LoaderCircle,
 } from 'lucide-react';
 import { useLanguage } from '../../hooks';
-import { generateImage, probeCapability, type GeneratedImage } from '../../assistant/provider';
+import {
+  generateImage,
+  probeCapability,
+  probeReason,
+  ImageGenerationError,
+  type ImageErrorCode,
+  type GeneratedImage,
+} from '../../assistant/provider';
 import './CreativeLab.css';
 
 interface Artwork {
@@ -41,6 +48,17 @@ const ARTWORK: Artwork[] = [
 type CreativeStyle = 'cosmic' | 'circuit' | 'minimal' | 'vibrant';
 
 const STYLES: CreativeStyle[] = ['cosmic', 'circuit', 'minimal', 'vibrant'];
+
+const ERROR_KEY: Record<ImageErrorCode, string> = {
+  not_configured: 'creativeLab.image.errors.notConfigured',
+  rate_limited: 'creativeLab.image.errors.rateLimited',
+  auth: 'creativeLab.image.errors.auth',
+  invalid_request: 'creativeLab.image.errors.invalidRequest',
+  model_unavailable: 'creativeLab.image.errors.modelUnavailable',
+  upstream_unavailable: 'creativeLab.image.errors.upstreamUnavailable',
+  no_image_returned: 'creativeLab.image.errors.noImageReturned',
+  network: 'creativeLab.image.errors.network',
+};
 
 function ProceduralArt({ variant, titleId }: { variant: Artwork['variant']; titleId: string }) {
   if (variant === 'orbit') {
@@ -135,38 +153,85 @@ export function CreativeLab() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GeneratedImage | null>(null);
   const [promptCopied, setPromptCopied] = useState(false);
+  /** Probe verdict: 'ready' | 'not_configured' | 'probe_failed' (transient — will re-check). */
+  const [probeState, setProbeState] = useState<'ready' | 'not_configured' | 'probe_failed' | null>(null);
+  const [retryIn, setRetryIn] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
 
-  // Probe the image provider once — generation controls stay disabled
-  // (with an explanation) until the server reports a configured provider.
+  // Probe the image provider — generation controls stay disabled (with an
+  // explanation) until the server reports a configured provider. A
+  // transient probe failure re-checks after a beat instead of disabling
+  // the studio for the whole session.
   useEffect(() => {
     let cancelled = false;
-    probeCapability('image').then((ok) => {
-      if (!cancelled) setAvailable(ok);
-    });
+    let retryTimer: number | undefined;
+    const check = (attempt: number) => {
+      void probeCapability('image', attempt > 0).then((ok) => {
+        if (cancelled) return;
+        if (ok) {
+          setProbeState('ready');
+          setAvailable(true);
+          return;
+        }
+        const reason = probeReason('image');
+        if (reason === 'not_configured') {
+          setProbeState('not_configured');
+          setAvailable(false);
+          return;
+        }
+        setAvailable(false);
+        setProbeState(attempt < 2 ? null : 'probe_failed');
+        if (attempt < 2) {
+          retryTimer = window.setTimeout(() => check(attempt + 1), 4000);
+        }
+      });
+    };
+    check(0);
     return () => {
       cancelled = true;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
       abortRef.current?.abort();
     };
   }, []);
+
+  // Countdown hint after a retryable failure (rate limit / busy provider).
+  useEffect(() => {
+    if (retryIn <= 0) return;
+    const id = window.setTimeout(() => setRetryIn((n) => Math.max(0, n - 1)), 1000);
+    return () => window.clearTimeout(id);
+  }, [retryIn]);
 
   const runGenerate = useCallback(async () => {
     const text = prompt.trim();
     if (!text || generating || available !== true) return;
     setGenerating(true);
     setError(null);
+    setRetryIn(0);
     const controller = new AbortController();
     abortRef.current = controller;
     try {
       const image = await generateImage(text, style, controller.signal);
       if (controller.signal.aborted) return;
       if (image === null) {
+        // Probe said unavailable between mount and submit (e.g. key removed).
         setAvailable(false);
+        setProbeState('not_configured');
         return;
       }
       setResult(image);
-    } catch {
-      if (!controller.signal.aborted) setError(t('creativeLab.image.error'));
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      if (err instanceof ImageGenerationError) {
+        setError(t(ERROR_KEY[err.code]));
+        if (err.code === 'not_configured') {
+          setAvailable(false);
+          setProbeState('not_configured');
+        } else if (err.code === 'rate_limited' || err.retryable) {
+          setRetryIn(err.code === 'rate_limited' ? 20 : 8);
+        }
+      } else {
+        setError(t('creativeLab.image.error'));
+      }
     } finally {
       if (!controller.signal.aborted) setGenerating(false);
     }
@@ -184,7 +249,8 @@ export function CreativeLab() {
     }
   }, [prompt, result]);
 
-  const canGenerate = available === true && prompt.trim().length > 0 && !generating;
+  const canGenerate =
+    available === true && prompt.trim().length > 0 && !generating && retryIn <= 0;
 
   return (
     <div className="creative-lab">
@@ -196,14 +262,18 @@ export function CreativeLab() {
       </header>
 
       <div className="creative-lab__panel">
-        {available === false && (
+        {available === false && probeState !== null && (
           <div className="creative-lab__unavailable" role="status">
             <span className="creative-lab__unavailable-icon" aria-hidden="true">
               <ImageOff size={22} />
             </span>
             <div>
               <p className="creative-lab__unavailable-title">{t('creativeLab.unavailableTitle')}</p>
-              <p className="creative-lab__unavailable-note">{t('creativeLab.unavailableNote')}</p>
+              <p className="creative-lab__unavailable-note">
+                {probeState === 'probe_failed'
+                  ? t('creativeLab.image.errors.network')
+                  : t('creativeLab.unavailableNote')}
+              </p>
             </div>
           </div>
         )}
@@ -276,9 +346,22 @@ export function CreativeLab() {
             </p>
           )}
           {error && (
-            <p className="creative-lab__error" role="alert">
-              {error}
-            </p>
+            <div className="creative-lab__error" role="alert">
+              <p>{error}</p>
+              {retryIn > 0 && (
+                <p className="creative-lab__error-hint" aria-live="polite">
+                  {`${t('creativeLab.image.retry')} · ${retryIn}s`}
+                </p>
+              )}
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void runGenerate()}
+                disabled={!canGenerate || retryIn > 0}
+              >
+                <RefreshCw size={14} aria-hidden="true" /> {t('creativeLab.image.retry')}
+              </button>
+            </div>
           )}
           <p className="creative-lab__note">{t('creativeLab.providerNotice')}</p>
         </form>

@@ -328,6 +328,21 @@
   margin-top: var(--space-3);
 }
 
+@media (max-width: 480px) {
+  .intro__reveal {
+    gap: var(--space-3);
+  }
+
+  .intro__actions {
+    width: 100%;
+  }
+
+  .intro__actions .btn {
+    flex: 1 1 160px;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .intro,
   .intro--leaving,

@@ -36,6 +36,16 @@ export function Header() {
   const [activeSection, setActiveSection] = useState('signal');
   const headerRef = useRef<HTMLElement>(null);
 
+  // Lock page scroll while the mobile menu is open (menu scrolls itself).
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [isMobileMenuOpen]);
+
   // Scroll effect
   useEffect(() => {
     const handleScroll = () => {
@@ -206,7 +216,8 @@ export function Header() {
         className="header__mobile-nav"
         role="navigation"
         aria-label="Mobile navigation"
-        hidden={!isMobileMenuOpen}
+        aria-hidden={!isMobileMenuOpen}
+        inert={!isMobileMenuOpen}
       >
         <ul className="header__mobile-nav-list">
           {navItems.map((item) => (

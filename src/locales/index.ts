@@ -312,6 +312,16 @@ export type TranslationKeys = {
       download: string;
       retry: string;
       error: string;
+      errors: {
+        notConfigured: string;
+        rateLimited: string;
+        auth: string;
+        invalidRequest: string;
+        modelUnavailable: string;
+        upstreamUnavailable: string;
+        noImageReturned: string;
+        network: string;
+      };
     };
     history: {
       title: string;
@@ -678,7 +688,17 @@ export const en: TranslationKeys = {
       preview: 'Preview',
       download: 'Download',
       retry: 'Retry',
-      error: 'Failed to generate image',
+      error: 'Failed to generate image. Please try again.',
+      errors: {
+        notConfigured: 'Live generation is not connected on the server yet (no provider key configured), so generation stays off.',
+        rateLimited: 'The image provider is rate-limited or out of quota right now. Please wait a minute and try again.',
+        auth: 'The image provider rejected the server credentials, so generation cannot run. This is a site configuration issue.',
+        invalidRequest: 'The provider rejected this prompt. Try a shorter or simpler description.',
+        modelUnavailable: 'The configured image model is unavailable right now. Please try again later.',
+        upstreamUnavailable: 'The image provider is temporarily unavailable. Please try again in a moment.',
+        noImageReturned: 'The provider returned no image for this prompt. Try rephrasing it.',
+        network: 'Could not reach the image service. Check your connection and try again.',
+      },
     },
     history: {
       title: 'Generation History',
@@ -1042,7 +1062,17 @@ export const fr: TranslationKeys = {
       preview: 'Aperçu',
       download: 'Télécharger',
       retry: 'Réessayer',
-      error: 'Échec de la génération d\'image',
+      error: 'Échec de la génération d\'image. Veuillez réessayer.',
+      errors: {
+        notConfigured: 'La génération en direct n\'est pas encore connectée sur le serveur (aucune clé de fournisseur configurée) : elle reste désactivée.',
+        rateLimited: 'Le fournisseur d\'images est limité ou à court de quota. Patientez une minute puis réessayez.',
+        auth: 'Le fournisseur d\'images a rejeté les identifiants du serveur : la génération est impossible. C\'est un problème de configuration du site.',
+        invalidRequest: 'Le fournisseur a refusé ce prompt. Essayez une description plus courte ou plus simple.',
+        modelUnavailable: 'Le modèle d\'images configuré est indisponible pour le moment. Veuillez réessayer plus tard.',
+        upstreamUnavailable: 'Le fournisseur d\'images est temporairement indisponible. Réessayez dans un instant.',
+        noImageReturned: 'Le fournisseur n\'a retourné aucune image pour ce prompt. Essayez de le reformuler.',
+        network: 'Impossible de joindre le service d\'images. Vérifiez votre connexion et réessayez.',
+      },
     },
     history: {
       title: 'Historique de Génération',
@@ -1406,7 +1436,17 @@ export const ar: TranslationKeys = {
       preview: 'معاينة',
       download: 'تحميل',
       retry: 'إعادة المحاولة',
-      error: 'فشل توليد الصورة',
+      error: 'فشل توليد الصورة. حاول مرة أخرى.',
+      errors: {
+        notConfigured: 'التوليد المباشر غير متصل على الخادم بعد (لا يوجد مفتاح موفر مهيأ)، لذا يبقى معطلاً.',
+        rateLimited: 'موفر الصور محدود حالياً أو نفدت حصته. انتظر دقيقة ثم حاول مرة أخرى.',
+        auth: 'رفض موفر الصور بيانات اعتماد الخادم، فلا يمكن التوليد. هذه مشكلة في إعداد الموقع.',
+        invalidRequest: 'رفض الموفر هذا الوصف. جرّب وصفاً أقصر أو أبسط.',
+        modelUnavailable: 'نموذج الصور المهيأ غير متاح حالياً. حاول مرة أخرى لاحقاً.',
+        upstreamUnavailable: 'موفر الصور غير متاح مؤقتاً. حاول مرة أخرى بعد لحظة.',
+        noImageReturned: 'لم يُعد الموفر أي صورة لهذا الوصف. جرّب صياغته بشكل آخر.',
+        network: 'تعذر الوصول إلى خدمة الصور. تحقق من اتصالك وحاول مرة أخرى.',
+      },
     },
     history: {
       title: 'سجل التوليد',
@@ -1770,7 +1810,17 @@ export const arDZ: TranslationKeys = {
       preview: 'معاينة',
       download: 'تحميل',
       retry: 'عاد حاول',
-      error: 'ماتوليداتش الصورة',
+      error: 'ماتوليداتش الصورة. عاد حاول.',
+      errors: {
+        notConfigured: 'التوليد المباشر ما توصلش في السيرفر بعد (ما كاش مفتاح مزوّد مربوط)، دونك يبقى مطفي.',
+        rateLimited: 'المزوّد تاع التصاور محدود ولا خلصت الحصة تاعو درك. استنى دقيقة وعاد حاول.',
+        auth: 'المزوّد تاع التصاور رفض معلومات السيرفر، دونك التوليد ما يقدرش يخدم. هادا مشكل في إعدادات الموقع.',
+        invalidRequest: 'المزوّد رفض هاد الوصف. جرّب وصف أقصر ولا أبسط.',
+        modelUnavailable: 'الموديل تاع التصاور المربوط ما راهوش متاح درك. عاد حاول من بعد.',
+        upstreamUnavailable: 'المزوّد تاع التصاور ماهوش متاح مؤقتاً. عاد حاول بعد شوية.',
+        noImageReturned: 'المزوّد ما رجّع حتى تصويرة لهاد الوصف. جرّب تعاود صياغتو.',
+        network: 'ما قدرناش نوصلو لخدمة التصاور. شوف الاتصال تاعك وعاد حاول.',
+      },
     },
     history: {
       title: 'تاريخ التوليد',

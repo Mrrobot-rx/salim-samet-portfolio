@@ -344,9 +344,10 @@
 .digital-world__camera-slider {
   pointer-events: auto;
   position: absolute;
-  bottom: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(var(--space-2) + 84px);
+  left: var(--space-3);
+  transform: none;
+  z-index: 3;
   display: none;
   align-items: center;
   gap: var(--space-2);
@@ -369,6 +370,11 @@
   }
 }
 
+/* Touch controls clear the bottom deck: the joystick/interact base rules
+   below sit above the deck (HUD bottom padding + deck row + clearance),
+   and the camera slider lives below the topbar instead of centering over
+   the deck. */
+
 @media (max-width: 640px) {
   .digital-world__hud {
     padding: var(--space-2) var(--space-2) var(--space-2);
@@ -386,19 +392,6 @@
     max-width: 100%;
   }
 
-  .digital-world__camera-slider {
-    bottom: calc(var(--space-6) + var(--space-2));
-    z-index: 3;
-  }
-
-  .digital-world__joystick {
-    bottom: calc(var(--space-6) + var(--space-20));
-  }
-
-  .digital-world__interact-btn {
-    bottom: calc(var(--space-6) + var(--space-20));
-  }
-
   .digital-world__bottomdeck {
     padding: var(--space-2);
   }
@@ -406,7 +399,7 @@
 
 @media (max-width: 430px) {
   .digital-world__camera-slider input[type='range'] {
-    width: min(130px, 30vw);
+    width: 96px;
   }
 
   .digital-world__joystick {
@@ -415,8 +408,12 @@
   }
 
   .digital-world__interact-btn {
-    width: 80px;
-    height: 80px;
+    width: 88px;
+    height: 88px;
+  }
+
+  .digital-world__deck-btn {
+    min-height: 44px;
   }
 }
 
@@ -524,7 +521,7 @@
 .digital-world__joystick {
   pointer-events: auto;
   position: absolute;
-  bottom: calc(var(--space-6) + var(--space-2));
+  bottom: calc(var(--space-3) + 84px + env(safe-area-inset-bottom, 0px));
   inset-inline-start: var(--space-5);
   width: 124px;
   height: 124px;
@@ -562,7 +559,7 @@
 .digital-world__interact-btn {
   pointer-events: auto;
   position: absolute;
-  bottom: calc(var(--space-6) + var(--space-2));
+  bottom: calc(var(--space-3) + 84px + env(safe-area-inset-bottom, 0px));
   inset-inline-end: var(--space-5);
   width: 92px;
   height: 92px;
@@ -614,6 +611,7 @@
 .digital-world__map-panel {
   width: min(520px, 100%);
   max-height: 86vh;
+  max-height: 86dvh;
   overflow: auto;
   padding: var(--space-5);
   background: var(--color-bg-card);

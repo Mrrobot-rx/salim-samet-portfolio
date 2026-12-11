@@ -43,8 +43,48 @@ const TRANSCRIBE_TIMEOUT_MS = 60000;
 
 type Capability = 'chat' | 'image' | 'transcribe';
 
+export type ImageErrorCode =
+  | 'not_configured'
+  | 'rate_limited'
+  | 'auth'
+  | 'invalid_request'
+  | 'model_unavailable'
+  | 'upstream_unavailable'
+  | 'no_image_returned'
+  | 'network';
+
+/** Typed generation failure — carries the server's stable error code so the UI can localize it. */
+export class ImageGenerationError extends Error {
+  readonly code: ImageErrorCode;
+  readonly retryable: boolean;
+  readonly status: number;
+  constructor(code: ImageErrorCode, status: number, retryable: boolean) {
+    super(`image generation failed (${code}, HTTP ${status})`);
+    this.name = 'ImageGenerationError';
+    this.code = code;
+    this.status = status;
+    this.retryable = retryable;
+  }
+}
+
+const IMAGE_ERROR_CODES: readonly string[] = [
+  'not_configured',
+  'rate_limited',
+  'auth',
+  'invalid_request',
+  'model_unavailable',
+  'upstream_unavailable',
+  'no_image_returned',
+];
+
 const cachedModes = new Map<Capability, boolean>();
 const probePromises = new Map<Capability, Promise<boolean>>();
+const probeReasons = new Map<Capability, string>();
+
+/** Why the last probe failed ('not_configured' | 'probe_failed'), for honest UI copy. */
+export function probeReason(capability: Capability): string | null {
+  return probeReasons.get(capability) ?? null;
+}
 
 function endpointFor(capability: Capability): string {
   switch (capability) {
@@ -61,11 +101,13 @@ function endpointFor(capability: Capability): string {
  * Probe a capability once: POST a tiny ping expecting `{ ok: boolean }`.
  * Any failure means the capability is unavailable.
  */
-export function probeCapability(capability: Capability): Promise<boolean> {
-  const cached = cachedModes.get(capability);
-  if (cached !== undefined) return Promise.resolve(cached);
+export function probeCapability(capability: Capability, force = false): Promise<boolean> {
+  if (!force) {
+    const cached = cachedModes.get(capability);
+    if (cached !== undefined) return Promise.resolve(cached);
+  }
   const pending = probePromises.get(capability);
-  if (pending) return pending;
+  if (pending && !force) return pending;
 
   const promise = (async (): Promise<boolean> => {
     try {
@@ -79,17 +121,31 @@ export function probeCapability(capability: Capability): Promise<boolean> {
       });
       window.clearTimeout(timer);
       if (!res.ok) throw new Error(`probe ${capability} ${res.status}`);
-      const body = (await res.json()) as { ok?: boolean };
+      const body = (await res.json()) as { ok?: boolean; reason?: string };
       const ok = body.ok === true;
-      cachedModes.set(capability, ok);
+      if (ok) {
+        cachedModes.set(capability, true);
+        probeReasons.delete(capability);
+      } else {
+        // Definitive answer from the server (no key configured) — safe to cache.
+        cachedModes.set(capability, false);
+        probeReasons.set(capability, body.reason ?? 'not_configured');
+      }
       return ok;
     } catch {
-      cachedModes.set(capability, false);
+      // Transient failure (timeout, network, 5xx): do NOT cache false —
+      // a slow first paint must not disable a working provider for the
+      // whole session. Callers probing again later will re-check.
+      if (cachedModes.get(capability) !== true) cachedModes.delete(capability);
+      probeReasons.set(capability, 'probe_failed');
       return false;
     }
   })();
 
   probePromises.set(capability, promise);
+  void promise.finally(() => {
+    if (probePromises.get(capability) === promise) probePromises.delete(capability);
+  });
   return promise;
 }
 
@@ -102,6 +158,7 @@ export function probeAssistantMode(): Promise<AssistantMode> {
 export function resetAssistantModeCache(): void {
   cachedModes.clear();
   probePromises.clear();
+  probeReasons.clear();
 }
 
 function parseSseDelta(block: string): string | null {
@@ -234,16 +291,35 @@ export async function generateImage(
   const onAbort = () => controller.abort();
   signal?.addEventListener('abort', onAbort, { once: true });
   try {
-    const res = await fetch(IMAGE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: prompt.trim(), style }),
-      signal: controller.signal,
-    });
-    if (!res.ok) throw new Error(`image ${res.status}`);
+    let res: Response;
+    try {
+      res = await fetch(IMAGE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: prompt.trim(), style }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (signal?.aborted || controller.signal.aborted) throw error;
+      throw new ImageGenerationError('network', 0, true);
+    }
+    if (!res.ok) {
+      let code: ImageErrorCode = 'upstream_unavailable';
+      let retryable = res.status >= 500 || res.status === 429;
+      try {
+        const body = (await res.json()) as { error?: string; retryable?: boolean };
+        if (body.error && IMAGE_ERROR_CODES.includes(body.error)) {
+          code = body.error as ImageErrorCode;
+        }
+        if (typeof body.retryable === 'boolean') retryable = body.retryable;
+      } catch {
+        // Non-JSON error body — HTTP status alone still classifies it.
+      }
+      throw new ImageGenerationError(code, res.status, retryable);
+    }
     const body = (await res.json()) as { image?: string; prompt?: string };
     if (!body.image || !body.image.startsWith('data:image/')) {
-      throw new Error('image payload missing');
+      throw new ImageGenerationError('no_image_returned', res.status, false);
     }
     return { dataUrl: body.image, prompt: body.prompt ?? prompt.trim() };
   } finally {

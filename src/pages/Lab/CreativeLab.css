@@ -97,7 +97,8 @@
   width: 100%;
   padding: var(--space-3) var(--space-4);
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  /* 16px floor: prevents iOS Safari focus auto-zoom */
+  font-size: max(var(--text-base), 1rem);
   color: var(--color-text);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
@@ -162,9 +163,10 @@
 /* ---- live generation (Phase 3) ---- */
 .creative-lab__style-select {
   width: 100%;
+  min-height: 44px;
   padding: var(--space-3) var(--space-4);
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: max(var(--text-base), 1rem);
   color: var(--color-text);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
@@ -199,9 +201,24 @@
 }
 
 .creative-lab__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-warning);
   margin: 0;
+}
+
+.creative-lab__error p {
+  margin: 0;
+  color: inherit;
+}
+
+.creative-lab__error-hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
 .creative-lab__result {

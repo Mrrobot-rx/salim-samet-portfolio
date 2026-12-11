@@ -66,9 +66,10 @@
 .contact__select,
 .contact__textarea {
   width: 100%;
+  min-height: 44px;
   padding: var(--space-3) var(--space-4);
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: max(var(--text-base), 1rem);
   color: var(--color-text);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
@@ -108,6 +109,12 @@
   background-repeat: no-repeat;
   background-position: right var(--space-3) center;
   padding-right: var(--space-10);
+}
+
+[dir="rtl"] .contact__select {
+  background-position: left var(--space-3) center;
+  padding-right: var(--space-4);
+  padding-left: var(--space-10);
 }
 
 /* Submit Button */

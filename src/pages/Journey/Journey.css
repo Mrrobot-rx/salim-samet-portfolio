@@ -188,7 +188,8 @@
 /* Education Grid */
 .journey__education-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  /* min() keeps the 300px floor from overflowing narrow phones */
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--space-6);
 }
 

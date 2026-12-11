@@ -15,6 +15,7 @@
 
 .assistant__panel {
   width: min(560px, 100%);
+  height: min(720px, 92vh);
   height: min(720px, 92dvh);
   position: relative;
   display: flex;
@@ -334,7 +335,7 @@
   background: var(--color-bg-elevated);
   color: var(--color-text);
   font-family: inherit;
-  font-size: var(--text-base);
+  font-size: max(var(--text-base), 1rem);
   outline: none;
 }
 
@@ -681,6 +682,25 @@
 
   .assistant__signal {
     padding: var(--space-2);
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .assistant__icon-btn,
+  .assistant__copy-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .assistant__suggestion-chip {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .assistant__input-area {
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
 }
 

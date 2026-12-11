@@ -6,6 +6,7 @@
 .signal {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -331,7 +332,13 @@
   gap: var(--space-4);
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0 var(--container-padding);
+  padding: 0 var(--space-4);
+}
+
+@media (min-width: 769px) {
+  .signal__stats-grid {
+    padding: 0 var(--container-padding);
+  }
 }
 
 @media (max-width: 768px) {

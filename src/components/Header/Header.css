@@ -328,6 +328,56 @@
   50% { opacity: 0.4; transform: scale(1.05); }
 }
 
+@media (max-width: 640px) {
+  .header__container {
+    gap: var(--space-3);
+  }
+
+  .header__logo {
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .header__logo-tagline {
+    display: none;
+  }
+
+  .header__logo-name {
+    font-size: var(--text-base);
+  }
+
+  .header__actions {
+    gap: var(--space-2);
+  }
+
+  .header__language-trigger {
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+
+  .header__assistant-trigger {
+    padding-inline: var(--space-3);
+  }
+
+  .header__assistant-label {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  /* Keep the 72px logo, brand text, language, assistant, and menu controls
+     inside a 320px viewport without shrinking touch targets. */
+  .header__logo .logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .header__language-code,
+  .header__language-chevron {
+    display: none;
+  }
+}
+
 /* Mobile Toggle */
 .header__mobile-toggle {
   display: flex;
@@ -349,12 +399,17 @@
 }
 
 /* Mobile Navigation */
+/* The closed nav stays mounted for its slide transition, but must not be
+   focusable or reachable by assistive tech while off-canvas. */
 .header__mobile-nav {
+  visibility: hidden;
   position: fixed;
   top: var(--header-height);
   left: 0;
   right: 0;
   bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(5, 9, 13, 0.98);
   backdrop-filter: blur(24px);
   padding: var(--space-8) var(--space-6);
@@ -363,12 +418,14 @@
   gap: var(--space-8);
   z-index: var(--z-nav);
   transform: translateX(100%);
-  transition: transform var(--transition-spring);
+  transition: transform var(--transition-spring), visibility 0s linear var(--transition-spring);
   border-top: 1px solid var(--color-border);
 }
 
 .header--mobile-open .header__mobile-nav {
+  visibility: visible;
   transform: translateX(0);
+  transition: transform var(--transition-spring), visibility 0s;
 }
 
 .header__mobile-nav-list {
