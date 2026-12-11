@@ -260,13 +260,14 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
       }
       setNearest(nearest);
       setNear(near);
-      setNearestDistance(nearestId === HUB_DESTINATION_ID ? Math.hypot(robotPosition.x, robotPosition.z) : nearestDist);
+      // Distance to the *current* nearest (hub distance when nearest is the
+      // hub). Read fresh from the store each tick — not the render closure,
+      // which would go stale between effect runs.
+      const currentNearest = useWorldStore.getState().nearestDestinationId;
+      setNearestDistance(currentNearest === HUB_DESTINATION_ID ? Math.hypot(robotPosition.x, robotPosition.z) : nearestDist);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-    // nearestId read for hub-vs-destination distance; effect intentionally
-    // re-runs only on setter identity changes (stable zustand actions).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setNearest, setNear, setNearestDistance]);
 
   // Interaction target (3D click) → open destination content.
@@ -518,9 +519,10 @@ export function DigitalWorld({ onExit }: { onExit: () => void }) {
           }}
           onPointerUp={joystickEnd}
           onPointerCancel={joystickEnd}
+          onLostPointerCapture={joystickEnd}
         >
           <span
-            className="digital-world__knob"
+            className={`digital-world__knob${knob.active ? ' digital-world__knob--active' : ''}`}
             style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
             aria-hidden="true"
           >

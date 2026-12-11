@@ -117,6 +117,10 @@
   }
 }
 
+[dir="rtl"] .connections__proficiency-fill {
+  transform-origin: right;
+}
+
 .connections__proficiency-labels {
   display: flex;
   justify-content: center;

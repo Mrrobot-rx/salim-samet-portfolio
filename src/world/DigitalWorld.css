@@ -388,8 +388,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 60ms linear;
+  transition: transform 60ms linear, box-shadow var(--transition-fast), border-color var(--transition-fast);
   pointer-events: none;
+}
+
+.digital-world__knob--active {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-glow-accent);
 }
 
 /* Large interaction button (touch primary) */

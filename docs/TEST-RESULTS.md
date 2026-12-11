@@ -84,6 +84,63 @@ Arabic (discovery toast + HUD), record a voice question with the world open
 to see the robot listening pose, and try each quality mode. Report any
 overlap, clipped text, or jank with the quality mode used.
 
+## P2.6 — Real visual QA and game experience audit (2026-12-11)
+
+No browser, headless renderer, or `screencap` exists on this Android/Termux
+device (verified: no chromium/firefox/playwright/pyppeteer; `screencap`
+command not found), so **no screenshots were taken and no rendered-pixel or
+FPS claims are made**. The audit was code-level across the whole app; the
+served preview build was rebuilt to match HEAD (a stale `dist` from before
+the P2.5 audit-fix commit was caught and rebuilt).
+
+### Defects found and fixed
+
+- **Camera rig ignored `cameraYaw`**: the camera was hard-locked south of
+  the robot (`z + 10.5`), so the mobile slider and desktop drag rotated only
+  the robot's facing, never the view. The rig now orbits the robot with the
+  shared yaw, and portrait viewports get a farther/higher camera. Reduced-
+  motion users get an instant (non-lerped) camera.
+- **Stale-closure distance readout**: the proximity loop read `nearestId`
+  from the render closure (mount-time value), so the hub-vs-destination
+  distance branch could use the wrong reference. It now reads
+  `useWorldStore.getState()` fresh each tick.
+- **RTL progress fills**: Capabilities and Connections bars used
+  `transform-origin: left`, filling from the wrong edge in RTL. Both now
+  anchor right under `[dir="rtl"]`.
+- **3D Arabic signs**: label canvas font lacked Noto Sans Arabic and long
+  fr/ar labels could overflow the 512px sign. Font stack now includes it and
+  the text auto-shrinks to fit.
+- **Joystick robustness**: added `onLostPointerCapture` reset so a dropped
+  capture can't leave movement stuck on; the knob now shows a held state
+  (accent border/glow).
+- **Robot face readability**: blink could scale eyes to 0 for a frame
+  (black face at phone size). Eye height is now floored at 0.35.
+
+### Sections audited clean (no change needed)
+
+Intro (skip/replay/deep-link/reduced-motion), WorldMap (2→4 col portals,
+RTL arrow), Signal (stats reflow ≤768px, RTL CTA), Mindset (values 2→1 col
+≤640px, facts 3→2→1), Journey + Knowledge (RTL-mirrored timelines,
+auto-fit education grid), Lab + CreativeLab (cards/gallery reflow), Contact
+(form rows ≥640px, RTL details/social), Assistant (bottom sheet mobile /
+centered ≥768px, holo panel), DigitalWorld HUD (kernel verified), destinations
+model (single source, ring radius 24, interaction radius 5.2).
+
+### P2.6 checks (actually run)
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript compile | `npx tsc -b` | **PASS** — 0 errors (one caught+fixed during the pass: R3F `Size.aspect` does not exist; now derived from width/height) |
+| Production build | `npm run build` | **PASS** — 2283 modules; index 359.27 kB (gzip 108.68 kB); lazy DigitalWorld 941.33 kB (gzip 249.07 kB), Assistant 30.43 kB (gzip 10.34 kB) |
+| Lint | `npm run lint` | **PASS with warnings** — 11 warnings / 0 errors (pre-existing baseline, unchanged) |
+| Preview | `vite preview` + `curl` | HTTP 200 at `http://192.168.100.45:4173/` |
+
+**Still requires the physical A24:** rendered look at 360/390/430/768/1024/
+1366/1920, camera orbit + joystick feel, planet/ornament rendering, Arabic
+3D sign legibility, frame rate and battery per quality mode, voice-listening
+robot pose (needs HTTPS/secure context for the mic), HUD overlap in practice.
+Report findings with the quality mode and language used.
+
 ## P1 changes (approved 2026-12-11)
 
 - Owner-supplied contacts applied everywhere: `Salimsamet00@gmail.com`

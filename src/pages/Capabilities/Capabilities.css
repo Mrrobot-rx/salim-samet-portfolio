@@ -108,6 +108,10 @@
   }
 }
 
+[dir="rtl"] .capabilities__skill-progress {
+  transform-origin: right;
+}
+
 /* Stagger animation delays */
 .capabilities__skill:nth-child(1) .capabilities__skill-progress { animation-delay: 100ms; }
 .capabilities__skill:nth-child(2) .capabilities__skill-progress { animation-delay: 200ms; }

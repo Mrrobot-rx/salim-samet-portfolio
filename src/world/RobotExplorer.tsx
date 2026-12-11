@@ -210,8 +210,10 @@ export function RobotExplorer() {
     const blink = Math.sin(t * 0.65) > 0.985 ? 0.18 : 1;
     const happy = 1 + s.interactPulse * 0.35 + s.greetPulse * 0.3 + s.celebratePulse * 0.45;
     const listenSquint = robotAnimation.listening ? 0.82 : 1;
-    if (eyeLeft.current) eyeLeft.current.scale.set(happy, blink * listenSquint, 1);
-    if (eyeRight.current) eyeRight.current.scale.set(happy, blink * listenSquint, 1);
+    // Never close fully — at phone size a 0-scale blink reads as a black face.
+    const eyeHeight = Math.max(0.35, blink * listenSquint);
+    if (eyeLeft.current) eyeLeft.current.scale.set(happy, eyeHeight, 1);
+    if (eyeRight.current) eyeRight.current.scale.set(happy, eyeHeight, 1);
     if (antennaTip.current) {
       const pulse = 1.7 + Math.sin(t * 3.2) * 0.45 + s.interactPulse * 1.4 + s.greetPulse * 1.2 + (robotAnimation.listening ? 1.6 : 0);
       antennaTip.current.scale.setScalar(1 + Math.sin(t * 3.2) * 0.08);

@@ -10,7 +10,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DESTINATIONS, type DestinationDefinition } from './destinations';
-import { robotPosition, useWorldStore } from './gameStore';
+import { robotPosition, useWorldStore, worldInput } from './gameStore';
 
 type QualityMode = 'high' | 'balanced' | 'battery';
 
@@ -29,7 +29,14 @@ function makeLabelTexture(text: string, accentHex: string): THREE.CanvasTexture 
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.fillStyle = '#EAF4F2';
-  ctx.font = '600 34px "Space Grotesk", system-ui, sans-serif';
+  const fontStack = '"Space Grotesk", "Noto Sans Arabic", system-ui, sans-serif';
+  let fontSize = 34;
+  ctx.font = `600 ${fontSize}px ${fontStack}`;
+  // Shrink long localized labels (fr/ar) so they never overflow the sign.
+  while (ctx.measureText(text).width > 440 && fontSize > 18) {
+    fontSize -= 2;
+    ctx.font = `600 ${fontSize}px ${fontStack}`;
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 66);
@@ -625,18 +632,32 @@ function DeckDust({ quality }: { quality: QualityMode }) {
 }
 
 function CameraRig() {
-  const target = useMemo(() => new THREE.Vector3(0, 2.1, 9), []);
+  const target = useMemo(() => new THREE.Vector3(0, 2.05, 9), []);
   const desired = useMemo(() => new THREE.Vector3(), []);
+  const reducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
 
-  useFrame(({ camera }, rawDelta) => {
+  useFrame(({ camera, size }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
+    // Orbit behind the robot using the shared camera yaw (mouse drag on
+    // desktop, HUD slider on touch). Portrait phones get a slightly
+    // farther, higher camera so the robot is never cropped by the HUD.
+    const yaw = worldInput.cameraYaw;
+    const aspect = size.width / Math.max(1, size.height);
+    const portrait = aspect < 0.85;
+    const distance = portrait ? 13.5 : 10.5;
+    const height = portrait ? 8.6 : 7.2;
     target.set(robotPosition.x, 2.05, robotPosition.z);
     desired.set(
-      robotPosition.x * 0.92,
-      7.2,
-      robotPosition.z + 10.5,
+      robotPosition.x - Math.sin(yaw) * distance,
+      height,
+      robotPosition.z + Math.cos(yaw) * distance,
     );
-    const lerp = 1 - Math.exp(-delta * 3.2);
+    const lerp = reducedMotion ? 1 : 1 - Math.exp(-delta * 3.2);
     camera.position.lerp(desired, lerp);
     camera.lookAt(target);
   });
