@@ -4,6 +4,7 @@
  */
 
 import { useState, useRef } from 'react';
+import { Mail, MapPin, Clock3, MessageCircle, Send, Check, LoaderCircle } from 'lucide-react';
 import { useLanguage } from '../../hooks';
 import { profileData } from '../../data/profile';
 import './Contact.css';
@@ -20,6 +21,8 @@ interface FormErrors {
 
 export function Contact() {
   const { t } = useLanguage();
+  const whatsappDigits = profileData.whatsapp?.replace(/\D/g, '');
+  const whatsappHref = whatsappDigits ? `https://wa.me/${whatsappDigits}` : undefined;
   const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
     name: '',
@@ -195,26 +198,18 @@ export function Contact() {
               >
                 {formState === 'submitting' ? (
                   <>
-                    <svg className="contact__spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
-                      <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1" strokeLinecap="round" />
-                    </svg>
+                    <LoaderCircle size={20} className="contact__spinner" aria-hidden="true" />
                     {t('contact.form.sending')}
                   </>
                 ) : formState === 'success' ? (
                   <>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
+                    <Check size={20} aria-hidden="true" />
                     {t('contact.form.success')}
                   </>
                 ) : (
                   <>
                     {t('contact.form.send')}
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <path d="M22 2L11 13" />
-                      <path d="M22 2L15 22L11 13L2 9L22 2Z" />
-                    </svg>
+                    <Send size={18} aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -247,36 +242,39 @@ export function Contact() {
             <div className="contact__details">
               <a href={`mailto:${profileData.email}`} className="contact__detail">
                 <div className="contact__detail-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                    <path d="M22 6L12 13L2 6" />
-                  </svg>
+                  <Mail size={20} />
                 </div>
                 <div className="contact__detail-content">
                   <span className="contact__detail-label">{t('contact.info.email')}</span>
-                  <span className="contact__detail-value">{profileData.email}</span>
+                  <span className="contact__detail-value bidi-isolate">{profileData.email}</span>
                 </div>
               </a>
 
+              {profileData.whatsapp && whatsappHref && (
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="contact__detail">
+                  <div className="contact__detail-icon" aria-hidden="true">
+                    <MessageCircle size={20} />
+                  </div>
+                  <div className="contact__detail-content">
+                    <span className="contact__detail-label">{t('contact.info.whatsapp')}</span>
+                    <span className="contact__detail-value bidi-isolate">{profileData.whatsapp}</span>
+                  </div>
+                </a>
+              )}
+
               <div className="contact__detail">
                 <div className="contact__detail-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  </svg>
+                  <MapPin size={20} />
                 </div>
                 <div className="contact__detail-content">
                   <span className="contact__detail-label">{t('contact.info.location')}</span>
-                  <span className="contact__detail-value">{t('contact.info.location')}: {profileData.location}</span>
+                  <span className="contact__detail-value">{profileData.location}</span>
                 </div>
               </div>
 
               <div className="contact__detail">
                 <div className="contact__detail-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 6v6l4 2" />
-                  </svg>
+                  <Clock3 size={20} />
                 </div>
                 <div className="contact__detail-content">
                   <span className="contact__detail-label">{t('contact.info.availability')}</span>
@@ -303,13 +301,7 @@ export function Contact() {
                     </svg>
                   </a>
                 )}
-                {profileData.twitter && (
-                  <a href={profileData.twitter} target="_blank" rel="noopener noreferrer" className="contact__social-link" aria-label="X/Twitter">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 9.24H19.98l-5.627-6.1-4.877 5.322H8.49l5.03-5.472L4.506 2.25h3.36l4.64 5.157L17.736 2.25z" />
-                    </svg>
-                  </a>
-                )}
+{/* X/Twitter intentionally absent — no handle was provided. */}
               </div>
             </div>
           </article>

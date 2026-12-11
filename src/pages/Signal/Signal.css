@@ -19,20 +19,7 @@
   }
 }
 
-/* Particles Canvas */
-.signal__particles {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: var(--z-bg);
-}
-
-.signal__particles[data-reduced-motion="true"] {
-  display: none;
-}
+/* Particles now live in the persistent WorldBackground canvas. */
 
 /* Glow Orbs */
 .signal__glow-orb {
@@ -257,13 +244,19 @@
   50% { transform: translateX(-50%) translateY(8px); }
 }
 
-.signal__scroll-mouse {
+.signal__scroll-chevron {
+  color: var(--color-primary);
   animation: signal-mouse-wheel 1.5s ease-in-out infinite;
 }
 
 @keyframes signal-mouse-wheel {
   0%, 100% { opacity: 1; transform: translateY(0); }
   50% { opacity: 0.3; transform: translateY(8px); }
+}
+
+.signal__stat-icon {
+  color: var(--color-primary);
+  margin-bottom: var(--space-2);
 }
 
 /* Stats Bar */

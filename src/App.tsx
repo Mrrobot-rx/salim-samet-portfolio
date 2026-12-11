@@ -1,6 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { LanguageProvider, AssistantProvider } from './hooks';
 import { Header } from './components/Header';
+import { WorldBackground } from './components/WorldBackground';
+import { Intro } from './components/Intro';
+import { WorldMap } from './components/WorldMap';
 import { Signal } from './pages/Signal';
 import { Mindset } from './pages/Mindset';
 import { Journey } from './pages/Journey';
@@ -17,15 +20,21 @@ const Assistant = lazy(() =>
 );
 
 export default function App() {
+  const [replaySignal, setReplaySignal] = useState(0);
+
   return (
     <LanguageProvider>
       <AssistantProvider>
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
+        {/* Single persistent animated background behind every destination. */}
+        <WorldBackground />
+        <Intro replaySignal={replaySignal} onFinish={() => {}} />
         <Header />
         <main id="main-content">
-          <Signal />
+          <Signal onReplayIntro={() => setReplaySignal((n) => n + 1)} />
+          <WorldMap />
           <Mindset />
           <Journey />
           <Capabilities />

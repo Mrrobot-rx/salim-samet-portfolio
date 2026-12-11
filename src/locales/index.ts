@@ -169,10 +169,34 @@ export type TranslationKeys = {
     };
     info: {
       email: string;
+      whatsapp: string;
       location: string;
       availability: string;
     };
     social: string;
+  };
+  // Digital World intro
+  intro: {
+    bootLines: string[];
+    enter: string;
+    explore: string;
+    note: string;
+    replay: string;
+  };
+  // Digital World destinations / portal map
+  world: {
+    title: string;
+    subtitle: string;
+    destinations: {
+      signalCore: string;
+      origin: string;
+      systems: string;
+      innovationLab: string;
+      creativeDimension: string;
+      memoryArchive: string;
+      globalGateway: string;
+      transmission: string;
+    };
   };
   // Mr Robot Assistant
   assistant: {
@@ -272,7 +296,7 @@ export const en: TranslationKeys = {
   },
   hero: {
     greeting: 'Hello, I\'m Salim Samet.',
-    introduction: 'Welcome to my digital universe — where IT expertise meets AI innovation and creative exploration.',
+    introduction: 'Welcome to my digital world — where IT expertise meets AI innovation and creative exploration.',
     cta: 'Explore the Universe',
     scrollHint: 'Scroll to begin',
   },
@@ -397,11 +421,33 @@ export const en: TranslationKeys = {
       },
     },
     info: {
-      email: 'sametsalim954@gmail.com',
+      email: 'Salimsamet00@gmail.com',
+      whatsapp: 'WhatsApp',
       location: 'Algeria',
       availability: 'Open to opportunities & collaborations',
     },
     social: 'Connect Elsewhere',
+  },
+  intro: {
+    bootLines: ['MR ROBOT INITIALIZING...', 'SYSTEM ONLINE...', 'SALIM SAMET — THE DIGITAL WORLD'],
+    enter: 'ENTER THE WORLD',
+    explore: 'EXPLORE WITHOUT INTRO',
+    note: 'A short, skippable entrance. The full portfolio remains one click away.',
+    replay: 'Replay intro',
+  },
+  world: {
+    title: 'THE DIGITAL WORLD MAP',
+    subtitle: 'Eight destinations. One continuous signal.',
+    destinations: {
+      signalCore: 'SIGNAL CORE',
+      origin: 'ORIGIN',
+      systems: 'SYSTEMS',
+      innovationLab: 'INNOVATION LAB',
+      creativeDimension: 'CREATIVE DIMENSION',
+      memoryArchive: 'MEMORY ARCHIVE',
+      globalGateway: 'GLOBAL GATEWAY',
+      transmission: 'TRANSMISSION',
+    },
   },
   assistant: {
     title: 'MR ROBOT',
@@ -622,11 +668,33 @@ export const fr: TranslationKeys = {
       },
     },
     info: {
-      email: 'sametsalim954@gmail.com',
+      email: 'Salimsamet00@gmail.com',
+      whatsapp: 'WhatsApp',
       location: 'Algérie',
       availability: 'Ouvert aux opportunités et collaborations',
     },
     social: 'Se Connecter Ailleurs',
+  },
+  intro: {
+    bootLines: ['INITIALISATION DE MR ROBOT...', 'SYSTÈME EN LIGNE...', 'SALIM SAMET — LE MONDE NUMÉRIQUE'],
+    enter: 'ENTRER DANS LE MONDE',
+    explore: 'EXPLORER SANS L’INTRODUCTION',
+    note: 'Une ouverture courte et ignorable. Tout le portfolio reste à un clic.',
+    replay: 'Rejouer l’introduction',
+  },
+  world: {
+    title: 'CARTE DU MONDE NUMÉRIQUE',
+    subtitle: 'Huit destinations. Un signal continu.',
+    destinations: {
+      signalCore: 'SIGNAL CENTRAL',
+      origin: 'ORIGINE',
+      systems: 'SYSTÈMES',
+      innovationLab: 'LABORATOIRE D’INNOVATION',
+      creativeDimension: 'DIMENSION CRÉATIVE',
+      memoryArchive: 'ARCHIVES MÉMOIRE',
+      globalGateway: 'PORTE GLOBALE',
+      transmission: 'TRANSMISSION',
+    },
   },
   assistant: {
     title: 'MR ROBOT',
@@ -847,11 +915,33 @@ export const ar: TranslationKeys = {
       },
     },
     info: {
-      email: 'sametsalim954@gmail.com',
+      email: 'Salimsamet00@gmail.com',
+      whatsapp: 'واتساب',
       location: 'الجزائر',
       availability: 'مفتوح للفرص والتعاون',
     },
     social: 'تواصل في مكان آخر',
+  },
+  intro: {
+    bootLines: ['MR ROBOT قيد التهيئة...', 'النظام متصل...', 'سليم سامت — العالم الرقمي'],
+    enter: 'ادخل العالم',
+    explore: 'استكشف دون المقدمة',
+    note: 'مدخل قصير يمكن تخطيه. يبقى الموقع الكامل على بعد نقرة واحدة.',
+    replay: 'إعادة عرض المقدمة',
+  },
+  world: {
+    title: 'خريطة العالم الرقمي',
+    subtitle: 'ثماني وجهات. إشارة واحدة مستمرة.',
+    destinations: {
+      signalCore: 'قلب الإشارة',
+      origin: 'الأصل',
+      systems: 'الأنظمة',
+      innovationLab: 'مختبر الابتكار',
+      creativeDimension: 'البعد الإبداعي',
+      memoryArchive: 'أرشيف الذاكرة',
+      globalGateway: 'البوابة العالمية',
+      transmission: 'الإرسال',
+    },
   },
   assistant: {
     title: 'السيد روبوت',
@@ -1072,11 +1162,33 @@ export const arDZ: TranslationKeys = {
       },
     },
     info: {
-      email: 'sametsalim954@gmail.com',
+      email: 'Salimsamet00@gmail.com',
+      whatsapp: 'واتساب',
       location: 'الجزائر',
       availability: 'مفتاح للفرص والتعاون',
     },
     social: 'تواصل في بلاصة ثانية',
+  },
+  intro: {
+    bootLines: ['MR ROBOT كاين يتهيأ...', 'السيستام خدام...', 'سليم سامت — العالم الرقمي'],
+    enter: 'ادخل للعالم',
+    explore: 'كمل بلا المقدمة',
+    note: 'بداية قصيرة وتقدر تتخطاها. الموقع كامل يبقى على بعد كليك.',
+    replay: 'عاود المقدمة',
+  },
+  world: {
+    title: 'خريطة العالم الرقمي',
+    subtitle: 'ثمانية بلايص. إشارة وحدة.',
+    destinations: {
+      signalCore: 'قلب الإشارة',
+      origin: 'الأصل',
+      systems: 'السيستمات',
+      innovationLab: 'مختبر الابتكار',
+      creativeDimension: 'البعد الإبداعي',
+      memoryArchive: 'أرشيف الذكريات',
+      globalGateway: 'الباب العالمي',
+      transmission: 'البعث',
+    },
   },
   assistant: {
     title: 'السيد روبوت',

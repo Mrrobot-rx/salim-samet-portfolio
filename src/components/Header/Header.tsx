@@ -98,7 +98,7 @@ export function Header() {
           <Logo size="lg" animated={true} />
           <span className="header__logo-text">
             <span className="header__logo-name">SALIM SAMET</span>
-            <span className="header__logo-tagline">THE DIGITAL UNIVERSE</span>
+            <span className="header__logo-tagline">THE DIGITAL WORLD</span>
           </span>
         </a>
 

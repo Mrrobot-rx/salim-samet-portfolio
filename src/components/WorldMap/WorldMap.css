@@ -1,0 +1,148 @@
+/**
+ * WorldMap — eight portal destinations over an abstract orbit artwork.
+ * Pure CSS/SVG-style decoration: no images, no portraits, no text baked in.
+ */
+
+.world-map {
+  position: relative;
+  overflow: hidden;
+}
+
+.world-map__art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.world-map__orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 217, 197, 0.14);
+  transform: translate(-50%, -50%);
+}
+
+.world-map__orbit--1 { width: 340px; height: 340px; }
+.world-map__orbit--2 { width: 560px; height: 560px; border-color: rgba(199, 255, 74, 0.1); }
+.world-map__orbit--3 { width: 820px; height: 820px; border-color: rgba(0, 217, 197, 0.07); }
+
+.world-map__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(0, 217, 197, 0.16) 0%, transparent 70%);
+  filter: blur(10px);
+}
+
+.world-map .container {
+  position: relative;
+  z-index: 1;
+}
+
+.world-map__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .world-map__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.world-map__portal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-3);
+  text-align: center;
+  color: var(--color-text);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(12px);
+  transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.world-map__portal:hover,
+.world-map__portal:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
+  color: var(--color-text);
+}
+
+.world-map__number {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-start: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-dim);
+}
+
+.world-map__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-dim);
+  color: var(--color-primary);
+  transition: background var(--transition-base), color var(--transition-base);
+}
+
+.world-map__portal--accent .world-map__icon {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
+
+.world-map__portal--warning .world-map__icon {
+  background: var(--color-warning-dim);
+  color: var(--color-warning);
+}
+
+.world-map__portal:hover .world-map__icon {
+  background: var(--gradient-primary);
+  color: var(--color-bg);
+}
+
+.world-map__label {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.world-map__arrow {
+  color: var(--color-text-dim);
+  transition: transform var(--transition-base), color var(--transition-base);
+}
+
+.world-map__portal:hover .world-map__arrow {
+  transform: translate(2px, -2px);
+  color: var(--color-accent);
+}
+
+[dir="rtl"] .world-map__portal:hover .world-map__arrow {
+  transform: translate(-2px, -2px) scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-map__portal,
+  .world-map__portal:hover .world-map__arrow {
+    transition: none !important;
+    transform: none !important;
+  }
+}

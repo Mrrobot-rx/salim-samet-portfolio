@@ -81,6 +81,9 @@ export interface ProfileData {
   tagline: string;
   location: string;
   email: string;
+  /** WhatsApp display number exactly as the owner provided it, e.g. "+213669989786". */
+  phone?: string;
+  whatsapp?: string;
   github?: string;
   linkedin?: string;
   twitter?: string;

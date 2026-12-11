@@ -47,7 +47,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       {
         id: 'welcome',
         role: 'assistant',
-        content: `Welcome to THE DIGITAL UNIVERSE! I'm Mr Robot, Salim's portfolio guide. I'm currently running in offline preview mode (no live AI model is connected), so I answer from a built-in knowledge base about his skills, projects, and experience. How can I help?`,
+        content: `Welcome to THE DIGITAL WORLD! I'm Mr Robot, Salim's portfolio guide. I'm currently running in offline preview mode (no live AI model is connected), so I answer from a built-in knowledge base about his skills, projects, and experience. How can I help?`,
         timestamp: new Date(),
         language: 'en',
       },
@@ -156,7 +156,7 @@ export async function generateAssistantResponse(
 
   // Simple keyword-based responses
   if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey') || lowerMessage.includes('سلام') || lowerMessage.includes('bonjour')) {
-    return `Hello! I'm Mr Robot, your guide to Salim Samet's digital universe. I speak English, French, Arabic, and Algerian Darija. What would you like to know about Salim's work, skills, or projects?`;
+    return `Hello! I'm Mr Robot, your guide to Salim Samet's digital world. I speak English, French, Arabic, and Algerian Darija. What would you like to know about Salim's work, skills, or projects?`;
   }
 
   if (lowerMessage.includes('who') && (lowerMessage.includes('salim') || lowerMessage.includes('he') || lowerMessage.includes('him'))) {
@@ -273,17 +273,21 @@ The portfolio supports all 4 languages with proper RTL layout for Arabic/Darija.
   }
 
   if (lowerMessage.includes('contact') || lowerMessage.includes('email') || lowerMessage.includes('hire') || lowerMessage.includes('work with') || lowerMessage.includes('collaborate')) {
-    return `You can reach Salim at:
-📧 ${profileData.email}
-📍 ${profileData.location}
-💼 Open to opportunities & collaborations
-
-Connect elsewhere:
-• GitHub: ${profileData.github}
-• LinkedIn: ${profileData.linkedin}
-• X/Twitter: ${profileData.twitter}
-
-Or use the contact form in "THE NEXT SIGNAL" section!`;
+    const lines = [
+      `You can reach Salim at:`,
+      `📧 ${profileData.email}`,
+      profileData.whatsapp ? `💬 WhatsApp: ${profileData.whatsapp}` : null,
+      `📍 ${profileData.location}`,
+      `💼 Open to opportunities & collaborations`,
+      ``,
+      `Connect elsewhere:`,
+      profileData.github ? `• GitHub: ${profileData.github}` : null,
+      profileData.linkedin ? `• LinkedIn: ${profileData.linkedin}` : null,
+      profileData.twitter ? `• X/Twitter: ${profileData.twitter}` : null,
+      ``,
+      `Or use the contact form in "THE NEXT SIGNAL" section!`,
+    ].filter(Boolean);
+    return lines.join('\n');
   }
 
   if (lowerMessage.includes('navigate') || lowerMessage.includes('go to') || lowerMessage.includes('section') || lowerMessage.includes('scroll')) {
@@ -301,7 +305,7 @@ Just tell me where you want to go!`;
   }
 
   // Default response
-  return `I'm Mr Robot, your guide to Salim's digital universe. I can tell you about:
+  return `I'm Mr Robot, your guide to Salim's digital world. I can tell you about:
 • His background & experience
 • Technical & creative skills
 • Projects (GOABROAD AI, NUTRIVOX, IT Support, Digital Creativity)

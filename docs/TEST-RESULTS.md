@@ -1,6 +1,42 @@
-# P0 Test Results
+# Test Results — P0 + P1
 
-Updated during P0 execution. Only actually-run checks are recorded here.
+Updated during P0/P1 execution. Only actually-run checks are recorded here.
+
+## P1 changes (approved 2026-12-11)
+
+- Owner-supplied contacts applied everywhere: `Salimsamet00@gmail.com`
+  (profile + all 4 locales), GitHub `Mrrobot-rx`, LinkedIn `salim-samet-ai`,
+  WhatsApp `+213669989786` (digits-only `wa.me` link). X/Twitter left absent —
+  no handle was provided. The earlier spec email (`sametsalim954@gmail.com`)
+  is superseded by the owner's direct statement.
+- Brand: THE DIGITAL UNIVERSE → **THE DIGITAL WORLD** (logo, header, index.html
+  meta/title, assistant copy); `profile.tagline` updated.
+- New `WorldBackground`: single persistent canvas (spatial-grid links,
+  DPR ≤ 1.5, hidden-tab pause, static frame for reduced-motion/Data Saver).
+  Signal's local O(n²) canvas removed.
+- New `Intro`: skippable boot overlay (once per browser, localized lines in
+  en/fr/ar/ar-DZ, deep links and reduced-motion skip it; replayable from hero).
+- New `WorldMap`: eight destination portals as real anchor links with
+  Lucide icons and CSS orbit artwork.
+- Signal stats corrected to verified counts (5 languages); Lucide icons in
+  Signal/Contact; Contact gained the WhatsApp detail card; assistant contact
+  answer no longer prints `undefined` for absent socials.
+- Fonts: Noto Sans Arabic added to the Google Fonts import; `main` stacking
+  above the canvas; `.bidi-isolate` for email/phone in RTL.
+- `lucide-react` 1.90.0 installed (only dependency added in P1).
+
+### P1 checks (actually run)
+
+| Check | Command | Result |
+|---|---|---|
+| Production build | `npm run build` | **PASS** — Vite 8.4.2, 2258 modules; `index.js` 336.40 kB (gzip 102.39 kB), lazy `Assistant` chunk 11.23 kB (gzip 3.27 kB) |
+| Lint | `npm run lint` (oxlint, 116 rules, 36 files) | **PASS with warnings** — `Found 9 warnings and 0 errors` (all pre-existing React Compiler hints; new P1 files warning-free) |
+| Bundle smoke check | `grep` on `dist/assets/index-*.js` | `SALIM SAMET` ×2; contains `Salimsamet00@gmail.com`, `Mrrobot-rx`, `213669989786`; `DIGITAL UNIVERSE` count 0 |
+| Brand sweep | `grep -rn "DIGITAL UNIVERSE" src index.html` | 0 hits |
+
+Not verified (no browser tool in this environment): visual rendering at
+360/390/768/1366/1920, on-device Arabic RTL appearance, canvas frame rate
+on the Galaxy A24, intro focus behaviour. These need a human look on device.
 
 ## Environment
 

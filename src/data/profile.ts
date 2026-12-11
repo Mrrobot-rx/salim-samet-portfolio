@@ -14,9 +14,15 @@ import type {
 export const profileData: ProfileData = {
   name: 'Salim Samet',
   title: 'IT Support & Digital Solutions | AI & Workflow Automation | Digital Creativity',
-  tagline: 'THE DIGITAL UNIVERSE',
+  tagline: 'THE DIGITAL WORLD',
   location: 'Algeria',
-  email: 'sametsalim954@gmail.com',
+  // Owner-supplied contact details (confirmed 2026-12-11). Do not replace
+  // with placeholders; X/Twitter is intentionally absent until provided.
+  email: 'Salimsamet00@gmail.com',
+  phone: '+213669989786',
+  whatsapp: '+213669989786',
+  github: 'https://github.com/Mrrobot-rx',
+  linkedin: 'https://www.linkedin.com/in/salim-samet-ai',
   bio: 'A technology enthusiast with 7+ years of hands-on computer troubleshooting and repair experience, combined with formal administrative experience. Passionate about AI-assisted development, workflow automation with n8n, and creating digital solutions that bridge technical complexity with human needs. Currently exploring the intersection of AI, creativity, and practical problem-solving.',
 
   experience: [

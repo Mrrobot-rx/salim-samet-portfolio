@@ -1,6 +1,6 @@
 /**
  * Animated SS Geometric Logo
- * Cinematic brand mark for THE DIGITAL UNIVERSE
+ * Cinematic brand mark for THE DIGITAL WORLD
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -17,7 +17,7 @@ export function Logo({
   size = 'md',
   animated = true,
   className = '',
-  ariaLabel = 'Salim Samet - THE DIGITAL UNIVERSE',
+  ariaLabel = 'Salim Samet - THE DIGITAL WORLD',
 }: LogoProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
